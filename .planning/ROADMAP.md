@@ -13,7 +13,7 @@ CreatorOS 将 ContentFlow 从一个 Remotion 组件库升级为一个完整的 A
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - 升级 Remotion、修复 CJK 字体/GPU 效果/CSS 动画 lint、重组项目结构 (completed 2026-04-11)
-- [ ] **Phase 2: Scene Engine** - 构建 TransitionSeries 场景编排引擎和音频驱动时间线工具
+- [x] **Phase 2: Scene Engine** - 构建 TransitionSeries 场景编排引擎和音频驱动时间线工具 (completed 2026-04-11)
 - [ ] **Phase 3: Audio Pipeline** - TTS 配音、字幕同步、背景音乐、音效系统、音频混音管线
 - [ ] **Phase 4: Intelligence** - 脚本生成、LLM 可读组件目录、组件自动选择
 - [ ] **Phase 5: One-Click Pipeline** - 一键生成管线和多风格模板库
@@ -60,13 +60,19 @@ Plans:
 **Depends on**: Phase 2
 **Requirements**: AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-06, AUD-07
 **Success Criteria** (what must be TRUE):
-  1. 输入中文旁白文本，Ollama TTS 生成 WAV 音频文件，音质可接受（中文字词发音正确、语速自然）
-  2. TTS 输出包含逐词时间戳（SRT 或 JSON 格式），字幕高亮与配音逐词同步
+  1. 输入中文旁白文本，Kokoro TTS 生成 WAV 音频文件，音质可接受（中文字词发音正确、语速自然）
+  2. TTS 输出包含逐词时间戳（JSON word-level 帧号格式），字幕高亮与配音逐词同步
   3. 场景时长由 TTS 音频时长决定 — 配音 3.2 秒的场景精确对应 96 帧（30fps），无音画偏移
   4. 字幕组件渲染逐词高亮效果，支持底部居中和卡拉 OK 两种风格
   5. 背景音乐和转场音效与配音混合，配音响度优先（ducking），最终输出单轨音频
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 03-01-PLAN.md — TTS service with Kokoro FastAPI backend, config pivot from Ollama (AUD-01)
+- [ ] 03-02-PLAN.md — Whisper.cpp transcription with word-to-frame timestamp conversion (AUD-02, AUD-03)
+- [ ] 03-03-PLAN.md — SubtitleOverlay component with standard and karaoke modes (AUD-04)
+- [ ] 03-04-PLAN.md — AudioMixer with FFmpeg ducking, BGM, SFX pipeline (AUD-05, AUD-06, AUD-07)
 
 ### Phase 4: Intelligence
 **Goal**: AI 能写脚本和选组件 — 输入技术主题，LLM 生成结构化脚本并自动选择合适的 Remotion 组件
@@ -125,8 +131,8 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-04-11 |
-| 2. Scene Engine | 0/2 | Not started | - |
-| 3. Audio Pipeline | 0/? | Not started | - |
+| 2. Scene Engine | 2/2 | Complete    | 2026-04-11 |
+| 3. Audio Pipeline | 0/4 | Not started | - |
 | 4. Intelligence | 0/? | Not started | - |
 | 5. One-Click Pipeline | 0/? | Not started | - |
 | 6. Visual Effects | 0/? | Not started | - |
