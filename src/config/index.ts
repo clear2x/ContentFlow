@@ -5,9 +5,9 @@ export interface RenderConfig {
   width: number;
   height: number;
   fps: number;
-  codec: 'h264' | 'h265' | 'vp8' | 'vp9';
+  codec: "h264" | "h265" | "vp8" | "vp9";
   crf: number;
-  audioCodec: 'aac' | 'mp3' | 'wav';
+  audioCodec: "aac" | "mp3" | "wav";
   audioBitrate: string;
 }
 
@@ -21,14 +21,18 @@ export interface PipelineConfig {
 }
 
 export interface TTSConfig {
-  /** TTS backend: 'ollama' for local, 'edge' for cloud fallback */
-  backend: 'ollama' | 'edge';
-  /** Ollama API base URL */
+  /** TTS backend: 'kokoro' for local FastAPI, 'ollama' (unsupported), 'edge' (unsupported) */
+  backend: "kokoro" | "ollama" | "edge";
+  /** Ollama API base URL (kept for backward compatibility) */
   ollamaBaseUrl: string;
-  /** TTS model name for Ollama */
+  /** Kokoro FastAPI server base URL */
+  kokoroBaseUrl: string;
+  /** TTS model name */
   model: string;
   /** Default voice ID */
   voice: string;
+  /** Audio sample rate for output WAV files */
+  sampleRate: number;
 }
 
 export interface ProjectConfig {
@@ -43,27 +47,29 @@ export interface ProjectConfig {
 
 export const defaultConfig: ProjectConfig = {
   project: {
-    name: 'CreatorOS',
-    version: '1.0.0',
+    name: "CreatorOS",
+    version: "1.0.0",
   },
   render: {
     width: 1920,
     height: 1080,
     fps: 30,
-    codec: 'h264',
+    codec: "h264",
     crf: 18,
-    audioCodec: 'aac',
-    audioBitrate: '320k',
+    audioCodec: "aac",
+    audioBitrate: "320k",
   },
   pipeline: {
-    outputDir: 'projects',
-    audioDir: 'public/assets/audio',
-    videoDir: 'output',
+    outputDir: "projects",
+    audioDir: "public/assets/audio",
+    videoDir: "output",
   },
   tts: {
-    backend: 'ollama',
-    ollamaBaseUrl: 'http://localhost:11434',
-    model: 'kokoro',
-    voice: 'default',
+    backend: "kokoro",
+    ollamaBaseUrl: "http://localhost:11434",
+    kokoroBaseUrl: "http://localhost:8000",
+    model: "kokoro",
+    voice: "default",
+    sampleRate: 48000,
   },
 };
