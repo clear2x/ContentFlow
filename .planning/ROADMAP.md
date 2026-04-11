@@ -82,7 +82,12 @@ Plans:
   1. 输入 "Ollama 本地部署指南" 等技术主题，LLM 输出 VideoScript JSON（包含 segments、narration、visualDescription、durationHint），Zod schema 验证通过
   2. 每个 Remotion 组件有 machine-readable 元数据（props schema、内容类型标签、示例用法），LLM 可读取
   3. LLM 根据脚本内容自动为每个 segment 选择组件和配置 props，输出 SceneList JSON，Zod schema 验证通过
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — LlmClient + VideoScriptSchema + ScriptGenerator with Ollama structured output (INT-01)
+- [ ] 04-02-PLAN.md — Component catalog registry with Zod props schemas and prompt serialization (INT-02)
+- [ ] 04-03-PLAN.md — ComponentSelector with single-pass LLM selection and fallback logic (INT-03)
 
 ### Phase 5: One-Click Pipeline
 **Goal**: 一键从主题到视频 — 单次调用完成 脚本生成 -> TTS -> 场景编排 -> 渲染 全流程，并支持多种视觉风格
@@ -133,7 +138,7 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | 1. Foundation | 3/3 | Complete    | 2026-04-11 |
 | 2. Scene Engine | 2/2 | Complete    | 2026-04-11 |
 | 3. Audio Pipeline | 4/4 | Complete    | 2026-04-11 |
-| 4. Intelligence | 0/? | Not started | - |
+| 4. Intelligence | 0/3 | Not started | - |
 | 5. One-Click Pipeline | 0/? | Not started | - |
 | 6. Visual Effects | 0/? | Not started | - |
 | 7. Output | 0/? | Not started | - |
