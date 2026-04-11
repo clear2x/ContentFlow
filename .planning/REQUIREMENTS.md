@@ -84,35 +84,35 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
-| FND-02 | Phase 1 | Pending |
-| FND-03 | Phase 1 | Pending |
-| FND-04 | Phase 1 | Pending |
-| FND-05 | Phase 1 | Pending |
-| FND-06 | Phase 2 | Pending |
-| FND-07 | Phase 2 | Pending |
-| AUD-01 | Phase 3 | Pending |
-| AUD-02 | Phase 3 | Pending |
-| AUD-03 | Phase 3 | Pending |
-| AUD-04 | Phase 3 | Pending |
-| AUD-05 | Phase 3 | Pending |
-| AUD-06 | Phase 3 | Pending |
-| AUD-07 | Phase 3 | Pending |
-| INT-01 | Phase 4 | Pending |
-| INT-02 | Phase 4 | Pending |
-| INT-03 | Phase 4 | Pending |
-| INT-04 | Phase 5 | Pending |
-| INT-05 | Phase 5 | Pending |
-| VIS-01 | Phase 6 | Pending |
-| VIS-02 | Phase 6 | Pending |
-| VIS-03 | Phase 6 | Pending |
-| VIS-04 | Phase 6 | Pending |
-| VIS-05 | Phase 6 | Pending |
-| OUT-01 | Phase 7 | Pending |
-| OUT-02 | Phase 7 | Pending |
-| OUT-03 | Phase 7 | Pending |
-| OUT-04 | Phase 7 | Pending |
-| OUT-05 | Phase 7 | Pending |
+| FND-01 | Phase 1: Foundation | Pending |
+| FND-02 | Phase 1: Foundation | Pending |
+| FND-03 | Phase 1: Foundation | Pending |
+| FND-04 | Phase 1: Foundation | Pending |
+| FND-05 | Phase 1: Foundation | Pending |
+| FND-06 | Phase 2: Scene Engine | Pending |
+| FND-07 | Phase 2: Scene Engine | Pending |
+| AUD-01 | Phase 3: Audio Pipeline | Pending |
+| AUD-02 | Phase 3: Audio Pipeline | Pending |
+| AUD-03 | Phase 3: Audio Pipeline | Pending |
+| AUD-04 | Phase 3: Audio Pipeline | Pending |
+| AUD-05 | Phase 3: Audio Pipeline | Pending |
+| AUD-06 | Phase 3: Audio Pipeline | Pending |
+| AUD-07 | Phase 3: Audio Pipeline | Pending |
+| INT-01 | Phase 4: Intelligence | Pending |
+| INT-02 | Phase 4: Intelligence | Pending |
+| INT-03 | Phase 4: Intelligence | Pending |
+| INT-04 | Phase 5: One-Click Pipeline | Pending |
+| INT-05 | Phase 5: One-Click Pipeline | Pending |
+| VIS-01 | Phase 6: Visual Effects | Pending |
+| VIS-02 | Phase 6: Visual Effects | Pending |
+| VIS-03 | Phase 6: Visual Effects | Pending |
+| VIS-04 | Phase 6: Visual Effects | Pending |
+| VIS-05 | Phase 6: Visual Effects | Pending |
+| OUT-01 | Phase 7: Output | Pending |
+| OUT-02 | Phase 7: Output | Pending |
+| OUT-03 | Phase 7: Output | Pending |
+| OUT-04 | Phase 7: Output | Pending |
+| OUT-05 | Phase 7: Output | Pending |
 
 **Coverage:**
 - v1 requirements: 27 total
@@ -121,4 +121,4 @@
 
 ---
 *Requirements defined: 2026-04-11*
-*Last updated: 2026-04-11 after initial definition*
+*Last updated: 2026-04-11 after roadmap creation*
