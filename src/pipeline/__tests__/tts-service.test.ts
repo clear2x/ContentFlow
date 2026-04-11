@@ -1,18 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { TtsService, type TtsResult, type TtsOptions } from "../TtsService";
+import { TtsService, type TtsResult } from "../TtsService";
 import type { TTSConfig } from "../../config";
 
 // Mock global fetch for TTS service tests
 const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
-// Mock fs to prevent real file writes
+// Mock fs to prevent real file writes — vi.hoisted ensures availability in hoisted vi.mock
+const { mockMkdirSync, mockWriteFileSync } = vi.hoisted(() => ({
+  mockMkdirSync: vi.fn(),
+  mockWriteFileSync: vi.fn(),
+}));
 vi.mock("node:fs", () => ({
-  mkdirSync: vi.fn(),
-  writeFileSync: vi.fn(),
-  readFileSync: vi.fn(),
-  existsSync: vi.fn(),
-  statSync: vi.fn(),
+  default: {
+    mkdirSync: mockMkdirSync,
+    writeFileSync: mockWriteFileSync,
+  },
+  mkdirSync: mockMkdirSync,
+  writeFileSync: mockWriteFileSync,
 }));
 
 describe("TtsService", () => {
@@ -38,9 +43,9 @@ describe("TtsService", () => {
     });
   });
 
-  describe("synthesize (interface contract)", () => {
-    it("returns a Promise<TtsResult> with audioPath and durationSeconds", async () => {
-      // Arrange: mock a minimal WAV buffer (44-byte header + 1 byte of silence)
+  describe("synthesize", () => {
+    it("returns TtsResult with audioPath and durationSeconds on success", async () => {
+      // Arrange: mock a WAV buffer representing 1.0 second of 48kHz mono 16-bit audio
       const wavBuffer = createFakeWavBuffer(48000, 1, 1.0);
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -48,47 +53,206 @@ describe("TtsService", () => {
       });
 
       // Act
-      const result = await service.synthesize("test");
+      const result: TtsResult = await service.synthesize("hello world");
 
-      // Assert: TtsResult has required fields
-      expect(result).toHaveProperty("audioPath");
-      expect(result).toHaveProperty("durationSeconds");
-      expect(typeof result.audioPath).toBe("string");
-      expect(typeof result.durationSeconds).toBe("number");
-      expect(result.durationSeconds).toBeGreaterThan(0);
+      // Assert
+      expect(result.audioPath).toContain("voiceover.wav");
+      expect(result.durationSeconds).toBe(1.0);
     });
-  });
 
-  describe("TTSConfig contract", () => {
-    it("accepts 'kokoro' backend", () => {
-      const kokoroService = new TtsService({
-        ...config,
-        backend: "kokoro",
+    it("sends POST to kokoroBaseUrl/tts with correct body", async () => {
+      // Arrange
+      const wavBuffer = createFakeWavBuffer(48000, 1, 0.5);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(wavBuffer),
       });
-      expect(kokoroService).toBeDefined();
+
+      // Act
+      await service.synthesize("test text");
+
+      // Assert
+      expect(mockFetch).toHaveBeenCalledWith(
+        "http://localhost:8000/tts",
+        expect.objectContaining({
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+      // Verify request body contains text, voice, speed
+      const callArgs = mockFetch.mock.calls[0];
+      const body = JSON.parse(callArgs[1].body);
+      expect(body.text).toBe("test text");
+      expect(body.voice).toBe("default");
+      expect(body.speed).toBe(1.0);
     });
 
-    it("accepts 'ollama' backend (for error-throwing behavior)", () => {
+    it("uses options.voice and options.speed when provided", async () => {
+      // Arrange
+      const wavBuffer = createFakeWavBuffer(48000, 1, 0.25);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(wavBuffer),
+      });
+
+      // Act
+      await service.synthesize("test", { voice: "zf_xiaobei", speed: 1.5 });
+
+      // Assert
+      const callArgs = mockFetch.mock.calls[0];
+      const body = JSON.parse(callArgs[1].body);
+      expect(body.voice).toBe("zf_xiaobei");
+      expect(body.speed).toBe(1.5);
+    });
+
+    it("writes WAV buffer to outputPath and creates parent directories", async () => {
+      // Arrange
+      const wavBuffer = createFakeWavBuffer(48000, 1, 0.1);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(wavBuffer),
+      });
+
+      // Act
+      const result = await service.synthesize("test", {
+        outputPath: "projects/scene01_voiceover.wav",
+      });
+
+      // Assert
+      expect(mockMkdirSync).toHaveBeenCalledWith(
+        "projects",
+        expect.anything()
+      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(
+        "projects/scene01_voiceover.wav",
+        expect.any(Buffer)
+      );
+      expect(result.audioPath).toBe("projects/scene01_voiceover.wav");
+    });
+
+    it("throws descriptive error for ollama backend", async () => {
+      // Arrange
       const ollamaService = new TtsService({
         ...config,
         backend: "ollama",
       });
-      expect(ollamaService).toBeDefined();
+
+      // Act & Assert
+      await expect(ollamaService.synthesize("test")).rejects.toThrow(
+        "Ollama does not support TTS audio output"
+      );
     });
 
-    it("accepts 'edge' backend (for error-throwing behavior)", () => {
+    it("throws NotImplementedError for edge backend", async () => {
+      // Arrange
       const edgeService = new TtsService({
         ...config,
         backend: "edge",
       });
-      expect(edgeService).toBeDefined();
+
+      // Act & Assert
+      await expect(edgeService.synthesize("test")).rejects.toThrow(
+        "Edge TTS is not supported"
+      );
+    });
+
+    it("throws error when outputPath contains path traversal", async () => {
+      // Act & Assert
+      await expect(
+        service.synthesize("test", { outputPath: "../../etc/passwd" })
+      ).rejects.toThrow("Path traversal detected");
+
+      await expect(
+        service.synthesize("test", { outputPath: "projects/../secret.wav" })
+      ).rejects.toThrow("Path traversal detected");
+    });
+
+    it("throws error with URL when Kokoro server is unreachable", async () => {
+      // Arrange
+      mockFetch
+        .mockRejectedValueOnce(new TypeError("fetch failed"))
+        .mockRejectedValueOnce(new TypeError("fetch failed"));
+
+      // Act & Assert
+      await expect(service.synthesize("test")).rejects.toThrow(
+        "TTS service unavailable"
+      );
+      await expect(service.synthesize("test")).rejects.toThrow(
+        "http://localhost:8000"
+      );
+    });
+
+    it("throws error when Kokoro server returns non-OK response", async () => {
+      // Arrange
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        statusText: "Internal Server Error",
+      });
+
+      // Act & Assert
+      await expect(service.synthesize("test")).rejects.toThrow(
+        "TTS synthesis failed"
+      );
+    });
+
+    it("calculates duration correctly from WAV header for stereo audio", async () => {
+      // Arrange: 2 seconds of 48kHz stereo 16-bit audio
+      const wavBuffer = createFakeWavBuffer(48000, 2, 2.0);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(wavBuffer),
+      });
+
+      // Act
+      const result = await service.synthesize("stereo test");
+
+      // Assert
+      expect(result.durationSeconds).toBe(2.0);
+    });
+  });
+
+  describe("healthCheck", () => {
+    it("returns true when server responds with OK", async () => {
+      // Arrange
+      mockFetch.mockResolvedValueOnce({ ok: true });
+
+      // Act
+      const result = await service.healthCheck();
+
+      // Assert
+      expect(result).toBe(true);
+      expect(mockFetch).toHaveBeenCalledWith("http://localhost:8000/health");
+    });
+
+    it("returns false when server is unreachable", async () => {
+      // Arrange
+      mockFetch.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+      // Act
+      const result = await service.healthCheck();
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it("returns false when server returns non-OK status", async () => {
+      // Arrange
+      mockFetch.mockResolvedValueOnce({ ok: false, status: 503 });
+
+      // Act
+      const result = await service.healthCheck();
+
+      // Assert
+      expect(result).toBe(false);
     });
   });
 });
 
 /**
  * Creates a minimal valid WAV buffer for testing.
- * WAV format: 44-byte RIFF header + PCM data
+ * WAV format: 44-byte RIFF header + PCM audio data
  */
 function createFakeWavBuffer(
   sampleRate: number,
@@ -96,7 +260,9 @@ function createFakeWavBuffer(
   durationSeconds: number
 ): ArrayBuffer {
   const bytesPerSample = 2; // 16-bit PCM
-  const dataSize = Math.floor(sampleRate * channels * bytesPerSample * durationSeconds);
+  const dataSize = Math.floor(
+    sampleRate * channels * bytesPerSample * durationSeconds
+  );
   const buffer = new ArrayBuffer(44 + dataSize);
   const view = new DataView(buffer);
 

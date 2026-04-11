@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { TTSConfig } from "../config";
 
 /**
@@ -28,6 +30,92 @@ export interface TtsOptions {
 export type TtsBackendConfig = TTSConfig;
 
 /**
+ * WAV RIFF header parser for extracting duration without external dependencies.
+ */
+function parseWavDuration(
+  buffer: ArrayBuffer,
+  fallbackSampleRate: number
+): number {
+  const view = new DataView(buffer);
+
+  // Validate RIFF header
+  const riff = String.fromCharCode(
+    view.getUint8(0),
+    view.getUint8(1),
+    view.getUint8(2),
+    view.getUint8(3)
+  );
+  if (riff !== "RIFF") {
+    throw new Error("Invalid WAV file: missing RIFF header");
+  }
+
+  // Find the "fmt " sub-chunk to extract audio format info
+  const fmtSignature = "fmt ";
+  let offset = 12; // Skip RIFF header (12 bytes)
+
+  while (offset < buffer.byteLength - 8) {
+    const chunkId = String.fromCharCode(
+      view.getUint8(offset),
+      view.getUint8(offset + 1),
+      view.getUint8(offset + 2),
+      view.getUint8(offset + 3)
+    );
+    const chunkSize = view.getUint32(offset + 4, true);
+
+    if (chunkId === fmtSignature) {
+      const audioFormat = view.getUint16(offset + 8, true);
+      const channels = view.getUint16(offset + 10, true);
+      const sampleRate = view.getUint32(offset + 12, true);
+      const bitsPerSample = view.getUint16(offset + 22, true);
+
+      if (audioFormat !== 1) {
+        // Not PCM — use fallback calculation
+        break;
+      }
+
+      // Find the "data" chunk to get the actual data size
+      let dataOffset = offset + 8 + chunkSize;
+      while (dataOffset < buffer.byteLength - 8) {
+        const dataChunkId = String.fromCharCode(
+          view.getUint8(dataOffset),
+          view.getUint8(dataOffset + 1),
+          view.getUint8(dataOffset + 2),
+          view.getUint8(dataOffset + 3)
+        );
+        const dataChunkSize = view.getUint32(dataOffset + 4, true);
+
+        if (dataChunkId === "data") {
+          const bytesPerSample = bitsPerSample / 8;
+          const totalSamples = dataChunkSize / (channels * bytesPerSample);
+          return totalSamples / sampleRate;
+        }
+
+        dataOffset += 8 + dataChunkSize;
+      }
+
+      break;
+    }
+
+    offset += 8 + chunkSize;
+  }
+
+  // Fallback: estimate duration from total buffer size
+  return buffer.byteLength / (fallbackSampleRate * 2);
+}
+
+/**
+ * Validate that an output path does not contain path traversal sequences.
+ */
+function validateOutputPath(outputPath: string): void {
+  if (outputPath.includes("..")) {
+    throw new Error(
+      `Path traversal detected in output path: "${outputPath}". ` +
+        "Output paths must not contain '..' sequences."
+    );
+  }
+}
+
+/**
  * TTS service abstraction layer with pluggable backend support.
  *
  * Currently supports Kokoro FastAPI backend. Ollama and Edge backends
@@ -39,8 +127,6 @@ export class TtsService {
 
   constructor(config: TTSConfig) {
     this.config = config;
-    // Config is used by synthesize() and healthCheck() implementations (Task 1)
-    void this.config;
   }
 
   /**
@@ -49,19 +135,91 @@ export class TtsService {
    * @param text - The text to synthesize
    * @param options - Optional synthesis parameters (voice, speed, outputPath)
    * @returns Promise resolving to TtsResult with audio path and duration
-   * @throws Error if backend is unsupported or server is unreachable
+   * @throws Error if backend is unsupported, server is unreachable, or path is invalid
    */
-  async synthesize(_text: string, _options?: TtsOptions): Promise<TtsResult> {
-    // Placeholder implementation — full logic in Task 1
-    throw new Error("Not implemented");
+  async synthesize(text: string, options?: TtsOptions): Promise<TtsResult> {
+    if (this.config.backend === "ollama") {
+      throw new Error(
+        "Ollama does not support TTS audio output (GitHub issue #11021). " +
+          "Set tts.backend to 'kokoro' in your configuration."
+      );
+    }
+
+    if (this.config.backend === "edge") {
+      throw new Error(
+        "Edge TTS is not supported as a local backend. " +
+          "Set tts.backend to 'kokoro' in your configuration."
+      );
+    }
+
+    const outputPath =
+      options?.outputPath ?? `projects/${Date.now()}_voiceover.wav`;
+
+    validateOutputPath(outputPath);
+
+    // Ensure parent directory exists
+    const parentDir = path.dirname(outputPath);
+    fs.mkdirSync(parentDir, { recursive: true });
+
+    // Build request
+    const url = `${this.config.kokoroBaseUrl}/tts`;
+    const body = JSON.stringify({
+      text,
+      voice: options?.voice ?? this.config.voice,
+      speed: options?.speed ?? 1.0,
+    });
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Unknown network error";
+      throw new Error(
+        `TTS service unavailable at ${this.config.kokoroBaseUrl}: ${message}`
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `TTS synthesis failed: server returned ${response.status} ${response.statusText}`
+      );
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // Write WAV to disk
+    fs.writeFileSync(outputPath, buffer);
+
+    // Calculate duration from WAV header
+    const durationSeconds = parseWavDuration(
+      arrayBuffer,
+      this.config.sampleRate
+    );
+
+    return { audioPath: outputPath, durationSeconds };
   }
 
   /**
    * Check if the configured TTS backend is healthy and reachable.
    *
-   * @returns Promise resolving to true if the server responds
+   * @returns Promise resolving to true if the server responds with OK
    */
   async healthCheck(): Promise<boolean> {
-    throw new Error("Not implemented");
+    if (this.config.backend !== "kokoro") {
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${this.config.kokoroBaseUrl}/health`);
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
 }
