@@ -10,6 +10,7 @@
     "@remotion/captions": "4.0.448",
     "@remotion/cli": "4.0.448",
     "@remotion/google-fonts": "4.0.448",
+    "@remotion/install-whisper-cpp": "^4.0.448",
     "@remotion/media": "4.0.448",
     "@remotion/media-utils": "4.0.448",
     "@remotion/paths": "4.0.448",
