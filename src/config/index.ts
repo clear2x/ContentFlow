@@ -85,7 +85,7 @@ export const defaultConfig: ProjectConfig = {
     sampleRate: 48000,
   },
   llm: {
-    baseUrl: "http://localhost:11434",
+    baseUrl: "http://127.0.0.1:11434",
     model: "qwen3:30b",
     temperature: 0.3,
     maxRetries: 1,
