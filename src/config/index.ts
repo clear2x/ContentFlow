@@ -20,6 +20,17 @@ export interface PipelineConfig {
   videoDir: string;
 }
 
+export interface LLMConfig {
+  /** Ollama API base URL */
+  baseUrl: string;
+  /** LLM model name (e.g. "qwen3:30b") */
+  model: string;
+  /** Default temperature for generation (0.0 - 2.0) */
+  temperature: number;
+  /** Maximum number of retries on validation failure */
+  maxRetries: number;
+}
+
 export interface TTSConfig {
   /** TTS backend: 'kokoro' for local FastAPI, 'ollama' (unsupported), 'edge' (unsupported) */
   backend: "kokoro" | "ollama" | "edge";
@@ -43,6 +54,7 @@ export interface ProjectConfig {
   render: RenderConfig;
   pipeline: PipelineConfig;
   tts: TTSConfig;
+  llm: LLMConfig;
 }
 
 export const defaultConfig: ProjectConfig = {
@@ -71,5 +83,11 @@ export const defaultConfig: ProjectConfig = {
     model: "kokoro",
     voice: "default",
     sampleRate: 48000,
+  },
+  llm: {
+    baseUrl: "http://localhost:11434",
+    model: "qwen3:30b",
+    temperature: 0.3,
+    maxRetries: 1,
   },
 };
