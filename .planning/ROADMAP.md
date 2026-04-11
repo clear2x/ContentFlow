@@ -32,7 +32,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. HeroTitle 光效使用 clip-path 或预渲染替代 blur(80px)，Studio 预览帧率 > 20fps
   4. ESLint 报错任何在 src/components/ 中使用 CSS animation、@keyframes、Tailwind animate-* 的代码
   5. 项目目录包含 skills/、workflows/、src/pipeline/、src/config/ 等 CreatorOS 结构，现有组件可正常导入
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [x] 01-01-PLAN.md — Upgrade Remotion to 4.0.448, remove edge-tts packages, add ESLint no-css-animations rule (FND-01, FND-04)
+- [ ] 01-02-PLAN.md — Add Noto Sans SC CJK font, replace GPU-intensive blur effects with gradients (FND-02, FND-03)
+- [ ] 01-03-PLAN.md — Create CreatorOS directory structure and typed config module (FND-05)
 
 ### Phase 2: Scene Engine
 **Goal**: 多场景视频可编排 — 开发者可以用 TransitionSeries 组装多场景视频，场景时长由音频驱动动态计算
@@ -115,7 +120,7 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/3 | Planning complete | - |
 | 2. Scene Engine | 0/? | Not started | - |
 | 3. Audio Pipeline | 0/? | Not started | - |
 | 4. Intelligence | 0/? | Not started | - |
