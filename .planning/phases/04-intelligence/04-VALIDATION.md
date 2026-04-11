@@ -41,7 +41,7 @@ created: 2026-04-12
 | 04-01-01 | 01 | 1 | INT-01 | — | N/A | unit | `npx vitest run src/pipeline/__tests__/llm-client.test.ts` | ❌ W0 | ⬜ pending |
 | 04-01-02 | 01 | 1 | INT-01 | — | N/A | unit | `npx vitest run src/pipeline/__tests__/script-generator.test.ts` | ❌ W0 | ⬜ pending |
 | 04-02-01 | 02 | 1 | INT-02 | — | N/A | unit | `npx vitest run src/pipeline/__tests__/component-catalog.test.ts` | ❌ W0 | ⬜ pending |
-| 04-03-01 | 03 | 1 | INT-03 | — | N/A | unit | `npx vitest run src/pipeline/__tests__/scene-selector.test.ts` | ❌ W0 | ⬜ pending |
+| 04-03-01 | 03 | 1 | INT-03 | — | N/A | unit | `npx vitest run src/pipeline/__tests__/component-selector.test.ts` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -52,7 +52,7 @@ created: 2026-04-12
 - [ ] `src/pipeline/__tests__/llm-client.test.ts` — stubs for INT-01
 - [ ] `src/pipeline/__tests__/script-generator.test.ts` — stubs for INT-01
 - [ ] `src/pipeline/__tests__/component-catalog.test.ts` — stubs for INT-02
-- [ ] `src/pipeline/__tests__/scene-selector.test.ts` — stubs for INT-03
+- [ ] `src/pipeline/__tests__/component-selector.test.ts` — stubs for INT-03
 
 ---
 
