@@ -48,8 +48,12 @@ Plans:
   2. calculateMetadata() 从音频文件读取时长，动态设置 composition 的 durationInFrames，视频末尾无空白帧
   3. TimelineBuilder 输入多个音频文件路径，输出每个场景的精确帧数分配，总计帧数等于总音频帧数
   4. 所有新场景和组件在 Root.tsx 中注册，Remotion Studio 可预览
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
+
+Plans:
+- [x] 02-01-PLAN.md — TimelineBuilder utility with Zod schemas, Vitest setup, silent WAV placeholder (FND-07)
+- [ ] 02-02-PLAN.md — TransitionSeries demo composition with 3 scenes, calculateMetadata, Root.tsx registration (FND-06)
 
 ### Phase 3: Audio Pipeline
 **Goal**: 视频有声音 — 从文字生成配音、字幕、背景音乐和音效，所有音频正确同步到视觉时间线
@@ -121,7 +125,7 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-04-11 |
-| 2. Scene Engine | 0/? | Not started | - |
+| 2. Scene Engine | 0/2 | Not started | - |
 | 3. Audio Pipeline | 0/? | Not started | - |
 | 4. Intelligence | 0/? | Not started | - |
 | 5. One-Click Pipeline | 0/? | Not started | - |
