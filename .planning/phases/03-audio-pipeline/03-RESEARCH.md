@@ -417,7 +417,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 | A4 | Whisper.cpp `transcribe()` supports Chinese language with the `base` model | Code Examples | MEDIUM -- base model handles Chinese at basic level. `small` model may be needed for better Chinese accuracy. |
 | A5 | FFmpeg sidechaincompress filter handles ducking without additional plugins | Code Examples | LOW -- sidechaincompress is a built-in FFmpeg filter, widely used. Very low risk. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **TTS Backend Architecture**
    - What we know: Ollama does not have a native TTS audio API. Kokoro is Python-based.
