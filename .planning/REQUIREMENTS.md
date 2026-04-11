@@ -12,7 +12,7 @@
 - [x] **FND-03**: Audit and fix GPU-intensive effects (HeroTitle blur → CSS clip-path or pre-rendered)
 - [x] **FND-04**: Add ESLint rule to forbid CSS animations and Tailwind animate-* classes in Remotion code
 - [x] **FND-05**: Reorganize project structure to CreatorOS pattern (skills/, agents/, workflows/, templates/)
-- [ ] **FND-06**: Scene composition engine using TransitionSeries with dynamic duration via calculateMetadata()
+- [x] **FND-06**: Scene composition engine using TransitionSeries with dynamic duration via calculateMetadata()
 - [x] **FND-07**: TimelineBuilder utility for audio-driven scene duration calculation
 
 ### Audio — TTS 与音频
@@ -89,7 +89,7 @@
 | FND-03 | Phase 1: Foundation | Complete |
 | FND-04 | Phase 1: Foundation | Complete |
 | FND-05 | Phase 1: Foundation | Complete |
-| FND-06 | Phase 2: Scene Engine | Pending |
+| FND-06 | Phase 2: Scene Engine | Complete |
 | FND-07 | Phase 2: Scene Engine | Complete |
 | AUD-01 | Phase 3: Audio Pipeline | Pending |
 | AUD-02 | Phase 3: Audio Pipeline | Pending |

@@ -53,7 +53,7 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md — TimelineBuilder utility with Zod schemas, Vitest setup, silent WAV placeholder (FND-07)
-- [ ] 02-02-PLAN.md — TransitionSeries demo composition with 3 scenes, calculateMetadata, Root.tsx registration (FND-06)
+- [x] 02-02-PLAN.md — TransitionSeries demo composition with 3 scenes, calculateMetadata, Root.tsx registration (FND-06)
 
 ### Phase 3: Audio Pipeline
 **Goal**: 视频有声音 — 从文字生成配音、字幕、背景音乐和音效，所有音频正确同步到视觉时间线
