@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - 升级 Remotion、修复 CJK 字体/GPU 效果/CSS 动画 lint、重组项目结构 (completed 2026-04-11)
 - [x] **Phase 2: Scene Engine** - 构建 TransitionSeries 场景编排引擎和音频驱动时间线工具 (completed 2026-04-11)
-- [ ] **Phase 3: Audio Pipeline** - TTS 配音、字幕同步、背景音乐、音效系统、音频混音管线
+- [x] **Phase 3: Audio Pipeline** - TTS 配音、字幕同步、背景音乐、音效系统、音频混音管线 (completed 2026-04-11)
 - [ ] **Phase 4: Intelligence** - 脚本生成、LLM 可读组件目录、组件自动选择
 - [ ] **Phase 5: One-Click Pipeline** - 一键生成管线和多风格模板库
 - [ ] **Phase 6: Visual Effects** - 数据可视化、3D 场景、运动模糊、光效、Lottie 动画
@@ -132,7 +132,7 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-04-11 |
 | 2. Scene Engine | 2/2 | Complete    | 2026-04-11 |
-| 3. Audio Pipeline | 0/4 | Not started | - |
+| 3. Audio Pipeline | 4/4 | Complete    | 2026-04-11 |
 | 4. Intelligence | 0/? | Not started | - |
 | 5. One-Click Pipeline | 0/? | Not started | - |
 | 6. Visual Effects | 0/? | Not started | - |
