@@ -8,8 +8,8 @@
 ### Foundation — 基础层
 
 - [x] **FND-01**: Upgrade Remotion to 4.0.448 with all official packages (renderer, bundler, three, motion-blur, shapes, lottie, light-leaks, captions, google-fonts)
-- [ ] **FND-02**: Fix CJK font fallback in tokens.ts (add Noto Sans SC via @remotion/google-fonts)
-- [ ] **FND-03**: Audit and fix GPU-intensive effects (HeroTitle blur → CSS clip-path or pre-rendered)
+- [x] **FND-02**: Fix CJK font fallback in tokens.ts (add Noto Sans SC via @remotion/google-fonts)
+- [x] **FND-03**: Audit and fix GPU-intensive effects (HeroTitle blur → CSS clip-path or pre-rendered)
 - [x] **FND-04**: Add ESLint rule to forbid CSS animations and Tailwind animate-* classes in Remotion code
 - [x] **FND-05**: Reorganize project structure to CreatorOS pattern (skills/, agents/, workflows/, templates/)
 - [ ] **FND-06**: Scene composition engine using TransitionSeries with dynamic duration via calculateMetadata()
@@ -85,8 +85,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | FND-01 | Phase 1: Foundation | Complete |
-| FND-02 | Phase 1: Foundation | Pending |
-| FND-03 | Phase 1: Foundation | Pending |
+| FND-02 | Phase 1: Foundation | Complete |
+| FND-03 | Phase 1: Foundation | Complete |
 | FND-04 | Phase 1: Foundation | Complete |
 | FND-05 | Phase 1: Foundation | Complete |
 | FND-06 | Phase 2: Scene Engine | Pending |

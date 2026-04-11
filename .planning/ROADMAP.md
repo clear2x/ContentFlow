@@ -12,7 +12,7 @@ CreatorOS 将 ContentFlow 从一个 Remotion 组件库升级为一个完整的 A
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - 升级 Remotion、修复 CJK 字体/GPU 效果/CSS 动画 lint、重组项目结构
+- [x] **Phase 1: Foundation** - 升级 Remotion、修复 CJK 字体/GPU 效果/CSS 动画 lint、重组项目结构 (completed 2026-04-11)
 - [ ] **Phase 2: Scene Engine** - 构建 TransitionSeries 场景编排引擎和音频驱动时间线工具
 - [ ] **Phase 3: Audio Pipeline** - TTS 配音、字幕同步、背景音乐、音效系统、音频混音管线
 - [ ] **Phase 4: Intelligence** - 脚本生成、LLM 可读组件目录、组件自动选择
@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md — Upgrade Remotion to 4.0.448, remove edge-tts packages, add ESLint no-css-animations rule (FND-01, FND-04)
-- [ ] 01-02-PLAN.md — Add Noto Sans SC CJK font, replace GPU-intensive blur effects with gradients (FND-02, FND-03)
+- [x] 01-02-PLAN.md — Add Noto Sans SC CJK font, replace GPU-intensive blur effects with gradients (FND-02, FND-03)
 - [x] 01-03-PLAN.md — Create CreatorOS directory structure and typed config module (FND-05)
 
 ### Phase 2: Scene Engine
@@ -120,7 +120,7 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Planning complete | - |
+| 1. Foundation | 3/3 | Complete   | 2026-04-11 |
 | 2. Scene Engine | 0/? | Not started | - |
 | 3. Audio Pipeline | 0/? | Not started | - |
 | 4. Intelligence | 0/? | Not started | - |
