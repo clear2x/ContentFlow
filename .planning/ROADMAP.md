@@ -85,9 +85,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — LlmClient + VideoScriptSchema + ScriptGenerator with Ollama structured output (INT-01)
-- [ ] 04-02-PLAN.md — Component catalog registry with Zod props schemas and prompt serialization (INT-02)
-- [ ] 04-03-PLAN.md — ComponentSelector with single-pass LLM selection and fallback logic (INT-03)
+- [x] 04-01-PLAN.md — LlmClient + VideoScriptSchema + ScriptGenerator with Ollama structured output (INT-01)
+- [x] 04-02-PLAN.md — Component catalog registry with Zod props schemas and prompt serialization (INT-02)
+- [x] 04-03-PLAN.md — ComponentSelector with single-pass LLM selection and fallback logic (INT-03)
 
 ### Phase 5: One-Click Pipeline
 **Goal**: 一键从主题到视频 — 单次调用完成 脚本生成 -> TTS -> 场景编排 -> 渲染 全流程，并支持多种视觉风格
