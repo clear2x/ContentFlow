@@ -69,10 +69,10 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01-PLAN.md — TTS service with Kokoro FastAPI backend, config pivot from Ollama (AUD-01)
-- [ ] 03-02-PLAN.md — Whisper.cpp transcription with word-to-frame timestamp conversion (AUD-02, AUD-03)
-- [ ] 03-03-PLAN.md — SubtitleOverlay component with standard and karaoke modes (AUD-04)
-- [ ] 03-04-PLAN.md — AudioMixer with FFmpeg ducking, BGM, SFX pipeline (AUD-05, AUD-06, AUD-07)
+- [x] 03-01-PLAN.md — TTS service with Kokoro FastAPI backend, config pivot from Ollama (AUD-01)
+- [x] 03-02-PLAN.md — Whisper.cpp transcription with word-to-frame timestamp conversion (AUD-02, AUD-03)
+- [x] 03-03-PLAN.md — SubtitleOverlay component with standard and karaoke modes (AUD-04)
+- [x] 03-04-PLAN.md — AudioMixer with FFmpeg ducking, BGM, SFX pipeline (AUD-05, AUD-06, AUD-07)
 
 ### Phase 4: Intelligence
 **Goal**: AI 能写脚本和选组件 — 输入技术主题，LLM 生成结构化脚本并自动选择合适的 Remotion 组件

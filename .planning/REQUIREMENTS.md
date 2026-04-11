@@ -17,13 +17,13 @@
 
 ### Audio — TTS 与音频
 
-- [ ] **AUD-01**: Local TTS integration via Ollama (Qwen3-TTS or Orpheus) with pluggable voice backend
-- [ ] **AUD-02**: TTS produces per-word timestamps for subtitle sync
+- [x] **AUD-01**: Local TTS integration via Ollama (Qwen3-TTS or Orpheus) with pluggable voice backend
+- [x] **AUD-02**: TTS produces per-word timestamps for subtitle sync
 - [ ] **AUD-03**: Audio-driven scene timing (render audio first → measure duration → set scene length)
-- [ ] **AUD-04**: Professional subtitle rendering (word-by-word highlights, fade-in, position control)
-- [ ] **AUD-05**: Background music integration with volume mixing
-- [ ] **AUD-06**: Sound effects system (whoosh, click, pop for transitions)
-- [ ] **AUD-07**: Audio mixing pipeline (voiceover + music + SFX → final mix)
+- [x] **AUD-04**: Professional subtitle rendering (word-by-word highlights, fade-in, position control)
+- [x] **AUD-05**: Background music integration with volume mixing
+- [x] **AUD-06**: Sound effects system (whoosh, click, pop for transitions)
+- [x] **AUD-07**: Audio mixing pipeline (voiceover + music + SFX → final mix)
 
 ### Intelligence — 智能层
 
@@ -91,13 +91,13 @@
 | FND-05 | Phase 1: Foundation | Complete |
 | FND-06 | Phase 2: Scene Engine | Complete |
 | FND-07 | Phase 2: Scene Engine | Complete |
-| AUD-01 | Phase 3: Audio Pipeline | Pending |
-| AUD-02 | Phase 3: Audio Pipeline | Pending |
+| AUD-01 | Phase 3: Audio Pipeline | Complete |
+| AUD-02 | Phase 3: Audio Pipeline | Complete |
 | AUD-03 | Phase 3: Audio Pipeline | Pending |
-| AUD-04 | Phase 3: Audio Pipeline | Pending |
-| AUD-05 | Phase 3: Audio Pipeline | Pending |
-| AUD-06 | Phase 3: Audio Pipeline | Pending |
-| AUD-07 | Phase 3: Audio Pipeline | Pending |
+| AUD-04 | Phase 3: Audio Pipeline | Complete |
+| AUD-05 | Phase 3: Audio Pipeline | Complete |
+| AUD-06 | Phase 3: Audio Pipeline | Complete |
+| AUD-07 | Phase 3: Audio Pipeline | Complete |
 | INT-01 | Phase 4: Intelligence | Pending |
 | INT-02 | Phase 4: Intelligence | Pending |
 | INT-03 | Phase 4: Intelligence | Pending |

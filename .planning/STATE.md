@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-04-11T14:58:14.626Z"
+stopped_at: Completed Phase 03 audio-pipeline all plans
+last_updated: "2026-04-11T15:35:11.003Z"
 last_activity: 2026-04-11
 progress:
   total_phases: 7
-  completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  completed_phases: 3
+  total_plans: 9
+  completed_plans: 9
   percent: 100
 ---
 
@@ -21,12 +21,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-11)
 
 **Core value:** Remotion 能力的全面运用 -- 全家桶能力封装为可组合 Skills，建立多风格模板库，一键生成专业级视频
-**Current focus:** Phase 2 — Scene Engine
+**Current focus:** Phase 03 — audio-pipeline
 
 ## Current Position
 
-Phase: 2 (Scene Engine) — EXECUTING
-Plan: 2 of 2
+Phase: 03 (audio-pipeline) — EXECUTING
+Plan: 4 of 4
 Status: Phase complete — ready for verification
 Last activity: 2026-04-11
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P02 | 5min | 3 tasks | 4 files |
 | Phase 02 P01 | 112 | 3 tasks | 5 files |
 | Phase 02 P02 | 8min | 3 tasks | 5 files |
+| Phase 03 P03-all | 376 | 4 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Mocked getAudioDurationInSeconds in unit tests to isolate from file I/O
 - [Phase 02]: Scene content inlined in SceneEngineDemo (no external config for demo)
 - [Phase 02]: Used SceneEngineComposition as component in Root.tsx preserving internal calculateMetadata
+- [Phase 03]: Pivoted TTS from Ollama to Kokoro FastAPI (Ollama has no TTS audio API)
+- [Phase 03]: Adapted WhisperTranscriber to real @remotion/install-whisper-cpp API (TranscriptionJson format)
+- [Phase 03]: public/assets/audio/ gitignored -- directories created at runtime by AudioMixer
 
 ### Pending Todos
 
@@ -88,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-11T14:58:14.624Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-04-11T15:35:07.496Z
+Stopped at: Completed Phase 03 audio-pipeline all plans
 Resume file: None
