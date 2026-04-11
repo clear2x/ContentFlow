@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Upgrade Remotion to 4.0.448, remove edge-tts packages, add ESLint no-css-animations rule (FND-01, FND-04)
 - [ ] 01-02-PLAN.md — Add Noto Sans SC CJK font, replace GPU-intensive blur effects with gradients (FND-02, FND-03)
-- [ ] 01-03-PLAN.md — Create CreatorOS directory structure and typed config module (FND-05)
+- [x] 01-03-PLAN.md — Create CreatorOS directory structure and typed config module (FND-05)
 
 ### Phase 2: Scene Engine
 **Goal**: 多场景视频可编排 — 开发者可以用 TransitionSeries 组装多场景视频，场景时长由音频驱动动态计算
