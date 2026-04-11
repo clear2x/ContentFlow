@@ -98,8 +98,12 @@ Plans:
   2. 管线各阶段可独立重运行（如只换配音不重生成脚本），中间产物持久化到 projects/{id}/ 目录
   3. 至少 3 种视觉风格模板可用（Apple Tech、Fast Code、Data Viz），切换风格只需修改一个配置参数
   4. 同一脚本在不同风格模板下渲染出的视频视觉差异明显（不同配色、字体、动画节奏）
-**Plans**: TBD
-**UI hint**: yes
+**Plans**: 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — StyleRegistry with 3 visual style presets (Apple Tech, Fast Code, Data Viz) with Zod-validated token overrides (INT-05)
+- [ ] 05-02-PLAN.md — DynamicVideo composition with component map, SceneRenderer, TransitionSeries, and subtitle overlay (INT-04)
+- [ ] 05-03-PLAN.md — VideoPipeline orchestrator, CLI entry point, resume support, and Remotion programmatic render (INT-04, INT-05)
 
 ### Phase 6: Visual Effects
 **Goal**: 视觉效果拉满 — 数据可视化图表、3D 场景、运动模糊、电影级光效、Lottie 动画全部可用
@@ -139,6 +143,6 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | 2. Scene Engine | 2/2 | Complete    | 2026-04-11 |
 | 3. Audio Pipeline | 4/4 | Complete    | 2026-04-11 |
 | 4. Intelligence | 3/3 | Complete    | 2026-04-12 |
-| 5. One-Click Pipeline | 0/? | Not started | - |
+| 5. One-Click Pipeline | 0/3 | Planning | - |
 | 6. Visual Effects | 0/? | Not started | - |
 | 7. Output | 0/? | Not started | - |
