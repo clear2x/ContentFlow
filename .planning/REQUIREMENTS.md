@@ -47,7 +47,7 @@
 - [x] **OUT-02**: 1080p rendering with configurable quality/bitrate
 - [x] **OUT-03**: 4K output support (2160p)
 - [x] **OUT-04**: Multiple export formats (MP4, WebM, GIF)
-- [ ] **OUT-05**: Benchmark and optimize render concurrency for M4 Pro
+- [x] **OUT-05**: Benchmark and optimize render concurrency for M4 Pro
 
 ## v2 Requirements
 
@@ -112,7 +112,7 @@
 | OUT-02 | Phase 7: Output | Complete |
 | OUT-03 | Phase 7: Output | Complete |
 | OUT-04 | Phase 7: Output | Complete |
-| OUT-05 | Phase 7: Output | Pending |
+| OUT-05 | Phase 7: Output | Complete |
 
 **Coverage:**
 - v1 requirements: 27 total
