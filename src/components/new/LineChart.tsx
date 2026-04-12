@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { useCurrentFrame, interpolate } from "remotion";
 import { z } from "zod";
-import { COLORS, FONTS, SIZES, DURATIONS } from "../../design-system/tokens";
+import { useStyleTokens } from "../../compositions/SceneRenderer";
 
 // ---------------------------------------------------------------------------
 // Zod schemas
@@ -68,14 +68,17 @@ export const LineChart: React.FC<LineChartProps> = ({
   width = 800,
   height = 500,
   title,
-  color = COLORS.primary,
+  color: propColor,
   lineWidth = 3,
   showDots = true,
   showArea = false,
-  animationDuration = DURATIONS.slow,
+  animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes, durations } = useStyleTokens();
+  const color = propColor ?? colors.primary;
+  const animationDuration = propAnimationDuration ?? durations.slow;
 
   // Calculate animation progress (clamped 0..1)
   const progress = interpolate(
@@ -134,9 +137,9 @@ export const LineChart: React.FC<LineChartProps> = ({
       {title && (
         <div
           style={{
-            fontFamily: FONTS.display,
-            fontSize: SIZES.h3,
-            color: COLORS.text,
+            fontFamily: fonts.display,
+            fontSize: sizes.h3,
+            color: colors.text,
             marginBottom: 16,
             textAlign: "center",
           }}
@@ -157,22 +160,22 @@ export const LineChart: React.FC<LineChartProps> = ({
           <XAxis
             {...NoAnim}
             dataKey="name"
-            tick={{ fill: COLORS.textSecondary, fontSize: 14 }}
+            tick={{ fill: colors.textSecondary, fontSize: 14 }}
             axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
             tickLine={false}
           />
           <YAxis
             {...NoAnim}
-            tick={{ fill: COLORS.textSecondary, fontSize: 14 }}
+            tick={{ fill: colors.textSecondary, fontSize: 14 }}
             axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
             tickLine={false}
           />
           <Tooltip
             contentStyle={{
-              background: COLORS.backgroundElevated,
+              background: colors.backgroundElevated,
               border: "none",
               borderRadius: 8,
-              color: COLORS.text,
+              color: colors.text,
               fontSize: 14,
             }}
             isAnimationActive={false}

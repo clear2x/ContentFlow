@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { useCurrentFrame, useVideoConfig, interpolate, spring } from "remotion";
 import { z } from "zod";
-import { COLORS, FONTS, SIZES, DURATIONS } from "../../design-system/tokens";
+import { useStyleTokens } from "../../compositions/SceneRenderer";
 
 // ---------------------------------------------------------------------------
 // Zod schemas
@@ -53,19 +53,22 @@ export interface PieChartProps {
 }
 
 // ---------------------------------------------------------------------------
-// Default palette
+// Default palette builder
 // ---------------------------------------------------------------------------
 
-const DEFAULT_PIE_COLORS = [
-  COLORS.extended.blue,
-  COLORS.extended.teal,
-  COLORS.extended.green,
-  COLORS.extended.orange,
-  COLORS.extended.purple,
-  COLORS.extended.pink,
-  COLORS.extended.indigo,
-  COLORS.extended.red,
-];
+const buildDefaultPieColors = (c: Record<string, unknown>): string[] => {
+  const ext = (c.extended as Record<string, string>) ?? {};
+  return [
+    ext.blue ?? '#007AFF',
+    ext.teal ?? '#5AC8FA',
+    ext.green ?? '#34C759',
+    ext.orange ?? '#FF9500',
+    ext.purple ?? '#AF52DE',
+    ext.pink ?? '#FF2D55',
+    ext.indigo ?? '#5856D6',
+    ext.red ?? '#FF3B30',
+  ];
+};
 
 // ---------------------------------------------------------------------------
 // Component
@@ -76,14 +79,17 @@ export const PieChart: React.FC<PieChartProps> = ({
   width = 800,
   height = 500,
   title,
-  colors = DEFAULT_PIE_COLORS,
+  colors: propColors,
   innerRadius = 0,
   outerRadius = 180,
-  animationDuration = DURATIONS.slow,
+  animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors: styleColors, fonts, sizes, durations } = useStyleTokens();
+  const chartColors = propColors ?? buildDefaultPieColors(styleColors);
+  const animationDuration = propAnimationDuration ?? durations.slow;
 
   // Use spring for organic expanding feel on outer radius
   const springProgress = spring({
@@ -134,9 +140,9 @@ export const PieChart: React.FC<PieChartProps> = ({
       {title && (
         <div
           style={{
-            fontFamily: FONTS.display,
-            fontSize: SIZES.h3,
-            color: COLORS.text,
+            fontFamily: fonts.display,
+            fontSize: sizes.h3,
+            color: styleColors.text,
             marginBottom: 16,
             textAlign: "center",
           }}
@@ -159,17 +165,17 @@ export const PieChart: React.FC<PieChartProps> = ({
             {data.map((_entry, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={colors[index % colors.length]}
+                fill={chartColors[index % chartColors.length]}
                 opacity={sliceOpacity}
               />
             ))}
           </Pie>
           <Tooltip
             contentStyle={{
-              background: COLORS.backgroundElevated,
+              background: styleColors.backgroundElevated,
               border: "none",
               borderRadius: 8,
-              color: COLORS.text,
+              color: styleColors.text,
               fontSize: 14,
             }}
             isAnimationActive={false}

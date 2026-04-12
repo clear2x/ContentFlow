@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring } from 'remotion';
-import { COLORS, FONTS, SIZES, DURATIONS } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS, entranceAnimations } from '../../design-system/animations';
 
 interface CodeTerminalProps {
@@ -112,12 +112,13 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes, durations } = useStyleTokens();
 
   const lines = code.trim().split('\n');
   const maxLineNumWidth = String(lines.length).length;
 
   // 容器入场动画
-  const containerOpacity = entranceAnimations.fade(frame, DURATIONS.normal);
+  const containerOpacity = entranceAnimations.fade(frame, durations.normal);
   const containerScale = spring({
     frame,
     fps,
@@ -142,21 +143,21 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        padding: SIZES.spacing.xxl,
+        backgroundColor: colors.background,
+        padding: sizes.spacing.xxl,
       }}
     >
       <div
         style={{
-          backgroundColor: COLORS.backgroundElevated,
-          borderRadius: SIZES.radius.lg,
-          padding: SIZES.spacing.lg,
+          backgroundColor: colors.backgroundElevated,
+          borderRadius: sizes.radius.lg,
+          padding: sizes.spacing.lg,
           maxWidth: 1200,
           width: '100%',
           boxShadow: '0 25px 80px rgba(0,0,0,0.6)',
           opacity: containerOpacity,
           transform: `scale(${0.95 + containerScale * 0.05})`,
-          border: `1px solid ${COLORS.backgroundSecondary}`,
+          border: `1px solid ${colors.backgroundSecondary}`,
         }}
       >
         {/* 终端标题栏 */}
@@ -164,9 +165,9 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            marginBottom: SIZES.spacing.md,
-            paddingBottom: SIZES.spacing.md,
-            borderBottom: `1px solid ${COLORS.backgroundSecondary}`,
+            marginBottom: sizes.spacing.md,
+            paddingBottom: sizes.spacing.md,
+            borderBottom: `1px solid ${colors.backgroundSecondary}`,
           }}
         >
           {/* 红绿灯 */}
@@ -202,9 +203,9 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
             style={{
               flex: 1,
               textAlign: 'center',
-              color: COLORS.textSecondary,
-              fontSize: SIZES.caption,
-              fontFamily: FONTS.text,
+              color: colors.textSecondary,
+              fontSize: sizes.caption,
+              fontFamily: fonts.text,
               fontWeight: 500,
             }}
           >
@@ -219,8 +220,8 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
         <pre
           style={{
             fontSize: 20,
-            fontFamily: FONTS.mono,
-            color: COLORS.text,
+            fontFamily: fonts.mono,
+            color: colors.text,
             lineHeight: 1.8,
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-all',
@@ -255,10 +256,10 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
                 {showLineNumbers && (
                   <span
                     style={{
-                      color: COLORS.textTertiary,
+                      color: colors.textTertiary,
                       minWidth: `${maxLineNumWidth + 2}ch`,
                       textAlign: 'right',
-                      marginRight: SIZES.spacing.md,
+                      marginRight: sizes.spacing.md,
                       userSelect: 'none',
                     }}
                   >
@@ -291,7 +292,7 @@ export const CodeTerminal: React.FC<CodeTerminalProps> = ({
                         display: 'inline-block',
                         width: 8,
                         height: 20,
-                        backgroundColor: COLORS.primary,
+                        backgroundColor: colors.primary,
                         marginLeft: 2,
                         verticalAlign: 'middle',
                       }}

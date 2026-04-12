@@ -10,7 +10,7 @@ import {
   AbsoluteFill,
   Easing,
 } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS } from '../../design-system/animations';
 
 // 网络节点
@@ -44,29 +44,29 @@ interface KnowledgeWebProps {
   startDelay?: number;
 }
 
-// 颜色映射
-const COLOR_MAP: Record<string, string> = {
-  primary: COLORS.primary,
-  success: COLORS.success,
-  warning: COLORS.warning,
-  error: COLORS.error,
-  info: COLORS.info,
-  blue: COLORS.extended.blue,
-  green: COLORS.extended.green,
-  purple: COLORS.extended.purple,
-  orange: COLORS.extended.orange,
-  pink: COLORS.extended.pink,
-  cyan: COLORS.extended.cyan,
-  red: COLORS.extended.red,
-  yellow: COLORS.extended.yellow,
-  teal: COLORS.extended.teal,
-};
+// 颜色映射（从 colors 对象构建）
+const buildColorMap = (colors: Record<string, unknown>): Record<string, string> => ({
+  primary: colors.primary as string,
+  success: colors.success as string,
+  warning: colors.warning as string,
+  error: colors.error as string,
+  info: colors.info as string,
+  blue: (colors.extended as Record<string, string>)?.blue,
+  green: (colors.extended as Record<string, string>)?.green,
+  purple: (colors.extended as Record<string, string>)?.purple,
+  orange: (colors.extended as Record<string, string>)?.orange,
+  pink: (colors.extended as Record<string, string>)?.pink,
+  cyan: (colors.extended as Record<string, string>)?.cyan,
+  red: (colors.extended as Record<string, string>)?.red,
+  yellow: (colors.extended as Record<string, string>)?.yellow,
+  teal: (colors.extended as Record<string, string>)?.teal,
+});
 
 // 节点大小
-const NODE_SIZES = {
-  small: { node: 60, font: SIZES.body },
-  medium: { node: 100, font: SIZES.h4 },
-  large: { node: 140, font: SIZES.h3 },
+const NODE_sizes = {
+  small: { node: 60, font: sizes.body },
+  medium: { node: 100, font: sizes.h4 },
+  large: { node: 140, font: sizes.h3 },
 };
 
 // 粒子背景
@@ -74,6 +74,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
   frame,
   startDelay,
 }) => {
+  const { colors } = useStyleTokens();
   const particles = React.useMemo(() => {
     const count = 30;
     return Array.from({ length: count }, (_, i) => ({
@@ -116,7 +117,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={COLORS.primary}
+                stroke={colors.primary}
                 strokeWidth={1}
                 opacity={lineOpacity}
               />
@@ -129,7 +130,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
             cx={p.x * 1920}
             cy={p.y * 1080}
             r={p.size}
-            fill={COLORS.primary}
+            fill={colors.primary}
             opacity={p.opacity * opacity}
           />
         ))}
@@ -145,6 +146,7 @@ const Title: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ title, subtitle, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay);
 
   const opacity = interpolate(itemFrame, [0, 20], [0, 1], {
@@ -179,11 +181,11 @@ const Title: React.FC<{
     >
       <h1
         style={{
-          fontSize: SIZES.h1,
-          fontFamily: FONTS.display,
+          fontSize: sizes.h1,
+          fontFamily: fonts.display,
           fontWeight: 700,
-          color: COLORS.text,
-          margin: `0 0 ${SIZES.spacing.sm}px 0`,
+          color: colors.text,
+          margin: `0 0 ${sizes.spacing.sm}px 0`,
           letterSpacing: '-0.02em',
         }}
       >
@@ -192,9 +194,9 @@ const Title: React.FC<{
       {subtitle && (
         <p
           style={{
-            fontSize: SIZES.h3,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
+            fontSize: sizes.h3,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
           }}
         >
           {subtitle}
@@ -213,8 +215,10 @@ const NetworkNode: React.FC<{
   fps: number;
   startDelay: number;
 }> = ({ node, isCenter, index, frame, fps, startDelay }) => {
-  const color = COLOR_MAP[node.color || 'primary'] || COLORS.primary;
-  const size = NODE_SIZES[node.size || 'medium'];
+  const { colors, fonts, sizes } = useStyleTokens();
+  const COLOR_MAP = buildColorMap(colors);
+  const color = COLOR_MAP[node.color || 'primary'] || colors.primary;
+  const size = NODE_sizes[node.size || 'medium'];
   const itemFrame = Math.max(0, frame - startDelay - index * 8);
 
   // 弹性入场
@@ -273,7 +277,7 @@ const NetworkNode: React.FC<{
           width: size.node,
           height: size.node,
           borderRadius: '50%',
-          backgroundColor: isCenter ? `${color}40` : `${COLORS.backgroundElevated}90`,
+          backgroundColor: isCenter ? `${color}40` : `${colors.backgroundElevated}90`,
           border: `${isCenter ? 3 : 2}px solid ${color}`,
           display: 'flex',
           alignItems: 'center',
@@ -286,7 +290,7 @@ const NetworkNode: React.FC<{
         <span
           style={{
             fontSize: size.font,
-            fontFamily: FONTS.display,
+            fontFamily: fonts.display,
             fontWeight: isCenter ? 700 : 600,
             color,
             textAlign: 'center',
@@ -316,6 +320,8 @@ const ConnectionLine: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ connection, nodes, centerNode, index, frame, startDelay }) => {
+  const { colors, fonts } = useStyleTokens();
+  const COLOR_MAP = buildColorMap(colors);
   const fromNode = connection.from === centerNode?.id
     ? centerNode
     : nodes.find((n) => n.id === connection.from);
@@ -325,7 +331,7 @@ const ConnectionLine: React.FC<{
 
   if (!fromNode || !toNode) return null;
 
-  const color = COLOR_MAP[connection.color || 'primary'] || COLORS.primary;
+  const color = COLOR_MAP[connection.color || 'primary'] || colors.primary;
   const itemFrame = Math.max(0, frame - startDelay - index * 5);
 
   const opacity = interpolate(itemFrame, [0, 15], [0, 0.6], {
@@ -379,7 +385,7 @@ const ConnectionLine: React.FC<{
             width={60}
             height={24}
             rx={4}
-            fill={`${COLORS.background}90`}
+            fill={`${colors.background}90`}
             stroke={color}
             strokeWidth={1}
           />
@@ -389,7 +395,7 @@ const ConnectionLine: React.FC<{
             textAnchor="middle"
             fill={color}
             fontSize={12}
-            fontFamily={FONTS.text}
+            fontFamily={fonts.text}
           >
             {connection.label}
           </text>
@@ -411,6 +417,7 @@ export const KnowledgeWeb: React.FC<KnowledgeWebProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 如果没有提供位置，自动计算周围节点位置
   const positionedNodes = React.useMemo(() => {
@@ -432,7 +439,7 @@ export const KnowledgeWeb: React.FC<KnowledgeWebProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         overflow: 'hidden',
       }}
     >

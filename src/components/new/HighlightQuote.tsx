@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface HighlightQuoteProps {
   quote: string;
@@ -24,18 +24,19 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
 }) => {
   const { fps } = useVideoConfig();
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 获取颜色
   const getVariantColor = () => {
     switch (variant) {
       case 'success':
-        return COLORS.success;
+        return colors.success;
       case 'warning':
-        return COLORS.warning;
+        return colors.warning;
       case 'info':
-        return COLORS.info;
+        return colors.info;
       default:
-        return COLORS.primary;
+        return colors.primary;
     }
   };
 
@@ -45,11 +46,11 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
   const getFontSize = () => {
     switch (size) {
       case 'sm':
-        return SIZES.h3;
+        return sizes.h3;
       case 'lg':
-        return SIZES.h1;
+        return sizes.h1;
       default:
-        return SIZES.h2;
+        return sizes.h2;
     }
   };
 
@@ -96,12 +97,12 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: SIZES.spacing.xxl,
+        padding: sizes.spacing.xxl,
         opacity: containerOpacity,
       }}
     >
@@ -120,7 +121,7 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
               height: `${barHeight}%`,
               backgroundColor: variantColor,
               borderRadius: 3,
-              marginRight: SIZES.spacing.lg,
+              marginRight: sizes.spacing.lg,
               alignSelf: 'center',
               minHeight: 60,
             }}
@@ -139,11 +140,11 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
           <div
             style={{
               fontSize: fontSize * 1.5,
-              fontFamily: FONTS.display,
+              fontFamily: fonts.display,
               color: variantColor,
               opacity: 0.5,
               lineHeight: 0.5,
-              marginBottom: SIZES.spacing.sm,
+              marginBottom: sizes.spacing.sm,
             }}
           >
             "
@@ -153,9 +154,9 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
           <div
             style={{
               fontSize: fontSize,
-              fontFamily: FONTS.display,
+              fontFamily: fonts.display,
               fontWeight: 600,
-              color: COLORS.text,
+              color: colors.text,
               lineHeight: 1.4,
               letterSpacing: '-0.02em',
             }}
@@ -167,10 +168,10 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
           {source && (
             <div
               style={{
-                marginTop: SIZES.spacing.md,
-                fontSize: SIZES.h4,
-                fontFamily: FONTS.text,
-                color: COLORS.textSecondary,
+                marginTop: sizes.spacing.md,
+                fontSize: sizes.h4,
+                fontFamily: fonts.text,
+                color: colors.textSecondary,
                 opacity: sourceOpacity,
               }}
             >
@@ -187,7 +188,7 @@ export const HighlightQuote: React.FC<HighlightQuoteProps> = ({
               height: `${barHeight}%`,
               backgroundColor: variantColor,
               borderRadius: 3,
-              marginLeft: SIZES.spacing.lg,
+              marginLeft: sizes.spacing.lg,
               alignSelf: 'center',
               minHeight: 60,
             }}
@@ -221,15 +222,16 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
 }) => {
   const { fps } = useVideoConfig();
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const getVariantColor = () => {
     switch (variant) {
       case 'success':
-        return COLORS.success;
+        return colors.success;
       case 'warning':
-        return COLORS.warning;
+        return colors.warning;
       default:
-        return COLORS.primary;
+        return colors.primary;
     }
   };
 
@@ -269,20 +271,20 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: SIZES.spacing.xxl,
+        padding: sizes.spacing.xxl,
         opacity: cardOpacity,
       }}
     >
       <div
         style={{
-          backgroundColor: `${COLORS.backgroundElevated}80`,
-          borderRadius: SIZES.radius.xl,
-          padding: `${SIZES.spacing.xxl}px ${SIZES.spacing.xxxl}px`,
+          backgroundColor: `${colors.backgroundElevated}80`,
+          borderRadius: sizes.radius.xl,
+          padding: `${sizes.spacing.xxl}px ${sizes.spacing.xxxl}px`,
           border: `1px solid ${variantColor}30`,
           textAlign: 'center',
           transform: `scale(${cardScale})`,
@@ -292,12 +294,12 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
         {/* 标签 */}
         <div
           style={{
-            fontSize: SIZES.body,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
+            fontSize: sizes.body,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
-            marginBottom: SIZES.spacing.sm,
+            marginBottom: sizes.spacing.sm,
             opacity: labelOpacity,
           }}
         >
@@ -307,8 +309,8 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
         {/* 数值 */}
         <div
           style={{
-            fontSize: SIZES.hero,
-            fontFamily: FONTS.display,
+            fontSize: sizes.hero,
+            fontFamily: fonts.display,
             fontWeight: 800,
             color: variantColor,
             lineHeight: 1,
@@ -323,10 +325,10 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
         {trend && (
           <div
             style={{
-              marginTop: SIZES.spacing.md,
-              fontSize: SIZES.h4,
-              fontFamily: FONTS.display,
-              color: trend.isPositive ? COLORS.success : COLORS.error,
+              marginTop: sizes.spacing.md,
+              fontSize: sizes.h4,
+              fontFamily: fonts.display,
+              color: trend.isPositive ? colors.success : colors.error,
               fontWeight: 600,
               opacity: labelOpacity,
             }}
@@ -339,10 +341,10 @@ export const DataHighlight: React.FC<DataHighlightProps> = ({
         {description && (
           <div
             style={{
-              marginTop: SIZES.spacing.lg,
-              fontSize: SIZES.body,
-              fontFamily: FONTS.text,
-              color: COLORS.textSecondary,
+              marginTop: sizes.spacing.lg,
+              fontSize: sizes.body,
+              fontFamily: fonts.text,
+              color: colors.textSecondary,
               maxWidth: 500,
               lineHeight: 1.5,
               opacity: labelOpacity,

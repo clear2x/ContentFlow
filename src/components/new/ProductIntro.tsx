@@ -2,7 +2,7 @@
 // 支持两种变体：图标型（APP/工具推荐）和预览型（功能展示）
 // 设计参考：通用的软件推荐视频布局
 
-import React from 'react';
+import React from "react";
 import {
   useCurrentFrame,
   useVideoConfig,
@@ -10,9 +10,9 @@ import {
   interpolate,
   AbsoluteFill,
   Easing,
-} from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
-import { SPRING_PRESETS } from '../../design-system/animations';
+} from "remotion";
+import { useStyleTokens } from "../../compositions/SceneRenderer";
+import { SPRING_PRESETS } from "../../design-system/animations";
 
 // ============ 类型定义 ============
 
@@ -39,7 +39,7 @@ export interface ProductIntroProps {
   product: ProductInfo;
 
   // 布局变体
-  variant: 'icon' | 'preview';
+  variant: "icon" | "preview";
 
   // 变体 A: 图标型
   icon?: React.ReactNode; // 图标元素
@@ -63,7 +63,10 @@ export interface ProductIntroProps {
 // ============ 子组件 ============
 
 // 音波动画组件
-const AudioWave: React.FC<{ frame: number; color: string }> = ({ frame, color }) => {
+const AudioWave: React.FC<{ frame: number; color: string }> = ({
+  frame,
+  color,
+}) => {
   const bars = 8;
   const barWidth = 4;
   const gap = 3;
@@ -71,9 +74,9 @@ const AudioWave: React.FC<{ frame: number; color: string }> = ({ frame, color })
   return (
     <div
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
         gap: gap,
         height: 24,
       }}
@@ -86,7 +89,7 @@ const AudioWave: React.FC<{ frame: number; color: string }> = ({ frame, color })
           Math.sin(frame * speed + phase),
           [-1, 1],
           [4, 20],
-          { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+          { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
         );
 
         return (
@@ -114,14 +117,15 @@ const IndexTag: React.FC<{
   frame: number;
   themeColor: string;
 }> = ({ index, category, name, frame, themeColor }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const opacity = interpolate(frame, [0, 15], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   const x = interpolate(frame, [0, 20], [-30, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
@@ -134,12 +138,12 @@ const IndexTag: React.FC<{
   return (
     <div
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: 60,
         left: 80,
-        display: 'flex',
-        alignItems: 'center',
-        gap: SIZES.spacing.md,
+        display: "flex",
+        alignItems: "center",
+        gap: sizes.spacing.md,
         opacity,
         transform: `translateX(${x}px) scale(${scale})`,
       }}
@@ -147,13 +151,13 @@ const IndexTag: React.FC<{
       {/* 序号圆圈 */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
+          display: "flex",
+          alignItems: "center",
           gap: 12,
-          padding: '8px 16px',
-          backgroundColor: `${COLORS.backgroundElevated}80`,
-          borderRadius: SIZES.radius.lg,
-          border: `1px solid ${COLORS.backgroundSecondary}`,
+          padding: "8px 16px",
+          backgroundColor: `${colors.backgroundElevated}80`,
+          borderRadius: sizes.radius.lg,
+          border: `1px solid ${colors.backgroundSecondary}`,
         }}
       >
         <div
@@ -162,24 +166,24 @@ const IndexTag: React.FC<{
             height: 28,
             borderRadius: 6,
             backgroundColor: themeColor,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             fontSize: 14,
             fontWeight: 700,
-            color: COLORS.background,
-            fontFamily: FONTS.mono,
+            color: colors.background,
+            fontFamily: fonts.mono,
           }}
         >
-          {String(index).padStart(2, '0')}
+          {String(index).padStart(2, "0")}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
           <span
             style={{
               fontSize: 11,
-              color: COLORS.textTertiary,
-              fontFamily: FONTS.text,
-              letterSpacing: '0.5px',
+              color: colors.textTertiary,
+              fontFamily: fonts.text,
+              letterSpacing: "0.5px",
             }}
           >
             {category}
@@ -187,8 +191,8 @@ const IndexTag: React.FC<{
           <span
             style={{
               fontSize: 14,
-              color: COLORS.text,
-              fontFamily: FONTS.display,
+              color: colors.text,
+              fontFamily: fonts.display,
               fontWeight: 600,
             }}
           >
@@ -201,10 +205,14 @@ const IndexTag: React.FC<{
 };
 
 // 右上角标签
-const CornerTag: React.FC<{ text: string; frame: number }> = ({ text, frame }) => {
+const CornerTag: React.FC<{ text: string; frame: number }> = ({
+  text,
+  frame,
+}) => {
+  const { sizes } = useStyleTokens();
   const opacity = interpolate(frame, [10, 25], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   const scale = spring({
@@ -216,22 +224,22 @@ const CornerTag: React.FC<{ text: string; frame: number }> = ({ text, frame }) =
   return (
     <div
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: 60,
         right: 80,
-        padding: '12px 24px',
-        backgroundColor: `${COLORS.backgroundElevated}60`,
-        borderRadius: SIZES.radius.lg,
-        border: `1px solid ${COLORS.backgroundSecondary}`,
+        padding: "12px 24px",
+        backgroundColor: `${colors.backgroundElevated}60`,
+        borderRadius: sizes.radius.lg,
+        border: `1px solid ${colors.backgroundSecondary}`,
         opacity,
         transform: `scale(${0.9 + scale * 0.1})`,
       }}
     >
       <span
         style={{
-          fontSize: SIZES.h3,
-          color: COLORS.text,
-          fontFamily: FONTS.display,
+          fontSize: sizes.h3,
+          color: colors.text,
+          fontFamily: fonts.display,
           fontWeight: 600,
         }}
       >
@@ -242,30 +250,31 @@ const CornerTag: React.FC<{ text: string; frame: number }> = ({ text, frame }) =
 };
 
 // 顶部横向标签组
-const TopTags: React.FC<{ tags: TagItem[]; frame: number; startDelay: number; themeColor: string }> = ({
-  tags,
-  frame,
-  startDelay,
-  themeColor,
-}) => {
+const TopTags: React.FC<{
+  tags: TagItem[];
+  frame: number;
+  startDelay: number;
+  themeColor: string;
+}> = ({ tags, frame, startDelay, themeColor }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   return (
     <div
       style={{
-        display: 'flex',
-        gap: SIZES.spacing.md,
-        justifyContent: 'center',
-        marginBottom: SIZES.spacing.xxl,
+        display: "flex",
+        gap: sizes.spacing.md,
+        justifyContent: "center",
+        marginBottom: sizes.spacing.xxl,
       }}
     >
       {tags.map((tag, i) => {
         const itemFrame = Math.max(0, frame - startDelay - i * 5);
         const opacity = interpolate(itemFrame, [0, 15], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
         });
         const y = interpolate(itemFrame, [0, 15], [-15, 0], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
           easing: Easing.out(Easing.cubic),
         });
         const scale = spring({
@@ -278,25 +287,27 @@ const TopTags: React.FC<{ tags: TagItem[]; frame: number; startDelay: number; th
           <div
             key={i}
             style={{
-              display: 'flex',
-              alignItems: 'center',
+              display: "flex",
+              alignItems: "center",
               gap: 6,
-              padding: '8px 16px',
-              backgroundColor: `${COLORS.backgroundElevated}40`,
-              borderRadius: SIZES.radius.xl,
-              border: `1px solid ${COLORS.backgroundSecondary}`,
+              padding: "8px 16px",
+              backgroundColor: `${colors.backgroundElevated}40`,
+              borderRadius: sizes.radius.xl,
+              border: `1px solid ${colors.backgroundSecondary}`,
               opacity,
               transform: `translateY(${y}px) scale(${0.95 + scale * 0.05})`,
             }}
           >
             {tag.prefix && (
-              <span style={{ color: themeColor, fontSize: 12 }}>{tag.prefix}</span>
+              <span style={{ color: themeColor, fontSize: 12 }}>
+                {tag.prefix}
+              </span>
             )}
             <span
               style={{
-                fontSize: SIZES.caption,
-                color: COLORS.textSecondary,
-                fontFamily: FONTS.text,
+                fontSize: sizes.caption,
+                color: colors.textSecondary,
+                fontFamily: fonts.text,
               }}
             >
               {tag.text}
@@ -315,6 +326,7 @@ const IconDisplay: React.FC<{
   frame: number;
   showAudioWave: boolean;
 }> = ({ icon, bgColor, frame, showAudioWave }) => {
+  const { sizes } = useStyleTokens();
   const mainScale = spring({
     frame: frame - 20,
     fps: 30,
@@ -322,23 +334,23 @@ const IconDisplay: React.FC<{
   });
 
   const glowOpacity = interpolate(frame, [20, 40, 60], [0, 0.6, 0.3], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   return (
     <div
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: SIZES.spacing.xl,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: sizes.spacing.xl,
       }}
     >
       {/* 图标容器 */}
       <div
         style={{
-          position: 'relative',
+          position: "relative",
           width: 200,
           height: 200,
           transform: `scale(${0.8 + mainScale * 0.2})`,
@@ -347,35 +359,42 @@ const IconDisplay: React.FC<{
         {/* 光晕背景（高性能径向渐变替代 blur） */}
         <div
           style={{
-            position: 'absolute',
+            position: "absolute",
             inset: -60,
-            background: `radial-gradient(circle, ${bgColor}${Math.floor(glowOpacity * 80).toString(16).padStart(2, '0')} 0%, ${bgColor}${Math.floor(glowOpacity * 30).toString(16).padStart(2, '0')} 40%, transparent 70%)`,
+            background: `radial-gradient(circle, ${bgColor}${Math.floor(
+              glowOpacity * 80,
+            )
+              .toString(16)
+              .padStart(2, "0")} 0%, ${bgColor}${Math.floor(glowOpacity * 30)
+              .toString(16)
+              .padStart(2, "0")} 40%, transparent 70%)`,
           }}
         />
         {/* 图标背景 */}
         <div
           style={{
-            width: '100%',
-            height: '100%',
+            width: "100%",
+            height: "100%",
             backgroundColor: bgColor,
             borderRadius: 32,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             boxShadow: `0 0 60px ${bgColor}40`,
-            position: 'relative',
-            overflow: 'hidden',
+            position: "relative",
+            overflow: "hidden",
           }}
         >
           {/* 内部光效 */}
           <div
             style={{
-              position: 'absolute',
+              position: "absolute",
               top: 0,
               left: 0,
               right: 0,
-              height: '50%',
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 100%)',
+              height: "50%",
+              background:
+                "linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 100%)",
             }}
           />
           {icon}
@@ -384,7 +403,13 @@ const IconDisplay: React.FC<{
 
       {/* 音波动画 */}
       {showAudioWave && (
-        <div style={{ opacity: interpolate(frame, [40, 55], [0, 1], { extrapolateLeft: 'clamp' }) }}>
+        <div
+          style={{
+            opacity: interpolate(frame, [40, 55], [0, 1], {
+              extrapolateLeft: "clamp",
+            }),
+          }}
+        >
           <AudioWave frame={frame} color={bgColor} />
         </div>
       )}
@@ -398,14 +423,15 @@ const PreviewDisplay: React.FC<{
   previewContent?: React.ReactNode;
   frame: number;
 }> = ({ previewImage, previewContent, frame }) => {
+  const { colors, sizes } = useStyleTokens();
   const opacity = interpolate(frame, [20, 40], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   const x = interpolate(frame, [20, 40], [-50, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
@@ -427,25 +453,25 @@ const PreviewDisplay: React.FC<{
           style={{
             width: 280,
             height: 400,
-            backgroundColor: COLORS.backgroundElevated,
-            borderRadius: SIZES.radius.xxl,
-            border: `1px solid ${COLORS.backgroundSecondary}`,
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
+            backgroundColor: colors.backgroundElevated,
+            borderRadius: sizes.radius.xxl,
+            border: `1px solid ${colors.backgroundSecondary}`,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
           {previewImage ? (
             <div
               style={{
-                width: '100%',
-                height: '100%',
-                backgroundColor: COLORS.backgroundSecondary,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: COLORS.textSecondary,
-                fontSize: SIZES.caption,
+                width: "100%",
+                height: "100%",
+                backgroundColor: colors.backgroundSecondary,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: colors.textSecondary,
+                fontSize: sizes.caption,
               }}
             >
               预览图片
@@ -454,11 +480,11 @@ const PreviewDisplay: React.FC<{
             <div
               style={{
                 flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: COLORS.textSecondary,
-                fontSize: SIZES.body,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: colors.textSecondary,
+                fontSize: sizes.body,
               }}
             >
               预览区域
@@ -477,9 +503,10 @@ const InfoPanel: React.FC<{
   startDelay: number;
   themeColor: string;
 }> = ({ product, frame, startDelay, themeColor }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const categoryOpacity = interpolate(frame - startDelay, [0, 15], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   const titleSpring = spring({
@@ -488,27 +515,32 @@ const InfoPanel: React.FC<{
     config: SPRING_PRESETS.bouncy,
   });
 
-  const subtitleOpacity = interpolate(frame - startDelay - 15, [0, 15], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const subtitleOpacity = interpolate(
+    frame - startDelay - 15,
+    [0, 15],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
 
   return (
     <div
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: SIZES.spacing.lg,
+        display: "flex",
+        flexDirection: "column",
+        gap: sizes.spacing.lg,
         maxWidth: 500,
       }}
     >
       {/* 分类标签 */}
       <div
         style={{
-          fontSize: SIZES.body,
+          fontSize: sizes.body,
           color: themeColor,
-          fontFamily: FONTS.text,
-          letterSpacing: '2px',
+          fontFamily: fonts.text,
+          letterSpacing: "2px",
           opacity: categoryOpacity,
         }}
       >
@@ -520,13 +552,15 @@ const InfoPanel: React.FC<{
         style={{
           fontSize: 72,
           fontWeight: 700,
-          color: COLORS.text,
-          fontFamily: FONTS.display,
-          letterSpacing: '-1px',
+          color: colors.text,
+          fontFamily: fonts.display,
+          letterSpacing: "-1px",
           lineHeight: 1.1,
           margin: 0,
           transform: `scale(${0.9 + titleSpring * 0.1}) translateY(${(1 - titleSpring) * 20}px)`,
-          opacity: interpolate(frame - startDelay - 5, [0, 15], [0, 1], { extrapolateLeft: 'clamp' }),
+          opacity: interpolate(frame - startDelay - 5, [0, 15], [0, 1], {
+            extrapolateLeft: "clamp",
+          }),
         }}
       >
         {product.name}
@@ -535,9 +569,9 @@ const InfoPanel: React.FC<{
       {/* 副标题 */}
       <p
         style={{
-          fontSize: SIZES.h4,
-          color: COLORS.textSecondary,
-          fontFamily: FONTS.text,
+          fontSize: sizes.h4,
+          color: colors.textSecondary,
+          fontFamily: fonts.text,
           lineHeight: 1.5,
           margin: 0,
           opacity: subtitleOpacity,
@@ -550,17 +584,17 @@ const InfoPanel: React.FC<{
       {product.featureTags && product.featureTags.length > 0 && (
         <div
           style={{
-            display: 'flex',
-            gap: SIZES.spacing.md,
-            marginTop: SIZES.spacing.md,
-            flexWrap: 'wrap',
+            display: "flex",
+            gap: sizes.spacing.md,
+            marginTop: sizes.spacing.md,
+            flexWrap: "wrap",
           }}
         >
           {product.featureTags.map((tag, i) => {
             const itemFrame = Math.max(0, frame - startDelay - 25 - i * 5);
             const opacity = interpolate(itemFrame, [0, 12], [0, 1], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
             });
             const scale = spring({
               frame: itemFrame,
@@ -572,9 +606,9 @@ const InfoPanel: React.FC<{
               <div
                 key={i}
                 style={{
-                  padding: '10px 20px',
+                  padding: "10px 20px",
                   backgroundColor: `${themeColor}15`,
-                  borderRadius: SIZES.radius.xl,
+                  borderRadius: sizes.radius.xl,
                   border: `1px solid ${themeColor}30`,
                   opacity,
                   transform: `scale(${0.9 + scale * 0.1})`,
@@ -582,9 +616,9 @@ const InfoPanel: React.FC<{
               >
                 <span
                   style={{
-                    fontSize: SIZES.body,
-                    color: COLORS.text,
-                    fontFamily: FONTS.display,
+                    fontSize: sizes.body,
+                    color: colors.text,
+                    fontFamily: fonts.display,
                     fontWeight: 600,
                   }}
                 >
@@ -600,23 +634,23 @@ const InfoPanel: React.FC<{
       {product.featureList && product.featureList.length > 0 && (
         <ul
           style={{
-            listStyle: 'none',
+            listStyle: "none",
             padding: 0,
-            margin: `${SIZES.spacing.lg}px 0 0 0`,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: SIZES.spacing.md,
+            margin: `${sizes.spacing.lg}px 0 0 0`,
+            display: "flex",
+            flexDirection: "column",
+            gap: sizes.spacing.md,
           }}
         >
           {product.featureList.map((item, i) => {
             const itemFrame = Math.max(0, frame - startDelay - 25 - i * 4);
             const opacity = interpolate(itemFrame, [0, 12], [0, 1], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
             });
             const x = interpolate(itemFrame, [0, 12], [-20, 0], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
               easing: Easing.out(Easing.cubic),
             });
 
@@ -624,9 +658,9 @@ const InfoPanel: React.FC<{
               <li
                 key={i}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: SIZES.spacing.md,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: sizes.spacing.md,
                   opacity,
                   transform: `translateX(${x}px)`,
                 }}
@@ -634,9 +668,9 @@ const InfoPanel: React.FC<{
                 <span style={{ color: themeColor, fontSize: 18 }}>•</span>
                 <span
                   style={{
-                    fontSize: SIZES.h4,
-                    color: COLORS.text,
-                    fontFamily: FONTS.text,
+                    fontSize: sizes.h4,
+                    color: colors.text,
+                    fontFamily: fonts.text,
                   }}
                 >
                   {item}
@@ -659,16 +693,17 @@ const BottomBar: React.FC<{
   themeColor: string;
   productName: string;
 }> = ({ rotatingTexts, index, totalCount, frame, themeColor, productName }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const opacity = interpolate(frame, [40, 60], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   // 进度条宽度
   const progress = (index / totalCount) * 100;
   const progressWidth = interpolate(frame, [50, 80], [0, progress], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
@@ -676,27 +711,28 @@ const BottomBar: React.FC<{
   const getCurrentText = () => {
     if (!rotatingTexts || rotatingTexts.length === 0) return null;
     const cycleDuration = 60; // 2秒一个周期
-    const currentIndex = Math.floor(frame / cycleDuration) % rotatingTexts.length;
+    const currentIndex =
+      Math.floor(frame / cycleDuration) % rotatingTexts.length;
     return rotatingTexts[currentIndex];
   };
 
   const currentText = getCurrentText();
   const textOpacity = interpolate(frame % 60, [0, 10, 50, 60], [0, 1, 1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   return (
     <div
       style={{
-        position: 'absolute',
+        position: "absolute",
         bottom: 60,
         left: 80,
         right: 80,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: SIZES.spacing.lg,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: sizes.spacing.lg,
         opacity,
       }}
     >
@@ -704,9 +740,9 @@ const BottomBar: React.FC<{
       {currentText && (
         <div
           style={{
-            fontSize: SIZES.h3,
+            fontSize: sizes.h3,
             color: themeColor,
-            fontFamily: FONTS.display,
+            fontFamily: fonts.display,
             fontWeight: 600,
             opacity: textOpacity,
             transform: `scale(${0.95 + textOpacity * 0.05})`,
@@ -719,17 +755,17 @@ const BottomBar: React.FC<{
       {/* 底部信息条 */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: SIZES.spacing.md,
-          width: '100%',
+          display: "flex",
+          alignItems: "center",
+          gap: sizes.spacing.md,
+          width: "100%",
         }}
       >
         <span
           style={{
-            fontSize: SIZES.caption,
+            fontSize: sizes.caption,
             color: themeColor,
-            fontFamily: FONTS.display,
+            fontFamily: fonts.display,
             fontWeight: 600,
           }}
         >
@@ -739,16 +775,16 @@ const BottomBar: React.FC<{
           style={{
             flex: 1,
             height: 3,
-            backgroundColor: COLORS.backgroundElevated,
+            backgroundColor: colors.backgroundElevated,
             borderRadius: 2,
-            overflow: 'hidden',
+            overflow: "hidden",
           }}
         >
           <div
             style={{
               width: `${progressWidth}%`,
-              height: '100%',
-              background: `linear-gradient(90deg, ${themeColor}, ${COLORS.primary})`,
+              height: "100%",
+              background: `linear-gradient(90deg, ${themeColor}, ${colors.primary})`,
               borderRadius: 2,
             }}
           />
@@ -759,14 +795,18 @@ const BottomBar: React.FC<{
 };
 
 // 分页指示器（右上角）
-const PageIndicators: React.FC<{ index: number; total: number }> = ({ index, total }) => {
+const PageIndicators: React.FC<{ index: number; total: number }> = ({
+  index,
+  total,
+}) => {
+  const { colors } = useStyleTokens();
   return (
     <div
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: 60,
         right: 80,
-        display: 'flex',
+        display: "flex",
         gap: 6,
       }}
     >
@@ -776,9 +816,10 @@ const PageIndicators: React.FC<{ index: number; total: number }> = ({ index, tot
           style={{
             width: 6,
             height: 6,
-            borderRadius: '50%',
-            backgroundColor: i === index - 1 ? COLORS.primary : COLORS.backgroundElevated,
-            transition: 'background-color 0.3s',
+            borderRadius: "50%",
+            backgroundColor:
+              i === index - 1 ? colors.primary : colors.backgroundElevated,
+            transition: "background-color 0.3s",
           }}
         />
       ))}
@@ -794,7 +835,7 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
   product,
   variant,
   icon,
-  iconBgColor = COLORS.extended.orange,
+  iconBgColor: propIconBgColor,
   showAudioWave = true,
   previewImage,
   previewContent,
@@ -804,6 +845,8 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
 }) => {
   const frame = useCurrentFrame();
   useVideoConfig(); // 保持 hook 调用但不使用返回值
+  const { colors, fonts, sizes } = useStyleTokens();
+  const iconBgColor = propIconBgColor ?? colors.extended.orange;
 
   // 使用图标背景色作为主题色
   const themeColor = iconBgColor;
@@ -811,24 +854,24 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
-        display: 'flex',
-        flexDirection: 'column',
+        backgroundColor: colors.background,
+        display: "flex",
+        flexDirection: "column",
         padding: `${120}px ${80}px`,
-        position: 'relative',
-        overflow: 'hidden',
+        position: "relative",
+        overflow: "hidden",
       }}
     >
       {/* 背景渐变 */}
       <div
         style={{
-          position: 'absolute',
+          position: "absolute",
           inset: 0,
           background: `
             radial-gradient(ellipse 60% 40% at 30% 50%, ${themeColor}08 0%, transparent 60%),
-            radial-gradient(ellipse 40% 30% at 70% 70%, ${COLORS.primary}05 0%, transparent 50%)
+            radial-gradient(ellipse 40% 30% at 70% 70%, ${colors.primary}05 0%, transparent 50%)
           `,
-          pointerEvents: 'none',
+          pointerEvents: "none",
         }}
       />
 
@@ -852,10 +895,10 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
       <div
         style={{
           flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          position: 'relative',
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          position: "relative",
           zIndex: 1,
         }}
       >
@@ -870,17 +913,17 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
         {/* 中间展示区 */}
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             gap: 100,
-            marginTop: SIZES.spacing.xl,
+            marginTop: sizes.spacing.xl,
           }}
         >
           {/* 左侧展示区 */}
-          {variant === 'icon' ? (
+          {variant === "icon" ? (
             <IconDisplay
-              icon={icon || <DefaultIcon color={COLORS.background} />}
+              icon={icon || <DefaultIcon color={colors.background} />}
               bgColor={iconBgColor}
               frame={frame - startDelay}
               showAudioWave={showAudioWave}
@@ -918,7 +961,14 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
 
 // 默认图标
 const DefaultIcon: React.FC<{ color: string }> = ({ color }) => (
-  <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2">
+  <svg
+    width="100"
+    height="100"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+  >
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
   </svg>
 );

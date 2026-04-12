@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface MetricCardProps {
   value: number;
@@ -47,6 +47,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const itemFrame = Math.max(0, frame - delay);
 
@@ -75,10 +76,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     <div
       style={{
         minWidth: 280,
-        padding: `${SIZES.spacing.xl}px ${SIZES.spacing.xxl}px`,
-        backgroundColor: `${COLORS.backgroundElevated}40`,
-        borderRadius: SIZES.radius.lg,
-        border: `1px solid ${COLORS.backgroundSecondary}`,
+        padding: `${sizes.spacing.xl}px ${sizes.spacing.xxl}px`,
+        backgroundColor: `${colors.backgroundElevated}40`,
+        borderRadius: sizes.radius.lg,
+        border: `1px solid ${colors.backgroundSecondary}`,
         opacity: cardOpacity,
         transform: `scale(${0.96 + cardSpring * 0.04})`,
         backdropFilter: 'blur(20px)',
@@ -95,7 +96,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           left: 0,
           right: 0,
           height: 1,
-          background: `linear-gradient(90deg, transparent, ${COLORS.primary}, transparent)`,
+          background: `linear-gradient(90deg, transparent, ${colors.primary}, transparent)`,
           opacity: 0.5,
         }}
       />
@@ -103,26 +104,26 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       {/* 数字 */}
       <div
         style={{
-          fontSize: SIZES.hero,
+          fontSize: sizes.hero,
           fontWeight: 700,
-          color: COLORS.text,
-          fontFamily: FONTS.display,
+          color: colors.text,
+          fontFamily: fonts.display,
           letterSpacing: '-2px',
           lineHeight: 1,
-          marginBottom: SIZES.spacing.sm,
+          marginBottom: sizes.spacing.sm,
         }}
       >
-        <span style={{ color: COLORS.primary }}>{prefix}</span>
+        <span style={{ color: colors.primary }}>{prefix}</span>
         <AnimatedNumber value={value} frame={frame} delay={delay + 10} duration={40} />
-        <span style={{ color: COLORS.primary, fontSize: SIZES.h1 }}>{suffix}</span>
+        <span style={{ color: colors.primary, fontSize: sizes.h1 }}>{suffix}</span>
       </div>
 
       {/* 标签 */}
       <div
         style={{
-          fontSize: SIZES.h4,
-          color: COLORS.textSecondary,
-          fontFamily: FONTS.text,
+          fontSize: sizes.h4,
+          color: colors.textSecondary,
+          fontFamily: fonts.text,
           fontWeight: 500,
           opacity: labelOpacity,
           letterSpacing: '1px',
@@ -136,10 +137,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       {description && (
         <div
           style={{
-            fontSize: SIZES.body,
-            color: COLORS.textTertiary,
-            fontFamily: FONTS.text,
-            marginTop: SIZES.spacing.sm,
+            fontSize: sizes.body,
+            color: colors.textTertiary,
+            fontFamily: fonts.text,
+            marginTop: sizes.spacing.sm,
             opacity: descOpacity,
           }}
         >
@@ -162,6 +163,7 @@ interface MetricRowProps {
 }
 
 export const MetricRow: React.FC<MetricRowProps> = ({ metrics }) => {
+  const { colors, sizes } = useStyleTokens();
   return (
     <div
       style={{
@@ -170,14 +172,14 @@ export const MetricRow: React.FC<MetricRowProps> = ({ metrics }) => {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        padding: SIZES.spacing.xxxl,
+        backgroundColor: colors.background,
+        padding: sizes.spacing.xxxl,
       }}
     >
       <div
         style={{
           display: 'flex',
-          gap: SIZES.spacing.xl,
+          gap: sizes.spacing.xl,
           justifyContent: 'center',
           flexWrap: 'wrap',
         }}

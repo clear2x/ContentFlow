@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface TableColumn {
   key: string;
@@ -36,6 +36,7 @@ export const DataTable: React.FC<DataTableProps> = ({
   rowDelay = 8,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 标题入场
   const titleOpacity = interpolate(frame - startDelay, [0, 15], [0, 1], {
@@ -58,23 +59,23 @@ export const DataTable: React.FC<DataTableProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: SIZES.spacing.xxl,
+        padding: sizes.spacing.xxl,
       }}
     >
       {/* 标题 */}
       {title && (
         <div
           style={{
-            fontSize: SIZES.h2,
-            fontFamily: FONTS.display,
+            fontSize: sizes.h2,
+            fontFamily: fonts.display,
             fontWeight: 700,
-            color: COLORS.text,
-            marginBottom: SIZES.spacing.xl,
+            color: colors.text,
+            marginBottom: sizes.spacing.xl,
             opacity: titleOpacity,
             transform: `translateY(${titleY}px)`,
           }}
@@ -95,9 +96,9 @@ export const DataTable: React.FC<DataTableProps> = ({
         <div
           style={{
             display: 'flex',
-            borderBottom: `2px solid ${COLORS.primary}60`,
-            paddingBottom: SIZES.spacing.md,
-            marginBottom: SIZES.spacing.md,
+            borderBottom: `2px solid ${colors.primary}60`,
+            paddingBottom: sizes.spacing.md,
+            marginBottom: sizes.spacing.md,
           }}
         >
           {columns.map((col) => (
@@ -106,12 +107,12 @@ export const DataTable: React.FC<DataTableProps> = ({
               style={{
                 flex: col.width ? undefined : 1,
                 width: col.width,
-                fontSize: SIZES.h4,
-                fontFamily: FONTS.display,
+                fontSize: sizes.h4,
+                fontFamily: fonts.display,
                 fontWeight: 600,
-                color: COLORS.primary,
+                color: colors.primary,
                 textAlign: col.align || 'left',
-                padding: `0 ${SIZES.spacing.sm}px`,
+                padding: `0 ${sizes.spacing.sm}px`,
               }}
             >
               {col.title}
@@ -143,10 +144,10 @@ export const DataTable: React.FC<DataTableProps> = ({
                 key={rowIndex}
                 style={{
                   display: 'flex',
-                  padding: `${SIZES.spacing.md}px 0`,
-                  borderBottom: `1px solid ${COLORS.backgroundSecondary}`,
-                  backgroundColor: isHighlighted ? `${COLORS.primary}15` : 'transparent',
-                  borderRadius: SIZES.radius.md,
+                  padding: `${sizes.spacing.md}px 0`,
+                  borderBottom: `1px solid ${colors.backgroundSecondary}`,
+                  backgroundColor: isHighlighted ? `${colors.primary}15` : 'transparent',
+                  borderRadius: sizes.radius.md,
                   opacity: rowOpacity,
                   transform: `translateX(${rowX}px)`,
                   transition: 'none',
@@ -162,12 +163,12 @@ export const DataTable: React.FC<DataTableProps> = ({
                       style={{
                         flex: col.width ? undefined : 1,
                         width: col.width,
-                        fontSize: SIZES.h4,
-                        fontFamily: FONTS.text,
-                        color: isColHighlighted ? COLORS.primary : COLORS.text,
+                        fontSize: sizes.h4,
+                        fontFamily: fonts.text,
+                        color: isColHighlighted ? colors.primary : colors.text,
                         fontWeight: isColHighlighted ? 600 : 400,
                         textAlign: col.align || 'left',
-                        padding: `0 ${SIZES.spacing.sm}px`,
+                        padding: `0 ${sizes.spacing.sm}px`,
                       }}
                     >
                       {cellContent}
@@ -198,11 +199,12 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
   label,
   value,
   maxValue = 5,
-  color = COLORS.primary,
+  color = colors.primary,
   delay = 0,
   frame,
   fps,
 }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - delay);
 
   // 入场动画
@@ -231,7 +233,7 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        padding: `${SIZES.spacing.md}px 0`,
+        padding: `${sizes.spacing.md}px 0`,
         opacity,
         transform: `translateX(${translateX}px)`,
       }}
@@ -240,9 +242,9 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
       <div
         style={{
           width: 180,
-          fontSize: SIZES.h4,
-          fontFamily: FONTS.text,
-          color: COLORS.text,
+          fontSize: sizes.h4,
+          fontFamily: fonts.text,
+          color: colors.text,
           fontWeight: 500,
         }}
       >
@@ -254,7 +256,7 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
         style={{
           flex: 1,
           height: 12,
-          backgroundColor: COLORS.backgroundSecondary,
+          backgroundColor: colors.backgroundSecondary,
           borderRadius: 6,
           overflow: 'hidden',
         }}
@@ -275,11 +277,11 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
         style={{
           width: 80,
           textAlign: 'right',
-          fontSize: SIZES.h4,
-          fontFamily: FONTS.display,
-          color: COLORS.text,
+          fontSize: sizes.h4,
+          fontFamily: fonts.display,
+          color: colors.text,
           fontWeight: 600,
-          marginLeft: SIZES.spacing.md,
+          marginLeft: sizes.spacing.md,
         }}
       >
         {value.toFixed(1)}
@@ -309,6 +311,7 @@ export const ProgressTable: React.FC<ProgressTableProps> = ({
 }) => {
   const { fps } = useVideoConfig();
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 标题入场
   const titleOpacity = interpolate(frame - startDelay, [0, 15], [0, 1], {
@@ -325,23 +328,23 @@ export const ProgressTable: React.FC<ProgressTableProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: SIZES.spacing.xxl,
+        padding: sizes.spacing.xxl,
       }}
     >
       {/* 标题 */}
       {title && (
         <div
           style={{
-            fontSize: SIZES.h2,
-            fontFamily: FONTS.display,
+            fontSize: sizes.h2,
+            fontFamily: fonts.display,
             fontWeight: 700,
-            color: COLORS.text,
-            marginBottom: SIZES.spacing.xl,
+            color: colors.text,
+            marginBottom: sizes.spacing.xl,
             opacity: titleOpacity,
             transform: `translateY(${titleY}px)`,
           }}

@@ -4,7 +4,7 @@
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
-import { COLORS } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface ThreeSceneProps {
   width?: number;
@@ -56,6 +56,7 @@ const SceneContent: React.FC<{
   ambientIntensity,
   startDelay,
 }) => {
+  const { colors } = useStyleTokens();
   // Entrance scale animation
   const entranceScale = spring({
     frame: frame - startDelay,
@@ -81,7 +82,7 @@ const SceneContent: React.FC<{
     <>
       <ambientLight intensity={ambientIntensity} />
       <directionalLight position={[5, 5, 5]} intensity={1} />
-      <pointLight position={[-5, -5, 5]} intensity={0.5} color={COLORS.primaryLight} />
+      <pointLight position={[-5, -5, 5]} intensity={0.5} color={colors.primaryLight} />
       <mesh
         rotation={[rx, ry, rz]}
         scale={[entranceScale, entranceScale, entranceScale]}
@@ -104,7 +105,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
   height = 1080,
   rotationSpeed = 0.5,
   geometry = 'torusKnot',
-  color = COLORS.primary,
+  color = colors.primary,
   metalness = 0.8,
   roughness = 0.2,
   backgroundColor = '#000000',
@@ -113,6 +114,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   return (
     <div style={{ width, height, backgroundColor }}>

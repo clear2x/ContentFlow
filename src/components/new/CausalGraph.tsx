@@ -11,33 +11,33 @@ import {
   AbsoluteFill,
   random,
 } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS } from '../../design-system/animations';
 
-// 扩展颜色映射
-const EXTENDED_COLORS: Record<string, string> = {
-  error: COLORS.error,
-  warning: COLORS.warning,
-  success: COLORS.success,
-  info: COLORS.info,
-  primary: COLORS.primary,
-  orange: COLORS.extended.orange,
-  yellow: COLORS.extended.yellow,
-  green: COLORS.extended.green,
-  teal: COLORS.extended.teal,
-  cyan: COLORS.extended.cyan,
-  blue: COLORS.extended.blue,
-  indigo: COLORS.extended.indigo,
-  purple: COLORS.extended.purple,
-  pink: COLORS.extended.pink,
-  red: COLORS.extended.red,
-};
+// 扩展颜色映射（从 colors 对象构建）
+const buildExtendedColors = (colors: Record<string, unknown>): Record<string, string> => ({
+  error: colors.error as string,
+  warning: colors.warning as string,
+  success: colors.success as string,
+  info: colors.info as string,
+  primary: colors.primary as string,
+  orange: (colors.extended as Record<string, string>)?.orange,
+  yellow: (colors.extended as Record<string, string>)?.yellow,
+  green: (colors.extended as Record<string, string>)?.green,
+  teal: (colors.extended as Record<string, string>)?.teal,
+  cyan: (colors.extended as Record<string, string>)?.cyan,
+  blue: (colors.extended as Record<string, string>)?.blue,
+  indigo: (colors.extended as Record<string, string>)?.indigo,
+  purple: (colors.extended as Record<string, string>)?.purple,
+  pink: (colors.extended as Record<string, string>)?.pink,
+  red: (colors.extended as Record<string, string>)?.red,
+});
 
 // 节点类型
 export interface CausalNode {
   id: string;
   label: string;
-  color: keyof typeof EXTENDED_COLORS;
+  color: string;
   x?: number; // 相对位置 0-1
   y?: number; // 相对位置 0-1
 }
@@ -60,7 +60,7 @@ export interface QuoteData {
 interface CausalGraphProps {
   title?: string;
   subtitle?: string;
-  highlightWords?: Record<string, keyof typeof EXTENDED_COLORS>;
+  highlightWords?: Record<string, string>;
   nodes?: CausalNode[];
   edges?: CausalEdge[];
   quote?: QuoteData;
@@ -73,6 +73,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
   frame,
   startDelay,
 }) => {
+  const { colors } = useStyleTokens();
   const particles = useMemo(() => {
     const count = 30;
     const width = 1920;
@@ -118,7 +119,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
                 y1={p1.y}
                 x2={p2.x}
                 y2={p2.y}
-                stroke={COLORS.primary}
+                stroke={colors.primary}
                 strokeWidth={1}
                 opacity={lineOpacity}
               />
@@ -132,7 +133,7 @@ const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
             cx={p.x + (frame % 1000) * p.speedX}
             cy={p.y + (frame % 1000) * p.speedY}
             r={p.size}
-            fill={COLORS.primary}
+            fill={colors.primary}
             opacity={p.opacity * opacity}
           />
         ))}
@@ -149,7 +150,8 @@ const Node: React.FC<{
   fps: number;
   startDelay: number;
 }> = ({ node, index, frame, fps, startDelay }) => {
-  const color = EXTENDED_COLORS[node.color] || COLORS.primary;
+  const { colors, fonts, sizes } = useStyleTokens();
+  const color = buildExtendedColors(colors)[node.color] || colors.primary;
   const itemFrame = Math.max(0, frame - startDelay - index * 10);
 
   // 弹性入场
@@ -189,7 +191,7 @@ const Node: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: SIZES.spacing.sm,
+        gap: sizes.spacing.sm,
       }}
     >
       {/* 节点光晕 */}
@@ -206,17 +208,17 @@ const Node: React.FC<{
       {/* 节点主体 */}
       <div
         style={{
-          padding: `${SIZES.spacing.md}px ${SIZES.spacing.lg}px`,
-          backgroundColor: `${COLORS.backgroundElevated}E0`,
-          borderRadius: SIZES.radius.lg,
+          padding: `${sizes.spacing.md}px ${sizes.spacing.lg}px`,
+          backgroundColor: `${colors.backgroundElevated}E0`,
+          borderRadius: sizes.radius.lg,
           border: `2px solid ${color}`,
           boxShadow: `0 0 30px ${color}40`,
         }}
       >
         <span
           style={{
-            fontSize: SIZES.h3,
-            fontFamily: FONTS.display,
+            fontSize: sizes.h3,
+            fontFamily: fonts.display,
             fontWeight: 700,
             color,
             letterSpacing: '-0.02em',
@@ -237,6 +239,7 @@ const Edge: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ edge, nodes, index, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const fromNode = nodes.find((n) => n.id === edge.from);
   const toNode = nodes.find((n) => n.id === edge.to);
 
@@ -273,13 +276,13 @@ const Edge: React.FC<{
   const getEdgeColor = () => {
     switch (edge.type) {
       case 'cause':
-        return COLORS.error;
+        return colors.error;
       case 'fix':
-        return COLORS.success;
+        return colors.success;
       case 'leadsTo':
-        return COLORS.warning;
+        return colors.warning;
       default:
-        return COLORS.textSecondary;
+        return colors.textSecondary;
     }
   };
 
@@ -333,9 +336,9 @@ const Edge: React.FC<{
           left: midX,
           top: midY - 35 - index * 30,
           transform: 'translate(-50%, -50%)',
-          padding: `${SIZES.spacing.xs}px ${SIZES.spacing.sm}px`,
-          backgroundColor: `${COLORS.background}90`,
-          borderRadius: SIZES.radius.sm,
+          padding: `${sizes.spacing.xs}px ${sizes.spacing.sm}px`,
+          backgroundColor: `${colors.background}90`,
+          borderRadius: sizes.radius.sm,
           border: `1px solid ${edgeColor}60`,
           opacity: labelOpacity,
           whiteSpace: 'nowrap',
@@ -343,8 +346,8 @@ const Edge: React.FC<{
       >
         <span
           style={{
-            fontSize: SIZES.caption,
-            fontFamily: FONTS.text,
+            fontSize: sizes.caption,
+            fontFamily: fonts.text,
             color: edgeColor,
             fontWeight: 500,
           }}
@@ -362,6 +365,7 @@ const QuoteCard: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ quote, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay - 15);
 
   const opacity = interpolate(itemFrame, [0, 20], [0, 1], {
@@ -390,10 +394,10 @@ const QuoteCard: React.FC<{
         transform: `translate(-50%, ${y}px) scale(${0.95 + scale * 0.05})`,
         opacity,
         maxWidth: 1000,
-        padding: `${SIZES.spacing.lg}px ${SIZES.spacing.xl}px`,
-        backgroundColor: `${COLORS.backgroundElevated}90`,
-        borderRadius: SIZES.radius.lg,
-        border: `1px solid ${COLORS.backgroundSecondary}`,
+        padding: `${sizes.spacing.lg}px ${sizes.spacing.xl}px`,
+        backgroundColor: `${colors.backgroundElevated}90`,
+        borderRadius: sizes.radius.lg,
+        border: `1px solid ${colors.backgroundSecondary}`,
         backdropFilter: 'blur(20px)',
       }}
     >
@@ -406,19 +410,19 @@ const QuoteCard: React.FC<{
           transform: 'translateY(-50%)',
           width: 4,
           height: '60%',
-          backgroundColor: COLORS.primary,
+          backgroundColor: colors.primary,
           borderRadius: '0 2px 2px 0',
         }}
       />
       {/* 引号装饰 */}
       <div
         style={{
-          fontSize: SIZES.h2,
-          fontFamily: FONTS.display,
-          color: COLORS.primary,
+          fontSize: sizes.h2,
+          fontFamily: fonts.display,
+          color: colors.primary,
           opacity: 0.5,
           lineHeight: 0.5,
-          marginBottom: SIZES.spacing.sm,
+          marginBottom: sizes.spacing.sm,
         }}
       >
         "
@@ -426,9 +430,9 @@ const QuoteCard: React.FC<{
       {/* 引用文字 */}
       <div
         style={{
-          fontSize: SIZES.body,
-          fontFamily: FONTS.text,
-          color: COLORS.text,
+          fontSize: sizes.body,
+          fontFamily: fonts.text,
+          color: colors.text,
           lineHeight: 1.6,
           fontStyle: 'italic',
         }}
@@ -439,10 +443,10 @@ const QuoteCard: React.FC<{
       {quote.source && (
         <div
           style={{
-            marginTop: SIZES.spacing.md,
-            fontSize: SIZES.caption,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
+            marginTop: sizes.spacing.md,
+            fontSize: sizes.caption,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
           }}
         >
           —— {quote.source}
@@ -455,11 +459,12 @@ const QuoteCard: React.FC<{
 // 高亮标题组件
 const HighlightedTitle: React.FC<{
   title: string;
-  highlightWords?: Record<string, keyof typeof EXTENDED_COLORS>;
+  highlightWords?: Record<string, string>;
   isTitleMode?: boolean;
   frame: number;
   startDelay: number;
 }> = ({ title, highlightWords, isTitleMode = false, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay);
 
   const opacity = interpolate(itemFrame, [0, 20], [0, 1], {
@@ -477,7 +482,7 @@ const HighlightedTitle: React.FC<{
   const renderTitle = () => {
     if (!highlightWords) {
       return (
-        <span style={{ color: COLORS.text }}>{title}</span>
+        <span style={{ color: colors.text }}>{title}</span>
       );
     }
 
@@ -486,7 +491,7 @@ const HighlightedTitle: React.FC<{
     let keyIndex = 0;
 
     Object.entries(highlightWords).forEach(([word, colorKey]) => {
-      const color = EXTENDED_COLORS[colorKey] || COLORS.primary;
+      const color = buildExtendedColors(colors)[colorKey] || colors.primary;
       const index = remainingText.indexOf(word);
       if (index !== -1) {
         if (index > 0) {
@@ -535,8 +540,8 @@ const HighlightedTitle: React.FC<{
     >
       <h1
         style={{
-          fontSize: isTitleMode ? SIZES.h2 : SIZES.h3,
-          fontFamily: FONTS.display,
+          fontSize: isTitleMode ? sizes.h2 : sizes.h3,
+          fontFamily: fonts.display,
           fontWeight: 700,
           letterSpacing: '-0.02em',
           lineHeight: 1.4,
@@ -563,6 +568,7 @@ export const CausalGraph: React.FC<CausalGraphProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 判断是否是标题模式（无节点时，标题更大）
   const isTitleMode = nodes.length === 0;
@@ -570,7 +576,7 @@ export const CausalGraph: React.FC<CausalGraphProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -608,9 +614,9 @@ export const CausalGraph: React.FC<CausalGraphProps> = ({
         >
           <span
             style={{
-              fontSize: SIZES.body,
-              fontFamily: FONTS.text,
-              color: COLORS.textSecondary,
+              fontSize: sizes.body,
+              fontFamily: fonts.text,
+              color: colors.textSecondary,
             }}
           >
             {subtitle}

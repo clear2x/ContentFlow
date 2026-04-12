@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface TypewriterTextProps {
   text: string;
@@ -24,15 +24,19 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
   speed = 2,
   cursorBlinkSpeed = 15,
   showCursor = true,
-  fontSize = SIZES.h3,
-  color = COLORS.text,
-  fontFamily = FONTS.display,
+  fontSize,
+  color,
+  fontFamily,
   startDelay = 0,
   lineHeight = 1.6,
   maxWidth = 1000,
   align = 'left',
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
+  const effectiveFontSize = fontSize ?? sizes.h3;
+  const effectiveColor = color ?? colors.text;
+  const effectiveFontFamily = fontFamily ?? fonts.display;
 
   const itemFrame = Math.max(0, frame - startDelay);
 
@@ -62,9 +66,9 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
   return (
     <div
       style={{
-        fontSize: fontSize,
-        fontFamily: fontFamily,
-        color: color,
+        fontSize: effectiveFontSize,
+        fontFamily: effectiveFontFamily,
+        color: effectiveColor,
         lineHeight: lineHeight,
         maxWidth: maxWidth,
         textAlign: align,
@@ -78,8 +82,8 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
           style={{
             display: 'inline-block',
             width: 3,
-            height: fontSize * 0.8,
-            backgroundColor: COLORS.primary,
+            height: effectiveFontSize * 0.8,
+            backgroundColor: colors.primary,
             marginLeft: 4,
             verticalAlign: 'middle',
             opacity: cursorOpacity,
@@ -107,6 +111,7 @@ export const TypewriterScene: React.FC<TypewriterSceneProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const itemFrame = Math.max(0, frame - startDelay);
 
@@ -131,23 +136,23 @@ export const TypewriterScene: React.FC<TypewriterSceneProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: `${SIZES.spacing.xxxl}px ${SIZES.spacing.xxxl * 2}px`,
+        padding: `${sizes.spacing.xxxl}px ${sizes.spacing.xxxl * 2}px`,
       }}
     >
       {/* 标题 */}
       {title && (
         <div
           style={{
-            fontSize: SIZES.h2,
-            fontFamily: FONTS.display,
+            fontSize: sizes.h2,
+            fontFamily: fonts.display,
             fontWeight: 700,
-            color: COLORS.text,
-            marginBottom: subtitle ? SIZES.spacing.xs : SIZES.spacing.xl,
+            color: colors.text,
+            marginBottom: subtitle ? sizes.spacing.xs : sizes.spacing.xl,
             opacity: titleOpacity,
             transform: `translateY(${titleY}px)`,
           }}
@@ -160,10 +165,10 @@ export const TypewriterScene: React.FC<TypewriterSceneProps> = ({
       {subtitle && (
         <div
           style={{
-            fontSize: SIZES.h4,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
-            marginBottom: SIZES.spacing.xl,
+            fontSize: sizes.h4,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
+            marginBottom: sizes.spacing.xl,
             opacity: subtitleOpacity,
           }}
         >
@@ -175,7 +180,7 @@ export const TypewriterScene: React.FC<TypewriterSceneProps> = ({
       <TypewriterText
         text={text}
         speed={speed}
-        fontSize={SIZES.h2}
+        fontSize={sizes.h2}
         maxWidth={1400}
         startDelay={startDelay + (title ? 20 : 0)}
       />
@@ -203,16 +208,17 @@ export const MultiLineTypewriter: React.FC<MultiLineTypewriterProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: `${SIZES.spacing.xxxl}px ${SIZES.spacing.xxxl * 2}px`,
+        padding: `${sizes.spacing.xxxl}px ${sizes.spacing.xxxl * 2}px`,
       }}
     >
       <div style={{ maxWidth: 1400, width: '100%' }}>
@@ -244,12 +250,12 @@ export const MultiLineTypewriter: React.FC<MultiLineTypewriterProps> = ({
             <div
               key={index}
               style={{
-                fontSize: line.fontSize || SIZES.h2,
-                fontFamily: FONTS.text,
-                color: line.color || COLORS.text,
+                fontSize: line.fontSize || sizes.h2,
+                fontFamily: fonts.text,
+                color: line.color || colors.text,
                 lineHeight: 1.6,
-                marginLeft: line.indent ? SIZES.spacing.xl : 0,
-                marginBottom: SIZES.spacing.lg,
+                marginLeft: line.indent ? sizes.spacing.xl : 0,
+                marginBottom: sizes.spacing.lg,
               }}
             >
               {displayedText}
@@ -257,8 +263,8 @@ export const MultiLineTypewriter: React.FC<MultiLineTypewriterProps> = ({
                 style={{
                   display: 'inline-block',
                   width: 4,
-                  height: (line.fontSize || SIZES.h2) * 0.75,
-                  backgroundColor: COLORS.primary,
+                  height: (line.fontSize || sizes.h2) * 0.75,
+                  backgroundColor: colors.primary,
                   marginLeft: 6,
                   verticalAlign: 'middle',
                   opacity: cursorOpacity,

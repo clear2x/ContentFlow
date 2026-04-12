@@ -10,19 +10,19 @@ import {
   AbsoluteFill,
   Easing,
 } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS } from '../../design-system/animations';
 
-// 颜色映射
-const COLOR_MAP: Record<string, string> = {
-  primary: COLORS.primary,
-  success: COLORS.success,
-  warning: COLORS.warning,
-  error: COLORS.error,
-  info: COLORS.info,
-  text: COLORS.text,
-  textSecondary: COLORS.textSecondary,
-};
+// 颜色映射（从 colors 对象构建）
+const buildColorMap = (colors: Record<string, unknown>): Record<string, string> => ({
+  primary: colors.primary as string,
+  success: colors.success as string,
+  warning: colors.warning as string,
+  error: colors.error as string,
+  info: colors.info as string,
+  text: colors.text as string,
+  textSecondary: colors.textSecondary as string,
+});
 
 // 步骤状态
 interface FlowStep {
@@ -45,17 +45,17 @@ interface ProcessFlowProps {
 }
 
 // 获取状态颜色
-const getStatusColor = (status: FlowStep['status'], customColor?: keyof typeof COLOR_MAP): string => {
-  if (customColor) return COLOR_MAP[customColor] || COLORS.primary;
+const getStatusColor = (status: FlowStep['status'], customColor: string | undefined, COLOR_MAP: Record<string, string>, colors: Record<string, unknown>): string => {
+  if (customColor) return COLOR_MAP[customColor] || (colors.primary as string);
   switch (status) {
     case 'complete':
-      return COLORS.success;
+      return colors.success as string;
     case 'active':
-      return COLORS.primary;
+      return colors.primary as string;
     case 'pending':
-      return COLORS.textSecondary;
+      return colors.textSecondary as string;
     default:
-      return COLORS.textSecondary;
+      return colors.textSecondary as string;
   }
 };
 
@@ -81,6 +81,7 @@ const Title: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ title, subtitle, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay);
 
   const opacity = interpolate(itemFrame, [0, 20], [0, 1], {
@@ -106,16 +107,16 @@ const Title: React.FC<{
         textAlign: 'center',
         opacity,
         transform: `translateY(${y}px) scale(${0.95 + scale * 0.05})`,
-        marginBottom: SIZES.spacing.xxl,
+        marginBottom: sizes.spacing.xxl,
       }}
     >
       <h1
         style={{
-          fontSize: SIZES.h1,
-          fontFamily: FONTS.display,
+          fontSize: sizes.h1,
+          fontFamily: fonts.display,
           fontWeight: 700,
-          color: COLORS.text,
-          margin: `0 0 ${SIZES.spacing.md}px 0`,
+          color: colors.text,
+          margin: `0 0 ${sizes.spacing.md}px 0`,
           letterSpacing: '-0.02em',
         }}
       >
@@ -124,9 +125,9 @@ const Title: React.FC<{
       {subtitle && (
         <p
           style={{
-            fontSize: SIZES.h3,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
+            fontSize: sizes.h3,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
           }}
         >
           {subtitle}
@@ -147,7 +148,9 @@ const StepNode: React.FC<{
   startDelay: number;
   stepDelay: number;
 }> = ({ step, index, isLast, direction, frame, fps, startDelay, stepDelay }) => {
-  const color = getStatusColor(step.status, step.color);
+  const { colors, fonts, sizes } = useStyleTokens();
+  const COLOR_MAP = buildColorMap(colors);
+  const color = getStatusColor(step.status, step.color, COLOR_MAP, colors);
   const icon = getStatusIcon(step.status, step.icon);
   const itemFrame = Math.max(0, frame - startDelay - index * stepDelay);
 
@@ -200,7 +203,7 @@ const StepNode: React.FC<{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: SIZES.spacing.md,
+          gap: sizes.spacing.md,
         }}
       >
         {/* 图标圆圈 */}
@@ -221,8 +224,8 @@ const StepNode: React.FC<{
         >
           <span
             style={{
-              fontSize: SIZES.h3,
-              fontFamily: FONTS.display,
+              fontSize: sizes.h3,
+              fontFamily: fonts.display,
               fontWeight: 700,
               color,
             }}
@@ -240,11 +243,11 @@ const StepNode: React.FC<{
         >
           <div
             style={{
-              fontSize: SIZES.body,
-              fontFamily: FONTS.display,
+              fontSize: sizes.body,
+              fontFamily: fonts.display,
               fontWeight: 600,
-              color: step.status === 'pending' ? COLORS.textSecondary : COLORS.text,
-              marginBottom: SIZES.spacing.xs,
+              color: step.status === 'pending' ? colors.textSecondary : colors.text,
+              marginBottom: sizes.spacing.xs,
             }}
           >
             {step.label}
@@ -252,9 +255,9 @@ const StepNode: React.FC<{
           {step.description && (
             <div
               style={{
-                fontSize: SIZES.caption,
-                fontFamily: FONTS.text,
-                color: COLORS.textSecondary,
+                fontSize: sizes.caption,
+                fontFamily: fonts.text,
+                color: colors.textSecondary,
                 lineHeight: 1.5,
               }}
             >
@@ -270,8 +273,8 @@ const StepNode: React.FC<{
           style={{
             width: isHorizontal ? lineLength : 3,
             height: isHorizontal ? 3 : lineLength,
-            margin: isHorizontal ? `${SIZES.spacing.lg}px 0` : `0 ${SIZES.spacing.lg}px`,
-            backgroundColor: COLORS.backgroundSecondary,
+            margin: isHorizontal ? `${sizes.spacing.lg}px 0` : `0 ${sizes.spacing.lg}px`,
+            backgroundColor: colors.backgroundSecondary,
             position: 'relative',
             overflow: 'hidden',
           }}
@@ -280,7 +283,7 @@ const StepNode: React.FC<{
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundColor: COLORS.success,
+              backgroundColor: colors.success,
               transform: isHorizontal
                 ? `scaleX(${lineProgress})`
                 : `scaleY(${lineProgress})`,
@@ -299,6 +302,7 @@ const ProgressIndicator: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ steps, frame, startDelay }) => {
+  const { colors } = useStyleTokens();
   const completedCount = steps.filter((s) => s.status === 'complete').length;
   const activeCount = steps.filter((s) => s.status === 'active').length;
   const progress = (completedCount + activeCount * 0.5) / steps.length;
@@ -319,9 +323,9 @@ const ProgressIndicator: React.FC<{
       style={{
         width: 400,
         height: 6,
-        backgroundColor: COLORS.backgroundSecondary,
+        backgroundColor: colors.backgroundSecondary,
         borderRadius: 3,
-        marginTop: SIZES.spacing.xxl,
+        marginTop: sizes.spacing.xxl,
         opacity,
         overflow: 'hidden',
       }}
@@ -330,7 +334,7 @@ const ProgressIndicator: React.FC<{
         style={{
           height: '100%',
           width: `${width}%`,
-          background: `linear-gradient(90deg, ${COLORS.success}, ${COLORS.primary})`,
+          background: `linear-gradient(90deg, ${colors.success}, ${colors.primary})`,
           borderRadius: 3,
           transition: 'none',
         }}
@@ -351,18 +355,19 @@ export const ProcessFlow: React.FC<ProcessFlowProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const isHorizontal = direction === 'horizontal';
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: SIZES.spacing.xxxl,
+        padding: sizes.spacing.xxxl,
       }}
     >
       {/* 标题 */}

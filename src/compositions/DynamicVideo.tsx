@@ -172,7 +172,7 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
 
   return (
     <StyleContext.Provider value={styleContextValue}>
-      <AbsoluteFill style={{ backgroundColor: '#000000' }}>
+      <AbsoluteFill style={{ backgroundColor: styleContextValue.colors.background }}>
         <TransitionSeries>
           {transitionSeriesChildren}
         </TransitionSeries>

@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import { useCurrentFrame, interpolate } from "remotion";
 import { z } from "zod";
-import { COLORS, FONTS, SIZES, DURATIONS } from "../../design-system/tokens";
+import { useStyleTokens } from "../../compositions/SceneRenderer";
 
 // ---------------------------------------------------------------------------
 // Zod schemas
@@ -32,7 +32,7 @@ export const barChartPropsSchema = z.object({
   width: z.number().optional(),
   height: z.number().optional(),
   title: z.string().optional(),
-  colors: z.array(z.string()).optional(),
+  styleColors: z.array(z.string()).optional(),
   barRadius: z.number().optional(),
   animationDuration: z.number().optional(),
   startDelay: z.number().optional(),
@@ -47,24 +47,27 @@ export interface BarChartProps {
   width?: number;
   height?: number;
   title?: string;
-  colors?: string[];
+  styleColors?: string[];
   barRadius?: number;
   animationDuration?: number;
   startDelay?: number;
 }
 
 // ---------------------------------------------------------------------------
-// Default palette (cycling through Apple extended colors)
+// Default palette (cycling through Apple extended styleColors)
 // ---------------------------------------------------------------------------
 
-const DEFAULT_BAR_COLORS = [
-  COLORS.extended.blue,
-  COLORS.extended.teal,
-  COLORS.extended.green,
-  COLORS.extended.orange,
-  COLORS.extended.purple,
-  COLORS.extended.pink,
-];
+const buildDefaultBarColors = (c: Record<string, unknown>): string[] => {
+  const ext = (c.extended as Record<string, string>) ?? {};
+  return [
+    ext.blue ?? '#007AFF',
+    ext.teal ?? '#5AC8FA',
+    ext.green ?? '#34C759',
+    ext.orange ?? '#FF9500',
+    ext.purple ?? '#AF52DE',
+    ext.pink ?? '#FF2D55',
+  ];
+};
 
 // Suppress Recharts v3 isAnimationActive type gap
 const NoAnim = { isAnimationActive: false } as Record<string, unknown>;
@@ -78,12 +81,15 @@ export const BarChart: React.FC<BarChartProps> = ({
   width = 800,
   height = 500,
   title,
-  colors = DEFAULT_BAR_COLORS,
+  styleColors: propColors,
   barRadius = 6,
-  animationDuration = DURATIONS.slow,
+  animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { styleColors: styleColors, fonts, sizes, durations } = useStyleTokens();
+  const chartColors = propColors ?? buildDefaultBarColors(styleColors);
+  const animationDuration = propAnimationDuration ?? durations.slow;
 
   // Calculate animation progress (clamped 0..1)
   const progress = interpolate(
@@ -123,9 +129,9 @@ export const BarChart: React.FC<BarChartProps> = ({
       {title && (
         <div
           style={{
-            fontFamily: FONTS.display,
-            fontSize: SIZES.h3,
-            color: COLORS.text,
+            fontFamily: fonts.display,
+            fontSize: sizes.h3,
+            color: styleColors.text,
             marginBottom: 16,
             textAlign: "center",
           }}
@@ -146,22 +152,22 @@ export const BarChart: React.FC<BarChartProps> = ({
           <XAxis
             {...NoAnim}
             dataKey="name"
-            tick={{ fill: COLORS.textSecondary, fontSize: 14 }}
+            tick={{ fill: styleColors.textSecondary, fontSize: 14 }}
             axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
             tickLine={false}
           />
           <YAxis
             {...NoAnim}
-            tick={{ fill: COLORS.textSecondary, fontSize: 14 }}
+            tick={{ fill: styleColors.textSecondary, fontSize: 14 }}
             axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
             tickLine={false}
           />
           <Tooltip
             contentStyle={{
-              background: COLORS.backgroundElevated,
+              background: styleColors.backgroundElevated,
               border: "none",
               borderRadius: 8,
-              color: COLORS.text,
+              color: styleColors.text,
               fontSize: 14,
             }}
             isAnimationActive={false}
@@ -172,7 +178,7 @@ export const BarChart: React.FC<BarChartProps> = ({
             isAnimationActive={false}
           >
             {animatedData.map((_entry, index) => (
-              <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+              <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
             ))}
           </Bar>
         </RechartsBarChart>

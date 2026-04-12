@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface TransitionOverlayProps {
   children: React.ReactNode;
@@ -16,6 +16,7 @@ export const FadeTransition: React.FC<TransitionOverlayProps & { duration?: numb
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   // 入场
   const enterProgress = interpolate(frame, [0, duration], [0, 1], {
@@ -42,7 +43,7 @@ export const FadeTransition: React.FC<TransitionOverlayProps & { duration?: numb
     <AbsoluteFill
       style={{
         opacity,
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
       }}
     >
       {children}
@@ -63,6 +64,7 @@ export const SlideTransition: React.FC<SlideTransitionProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { width, height, durationInFrames } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   // 入场
   const getEnterOffset = () => {
@@ -112,6 +114,7 @@ export const SlideTransition: React.FC<SlideTransitionProps> = ({
 export const LightSweep: React.FC<{ duration?: number; height?: number }> = ({ duration = 30, height = 1080 }) => {
   const frame = useCurrentFrame();
   const { width } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   const progress = interpolate(frame, [0, duration], [-0.3, 1.3], {
     extrapolateLeft: 'clamp',
@@ -135,7 +138,7 @@ export const LightSweep: React.FC<{ duration?: number; height?: number }> = ({ d
           height: height,
           left: x - 200,
           width: 400,
-          background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.1), ${COLORS.primary}30, rgba(255,255,255,0.1), transparent)`,
+          background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.1), ${colors.primary}30, rgba(255,255,255,0.1), transparent)`,
           transform: 'skewX(-20deg)',
         }}
       />
@@ -150,6 +153,7 @@ export const ZoomBlurTransition: React.FC<TransitionOverlayProps & { duration?: 
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   // 入场：从大到小
   const enterScale = interpolate(frame, [0, duration], [1.1, 1], {
@@ -187,7 +191,7 @@ export const ZoomBlurTransition: React.FC<TransitionOverlayProps & { duration?: 
       style={{
         transform: `scale(${scale})`,
         opacity,
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
       }}
     >
       {children}
@@ -202,6 +206,7 @@ export const CurtainReveal: React.FC<TransitionOverlayProps & { duration?: numbe
 }) => {
   const frame = useCurrentFrame();
   const { width } = useVideoConfig();
+  const { colors } = useStyleTokens();
 
   const progress = interpolate(frame, [0, duration], [0, 1], {
     extrapolateLeft: 'clamp',
@@ -223,7 +228,7 @@ export const CurtainReveal: React.FC<TransitionOverlayProps & { duration?: numbe
           left: 0,
           width: curtainWidth,
           bottom: 0,
-          backgroundColor: COLORS.background,
+          backgroundColor: colors.background,
           zIndex: 100,
         }}
       />
@@ -236,7 +241,7 @@ export const CurtainReveal: React.FC<TransitionOverlayProps & { duration?: numbe
           right: 0,
           width: curtainWidth,
           bottom: 0,
-          backgroundColor: COLORS.background,
+          backgroundColor: colors.background,
           zIndex: 100,
         }}
       />

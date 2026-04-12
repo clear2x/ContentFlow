@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface CommentBubbleProps {
   text: string;
@@ -26,6 +26,7 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { width } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 只在显示时间段内渲染
   const endFrame = startFrame + duration;
@@ -40,27 +41,27 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
     switch (variant) {
       case 'highlight':
         return {
-          bg: `${COLORS.primary}20`,
-          border: COLORS.primary,
-          text: COLORS.text,
+          bg: `${colors.primary}20`,
+          border: colors.primary,
+          text: colors.text,
         };
       case 'question':
         return {
-          bg: `${COLORS.warning}20`,
-          border: COLORS.warning,
-          text: COLORS.text,
+          bg: `${colors.warning}20`,
+          border: colors.warning,
+          text: colors.text,
         };
       case 'negative':
         return {
-          bg: `${COLORS.error}20`,
-          border: COLORS.error,
-          text: COLORS.text,
+          bg: `${colors.error}20`,
+          border: colors.error,
+          text: colors.text,
         };
       default:
         return {
-          bg: `${COLORS.backgroundElevated}80`,
-          border: COLORS.backgroundSecondary,
-          text: COLORS.text,
+          bg: `${colors.backgroundElevated}80`,
+          border: colors.backgroundSecondary,
+          text: colors.text,
         };
     }
   };
@@ -112,8 +113,8 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
     <div
       style={{
         position: 'absolute',
-        left: direction === 'right' ? SIZES.spacing.xl : undefined,
-        right: direction === 'left' ? SIZES.spacing.xl : undefined,
+        left: direction === 'right' ? sizes.spacing.xl : undefined,
+        right: direction === 'left' ? sizes.spacing.xl : undefined,
         top: `${yPosition}%`,
         transform: `translateX(${translateX}px) scale(${enterScale})`,
         opacity,
@@ -124,11 +125,11 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: SIZES.spacing.sm,
+          gap: sizes.spacing.sm,
           backgroundColor: colors.bg,
           border: `1px solid ${colors.border}`,
-          borderRadius: SIZES.radius.xl,
-          padding: `${SIZES.spacing.md}px ${SIZES.spacing.lg}px`,
+          borderRadius: sizes.radius.xl,
+          padding: `${sizes.spacing.md}px ${sizes.spacing.lg}px`,
           backdropFilter: 'blur(8px)',
           maxWidth: 400,
         }}
@@ -144,9 +145,9 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: SIZES.body,
-              fontFamily: FONTS.display,
-              color: COLORS.background,
+              fontSize: sizes.body,
+              fontFamily: fonts.display,
+              color: colors.background,
               fontWeight: 700,
               flexShrink: 0,
             }}
@@ -158,8 +159,8 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
         {/* 评论文字 */}
         <div
           style={{
-            fontSize: SIZES.h4,
-            fontFamily: FONTS.text,
+            fontSize: sizes.h4,
+            fontFamily: fonts.text,
             color: colors.text,
             lineHeight: 1.5,
           }}
@@ -226,6 +227,7 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const activeComment = comments[activeIndex];
   if (!activeComment) return null;
@@ -247,11 +249,11 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
   const getVariantColor = () => {
     switch (activeComment.variant) {
       case 'highlight':
-        return COLORS.primary;
+        return colors.primary;
       case 'question':
-        return COLORS.warning;
+        return colors.warning;
       default:
-        return COLORS.backgroundElevated;
+        return colors.backgroundElevated;
     }
   };
 
@@ -261,9 +263,9 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
     <div
       style={{
         position: 'absolute',
-        bottom: SIZES.spacing.xxl,
-        left: SIZES.spacing.xxl,
-        right: SIZES.spacing.xxl,
+        bottom: sizes.spacing.xxl,
+        left: sizes.spacing.xxl,
+        right: sizes.spacing.xxl,
         transform: `translateY(${containerY}px)`,
         opacity: containerOpacity,
       }}
@@ -272,10 +274,10 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
         style={{
           display: 'flex',
           alignItems: 'flex-start',
-          gap: SIZES.spacing.md,
-          backgroundColor: `${COLORS.backgroundElevated}90`,
-          borderRadius: SIZES.radius.lg,
-          padding: SIZES.spacing.lg,
+          gap: sizes.spacing.md,
+          backgroundColor: `${colors.backgroundElevated}90`,
+          borderRadius: sizes.radius.lg,
+          padding: sizes.spacing.lg,
           borderLeft: `4px solid ${accentColor}`,
           backdropFilter: 'blur(12px)',
         }}
@@ -291,9 +293,9 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: SIZES.body,
-              fontFamily: FONTS.display,
-              color: COLORS.background,
+              fontSize: sizes.body,
+              fontFamily: fonts.display,
+              color: colors.background,
               fontWeight: 700,
               flexShrink: 0,
             }}
@@ -307,11 +309,11 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
           {activeComment.author && (
             <div
               style={{
-                fontSize: SIZES.body,
-                fontFamily: FONTS.display,
-                color: COLORS.textSecondary,
+                fontSize: sizes.body,
+                fontFamily: fonts.display,
+                color: colors.textSecondary,
                 fontWeight: 600,
-                marginBottom: SIZES.spacing.xs,
+                marginBottom: sizes.spacing.xs,
               }}
             >
               {activeComment.author}
@@ -321,9 +323,9 @@ export const BottomComment: React.FC<BottomCommentProps> = ({
           {/* 评论内容 */}
           <div
             style={{
-              fontSize: SIZES.h4,
-              fontFamily: FONTS.text,
-              color: COLORS.text,
+              fontSize: sizes.h4,
+              fontFamily: fonts.text,
+              color: colors.text,
               lineHeight: 1.5,
             }}
           >
@@ -352,6 +354,7 @@ export const InteractionCounter: React.FC<InteractionCounterProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const itemFrame = Math.max(0, frame - startDelay);
 
@@ -373,29 +376,29 @@ export const InteractionCounter: React.FC<InteractionCounterProps> = ({
     <div
       style={{
         position: 'absolute',
-        right: SIZES.spacing.xl,
-        top: isTop ? SIZES.spacing.xl : undefined,
-        bottom: isTop ? undefined : SIZES.spacing.xl,
+        right: sizes.spacing.xl,
+        top: isTop ? sizes.spacing.xl : undefined,
+        bottom: isTop ? undefined : sizes.spacing.xl,
         display: 'flex',
         flexDirection: 'column',
-        gap: SIZES.spacing.md,
+        gap: sizes.spacing.md,
         opacity: containerOpacity,
         transform: `translateY(${containerY}px)`,
       }}
     >
       {/* 点赞 */}
       {likes > 0 && (
-        <CounterItem icon="♥" value={likes} color={COLORS.error} delay={0} frame={itemFrame} />
+        <CounterItem icon="♥" value={likes} color={colors.error} delay={0} frame={itemFrame} />
       )}
 
       {/* 评论 */}
       {comments > 0 && (
-        <CounterItem icon="💬" value={comments} color={COLORS.text} delay={5} frame={itemFrame} />
+        <CounterItem icon="💬" value={comments} color={colors.text} delay={5} frame={itemFrame} />
       )}
 
       {/* 分享 */}
       {shares > 0 && (
-        <CounterItem icon="↗" value={shares} color={COLORS.text} delay={10} frame={itemFrame} />
+        <CounterItem icon="↗" value={shares} color={colors.text} delay={10} frame={itemFrame} />
       )}
     </div>
   );
@@ -438,16 +441,16 @@ const CounterItem: React.FC<CounterItemProps> = ({ icon, value, color, delay, fr
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: SIZES.spacing.xs,
+        gap: sizes.spacing.xs,
         opacity,
       }}
     >
-      <span style={{ fontSize: SIZES.h4, color }}>{icon}</span>
+      <span style={{ fontSize: sizes.h4, color }}>{icon}</span>
       <span
         style={{
-          fontSize: SIZES.h4,
-          fontFamily: FONTS.display,
-          color: COLORS.text,
+          fontSize: sizes.h4,
+          fontFamily: fonts.display,
+          color: colors.text,
           fontWeight: 600,
           minWidth: 60,
         }}

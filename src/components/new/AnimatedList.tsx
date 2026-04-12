@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
-import { COLORS, FONTS, SIZES, DURATIONS, STAGGER } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS, entranceAnimations } from '../../design-system/animations';
 import { Check, Computer, Bot, Penguin, IconProps } from './Icons';
 
@@ -36,6 +36,7 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes, durations, stagger } = useStyleTokens();
 
   return (
     <div
@@ -45,20 +46,20 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        padding: SIZES.spacing.xxl,
+        backgroundColor: colors.background,
+        padding: sizes.spacing.xxl,
       }}
     >
       <div style={{ maxWidth: 900, width: '100%' }}>
         {items.map((item, index) => {
-          const itemFrame = Math.max(0, frame - startDelay - index * STAGGER.slow);
+          const itemFrame = Math.max(0, frame - startDelay - index * stagger.slow);
           const itemSpring = spring({
             frame: itemFrame,
             fps,
             config: SPRING_PRESETS.bouncy,
           });
-          const itemOpacity = entranceAnimations.fade(itemFrame, DURATIONS.normal);
-          const translateX = interpolate(itemFrame, [0, DURATIONS.normal], [-50, 0], {
+          const itemOpacity = entranceAnimations.fade(itemFrame, durations.normal);
+          const translateX = interpolate(itemFrame, [0, durations.normal], [-50, 0], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
@@ -77,11 +78,11 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'flex-start',
-                marginBottom: SIZES.spacing.md,
-                padding: variant === 'card' ? SIZES.spacing.lg : `${SIZES.spacing.sm}px 0`,
-                backgroundColor: variant === 'card' ? COLORS.backgroundElevated : 'transparent',
-                borderRadius: variant === 'card' ? SIZES.radius.md : 0,
-                border: variant === 'card' ? `1px solid ${COLORS.backgroundSecondary}` : 'none',
+                marginBottom: sizes.spacing.md,
+                padding: variant === 'card' ? sizes.spacing.lg : `${sizes.spacing.sm}px 0`,
+                backgroundColor: variant === 'card' ? colors.backgroundElevated : 'transparent',
+                borderRadius: variant === 'card' ? sizes.radius.md : 0,
+                border: variant === 'card' ? `1px solid ${colors.backgroundSecondary}` : 'none',
                 transform: `translateX(${translateX}px) scale(${0.95 + itemSpring * 0.05})`,
                 opacity: itemOpacity,
               }}
@@ -96,14 +97,14 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
                   justifyContent: 'center',
                   backgroundColor: showCheck
                     ? `rgba(52, 199, 89, ${checkProgress})`
-                    : COLORS.primary,
+                    : colors.primary,
                   color: '#fff',
-                  borderRadius: variant === 'card' ? SIZES.radius.sm : '50%',
+                  borderRadius: variant === 'card' ? sizes.radius.sm : '50%',
                   fontSize: 18,
                   fontWeight: 600,
-                  marginRight: SIZES.spacing.md,
+                  marginRight: sizes.spacing.md,
                   flexShrink: 0,
-                  fontFamily: FONTS.text,
+                  fontFamily: fonts.text,
                   transition: 'background-color 0.3s',
                 }}
               >
@@ -123,11 +124,11 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
               <div style={{ flex: 1 }}>
                 <div
                   style={{
-                    fontSize: SIZES.h4,
+                    fontSize: sizes.h4,
                     fontWeight: 600,
-                    color: COLORS.text,
-                    marginBottom: item.description ? SIZES.spacing.xs : 0,
-                    fontFamily: FONTS.display,
+                    color: colors.text,
+                    marginBottom: item.description ? sizes.spacing.xs : 0,
+                    fontFamily: fonts.display,
                   }}
                 >
                   {item.title}
@@ -135,10 +136,10 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
                 {item.description && (
                   <div
                     style={{
-                      fontSize: SIZES.body,
-                      color: COLORS.textSecondary,
+                      fontSize: sizes.body,
+                      color: colors.textSecondary,
                       lineHeight: 1.5,
-                      fontFamily: FONTS.text,
+                      fontFamily: fonts.text,
                     }}
                   >
                     {item.description}

@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 
 interface SectionTitleProps {
   title: string;
@@ -17,6 +17,7 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
   description,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   // 序号动画
   const numberProgress = interpolate(frame, [0, 20], [0, 1], {
@@ -52,7 +53,7 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -69,8 +70,8 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
           transform: 'translateY(-50%)',
           fontSize: 400,
           fontWeight: 700,
-          color: COLORS.backgroundElevated,
-          fontFamily: FONTS.display,
+          color: colors.backgroundElevated,
+          fontFamily: fonts.display,
           opacity: 0.5,
           lineHeight: 1,
         }}
@@ -86,7 +87,7 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
           top: '50%',
           width: 4,
           height: 120,
-          backgroundColor: COLORS.primary,
+          backgroundColor: colors.primary,
           transform: `translateY(-50%) scaleY(${barScale})`,
           borderRadius: 2,
         }}
@@ -98,11 +99,11 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
         {sectionNumber && (
           <div
             style={{
-              fontSize: SIZES.h4,
-              color: COLORS.primary,
-              fontFamily: FONTS.mono,
+              fontSize: sizes.h4,
+              color: colors.primary,
+              fontFamily: fonts.mono,
               fontWeight: 500,
-              marginBottom: SIZES.spacing.sm,
+              marginBottom: sizes.spacing.sm,
               opacity: numberProgress,
               transform: `translateX(${(1 - numberProgress) * -20}px)`,
               letterSpacing: '2px',
@@ -115,15 +116,15 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
         {/* 标题 */}
         <h2
           style={{
-            fontSize: SIZES.h1,
+            fontSize: sizes.h1,
             fontWeight: 700,
-            color: COLORS.text,
-            fontFamily: FONTS.display,
+            color: colors.text,
+            fontFamily: fonts.display,
             letterSpacing: '-1px',
             lineHeight: 1.2,
             opacity: titleOpacity,
             transform: `translateX(${titleX}px)`,
-            marginBottom: description ? SIZES.spacing.md : 0,
+            marginBottom: description ? sizes.spacing.md : 0,
           }}
         >
           {title}
@@ -133,9 +134,9 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
         {description && (
           <p
             style={{
-              fontSize: SIZES.h4,
-              color: COLORS.textSecondary,
-              fontFamily: FONTS.text,
+              fontSize: sizes.h4,
+              color: colors.textSecondary,
+              fontFamily: fonts.text,
               lineHeight: 1.6,
               maxWidth: 800,
               opacity: descOpacity,
@@ -154,7 +155,7 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
           left: 120,
           right: 120,
           height: 2,
-          backgroundColor: COLORS.backgroundElevated,
+          backgroundColor: colors.backgroundElevated,
           borderRadius: 1,
         }}
       >
@@ -162,7 +163,7 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
           style={{
             width: '20%',
             height: '100%',
-            backgroundColor: COLORS.primary,
+            backgroundColor: colors.primary,
             borderRadius: 1,
             opacity: interpolate(frame, [30, 50], [0, 1], {
               extrapolateLeft: 'clamp',

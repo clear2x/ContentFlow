@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate, Easing } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { Zap, Lock, Wrench, IconProps } from './Icons';
 
 interface FeatureCardProps {
@@ -28,6 +28,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => {
   const { fps } = useVideoConfig();
   const frame = useCurrentFrame();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const itemFrame = Math.max(0, frame - delay);
 
@@ -70,10 +71,10 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
     <div
       style={{
         width: 380,
-        padding: SIZES.spacing.xl,
-        backgroundColor: `${COLORS.backgroundElevated}60`,
-        borderRadius: SIZES.radius.lg,
-        border: `1px solid ${COLORS.backgroundSecondary}`,
+        padding: sizes.spacing.xl,
+        backgroundColor: `${colors.backgroundElevated}60`,
+        borderRadius: sizes.radius.lg,
+        border: `1px solid ${colors.backgroundSecondary}`,
         opacity: opacity,
         transform: `scale(${0.95 + scale * 0.05}) translateY(${y}px)`,
         backdropFilter: 'blur(20px)',
@@ -89,7 +90,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
           right: -50,
           width: 150,
           height: 150,
-          background: `radial-gradient(circle, ${COLORS.primary}15 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${colors.primary}15 0%, transparent 70%)`,
           pointerEvents: 'none',
         }}
       />
@@ -102,24 +103,24 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: `${COLORS.primary}15`,
-          borderRadius: SIZES.radius.md,
-          marginBottom: SIZES.spacing.lg,
+          backgroundColor: `${colors.primary}15`,
+          borderRadius: sizes.radius.md,
+          marginBottom: sizes.spacing.lg,
           transform: `scale(${iconScale})`,
-          border: `1px solid ${COLORS.primary}30`,
+          border: `1px solid ${colors.primary}30`,
         }}
       >
-        <IconComponent size={28} color={COLORS.primary} />
+        <IconComponent size={28} color={colors.primary} />
       </div>
 
       {/* 标题 */}
       <h3
         style={{
-          fontSize: SIZES.h3,
+          fontSize: sizes.h3,
           fontWeight: 600,
-          color: COLORS.text,
-          fontFamily: FONTS.display,
-          marginBottom: SIZES.spacing.sm,
+          color: colors.text,
+          fontFamily: fonts.display,
+          marginBottom: sizes.spacing.sm,
           letterSpacing: '-0.5px',
         }}
       >
@@ -129,9 +130,9 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
       {/* 描述 */}
       <p
         style={{
-          fontSize: SIZES.body,
-          color: COLORS.textSecondary,
-          fontFamily: FONTS.text,
+          fontSize: sizes.body,
+          color: colors.textSecondary,
+          fontFamily: fonts.text,
           lineHeight: 1.6,
           opacity: descOpacity,
         }}
@@ -147,7 +148,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
           left: 0,
           right: 0,
           height: 2,
-          background: `linear-gradient(90deg, transparent, ${COLORS.primary}, transparent)`,
+          background: `linear-gradient(90deg, transparent, ${colors.primary}, transparent)`,
           opacity: interpolate(itemFrame - 15, [0, 20], [0, 0.5], {
             extrapolateLeft: 'clamp',
           }),
@@ -171,6 +172,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
   features,
   columns = 3,
 }) => {
+  const { colors, sizes } = useStyleTokens();
 
   const getColumnGap = () => {
     switch (columns) {
@@ -191,8 +193,8 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        padding: SIZES.spacing.xxxl,
+        backgroundColor: colors.background,
+        padding: sizes.spacing.xxxl,
       }}
     >
       <div

@@ -10,7 +10,7 @@ import {
   AbsoluteFill,
   Easing,
 } from 'remotion';
-import { COLORS, FONTS, SIZES } from '../../design-system/tokens';
+import { useStyleTokens } from '../../compositions/SceneRenderer';
 import { SPRING_PRESETS } from '../../design-system/animations';
 
 // 阶段数据
@@ -34,20 +34,20 @@ interface EvolutionTreeProps {
   stageDelay?: number;
 }
 
-// 颜色映射
-const COLOR_MAP: Record<string, string> = {
-  primary: COLORS.primary,
-  success: COLORS.success,
-  warning: COLORS.warning,
-  error: COLORS.error,
-  info: COLORS.info,
-  blue: COLORS.extended.blue,
-  green: COLORS.extended.green,
-  purple: COLORS.extended.purple,
-  orange: COLORS.extended.orange,
-  pink: COLORS.extended.pink,
-  cyan: COLORS.extended.cyan,
-};
+// 颜色映射（从 colors 对象构建）
+const buildColorMap = (colors: Record<string, unknown>): Record<string, string> => ({
+  primary: colors.primary as string,
+  success: colors.success as string,
+  warning: colors.warning as string,
+  error: colors.error as string,
+  info: colors.info as string,
+  blue: (colors.extended as Record<string, string>)?.blue,
+  green: (colors.extended as Record<string, string>)?.green,
+  purple: (colors.extended as Record<string, string>)?.purple,
+  orange: (colors.extended as Record<string, string>)?.orange,
+  pink: (colors.extended as Record<string, string>)?.pink,
+  cyan: (colors.extended as Record<string, string>)?.cyan,
+});
 
 // 标题组件
 const Title: React.FC<{
@@ -56,6 +56,7 @@ const Title: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ title, subtitle, frame, startDelay }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay);
 
   const opacity = interpolate(itemFrame, [0, 20], [0, 1], {
@@ -81,16 +82,16 @@ const Title: React.FC<{
         textAlign: 'center',
         opacity,
         transform: `translateY(${y}px) scale(${0.9 + scale * 0.1})`,
-        marginBottom: SIZES.spacing.xxl,
+        marginBottom: sizes.spacing.xxl,
       }}
     >
       <h1
         style={{
-          fontSize: SIZES.h1,
-          fontFamily: FONTS.display,
+          fontSize: sizes.h1,
+          fontFamily: fonts.display,
           fontWeight: 700,
-          color: COLORS.text,
-          margin: `0 0 ${SIZES.spacing.md}px 0`,
+          color: colors.text,
+          margin: `0 0 ${sizes.spacing.md}px 0`,
           letterSpacing: '-0.02em',
         }}
       >
@@ -99,9 +100,9 @@ const Title: React.FC<{
       {subtitle && (
         <p
           style={{
-            fontSize: SIZES.h3,
-            fontFamily: FONTS.text,
-            color: COLORS.textSecondary,
+            fontSize: sizes.h3,
+            fontFamily: fonts.text,
+            color: colors.textSecondary,
           }}
         >
           {subtitle}
@@ -121,7 +122,9 @@ const StageNode: React.FC<{
   startDelay: number;
   stageDelay: number;
 }> = ({ stage, index, isHorizontal, frame, fps, startDelay, stageDelay }) => {
-  const color = COLOR_MAP[stage.color || 'primary'] || COLORS.primary;
+  const { colors, fonts, sizes } = useStyleTokens();
+  const COLOR_MAP = buildColorMap(colors);
+  const color = COLOR_MAP[stage.color || 'primary'] || colors.primary;
   const itemFrame = Math.max(0, frame - startDelay - index * stageDelay);
 
   // 弹性入场
@@ -179,7 +182,7 @@ const StageNode: React.FC<{
         display: 'flex',
         flexDirection: isHorizontal ? 'column' : 'row',
         alignItems: 'center',
-        gap: SIZES.spacing.lg,
+        gap: sizes.spacing.lg,
         opacity,
         transform: `translate(${x}px, ${y}px)`,
       }}
@@ -214,7 +217,7 @@ const StageNode: React.FC<{
             width: nodeSize,
             height: nodeSize,
             borderRadius: '50%',
-            backgroundColor: stage.breakthrough ? `${color}30` : `${COLORS.backgroundElevated}80`,
+            backgroundColor: stage.breakthrough ? `${color}30` : `${colors.backgroundElevated}80`,
             border: `3px solid ${color}`,
             display: 'flex',
             alignItems: 'center',
@@ -227,8 +230,8 @@ const StageNode: React.FC<{
         >
           <span
             style={{
-              fontSize: stage.breakthrough ? SIZES.h2 : SIZES.h3,
-              fontFamily: FONTS.display,
+              fontSize: stage.breakthrough ? sizes.h2 : sizes.h3,
+              fontFamily: fonts.display,
               fontWeight: 700,
               color,
             }}
@@ -244,9 +247,9 @@ const StageNode: React.FC<{
             bottom: -28,
             left: '50%',
             transform: 'translateX(-50%)',
-            fontSize: SIZES.caption,
-            fontFamily: FONTS.mono,
-            color: COLORS.textSecondary,
+            fontSize: sizes.caption,
+            fontFamily: fonts.mono,
+            color: colors.textSecondary,
             whiteSpace: 'nowrap',
           }}
         >
@@ -257,10 +260,10 @@ const StageNode: React.FC<{
       {/* 内容卡片 */}
       <div
         style={{
-          backgroundColor: `${COLORS.backgroundElevated}60`,
-          borderRadius: SIZES.radius.lg,
+          backgroundColor: `${colors.backgroundElevated}60`,
+          borderRadius: sizes.radius.lg,
           border: `1px solid ${color}40`,
-          padding: `${SIZES.spacing.lg}px`,
+          padding: `${sizes.spacing.lg}px`,
           minWidth: isHorizontal ? 180 : 280,
           maxWidth: isHorizontal ? 200 : 320,
           transform: `scale(${scale})`,
@@ -269,20 +272,20 @@ const StageNode: React.FC<{
         {/* 名称 */}
         <div
           style={{
-            fontSize: SIZES.h4,
-            fontFamily: FONTS.display,
+            fontSize: sizes.h4,
+            fontFamily: fonts.display,
             fontWeight: 600,
-            color: stage.breakthrough ? color : COLORS.text,
-            marginBottom: SIZES.spacing.xs,
+            color: stage.breakthrough ? color : colors.text,
+            marginBottom: sizes.spacing.xs,
           }}
         >
           {stage.name}
           {stage.breakthrough && (
             <span
               style={{
-                marginLeft: SIZES.spacing.sm,
-                fontSize: SIZES.caption,
-                color: COLORS.warning,
+                marginLeft: sizes.spacing.sm,
+                fontSize: sizes.caption,
+                color: colors.warning,
               }}
             >
               ★ 突破
@@ -294,9 +297,9 @@ const StageNode: React.FC<{
         {stage.description && (
           <div
             style={{
-              fontSize: SIZES.caption,
-              fontFamily: FONTS.text,
-              color: COLORS.textSecondary,
+              fontSize: sizes.caption,
+              fontFamily: fonts.text,
+              color: colors.textSecondary,
               lineHeight: 1.5,
             }}
           >
@@ -316,6 +319,7 @@ const TimelineConnector: React.FC<{
   startDelay: number;
   stageDelay: number;
 }> = ({ stages, isHorizontal, frame, startDelay, stageDelay }) => {
+  const { colors } = useStyleTokens();
   const segments = stages.length - 1;
 
   return (
@@ -335,7 +339,7 @@ const TimelineConnector: React.FC<{
               bottom: 100,
               width: 4,
             }),
-        backgroundColor: COLORS.backgroundSecondary,
+        backgroundColor: colors.backgroundSecondary,
         borderRadius: 2,
         zIndex: 0,
       }}
@@ -366,7 +370,7 @@ const TimelineConnector: React.FC<{
                     left: 0,
                     right: 0,
                   }),
-              background: `linear-gradient(${isHorizontal ? 90 : 180}deg, ${COLORS.primary}, ${COLORS.success})`,
+              background: `linear-gradient(${isHorizontal ? 90 : 180}deg, ${colors.primary}, ${colors.success})`,
               borderRadius: 2,
             }}
           />
@@ -386,11 +390,11 @@ const TimelineConnector: React.FC<{
           ...(isHorizontal
             ? {
                 borderWidth: '6px 0 6px 10px',
-                borderColor: `transparent transparent transparent ${COLORS.primary}`,
+                borderColor: `transparent transparent transparent ${colors.primary}`,
               }
             : {
                 borderWidth: '10px 6px 0 6px',
-                borderColor: `${COLORS.primary} transparent transparent transparent`,
+                borderColor: `${colors.primary} transparent transparent transparent`,
               }),
         }}
       />
@@ -410,18 +414,19 @@ export const EvolutionTree: React.FC<EvolutionTreeProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, sizes } = useStyleTokens();
 
   const isHorizontal = direction === 'horizontal';
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
+        backgroundColor: colors.background,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: SIZES.spacing.xxxl,
+        padding: sizes.spacing.xxxl,
       }}
     >
       {/* 标题 */}
@@ -443,7 +448,7 @@ export const EvolutionTree: React.FC<EvolutionTreeProps> = ({
           alignItems: isHorizontal ? 'flex-start' : 'center',
           justifyContent: 'center',
           gap: isHorizontal ? 60 : 40,
-          padding: `${SIZES.spacing.xxl}px`,
+          padding: `${sizes.spacing.xxl}px`,
         }}
       >
         {/* 时间线 */}

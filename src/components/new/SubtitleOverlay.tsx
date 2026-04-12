@@ -6,7 +6,7 @@ import {
   AbsoluteFill,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONTS, SUBTITLE } from "../../design-system/tokens";
+import { useStyleTokens } from "../../compositions/SceneRenderer";
 import { SPRING_PRESETS } from "../../design-system/animations";
 
 /**
@@ -45,8 +45,9 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, fonts, subtitle } = useStyleTokens();
 
-  const effectiveFontSize = fontSize ?? SUBTITLE.fontSize;
+  const effectiveFontSize = fontSize ?? subtitle.fontSize;
 
   const { overallOpacity } = useMemo(() => {
     if (captions.length === 0) {
@@ -58,14 +59,14 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 
     const fadeIn = interpolate(
       frame,
-      [firstStart - SUBTITLE.fadeFrames, firstStart],
+      [firstStart - subtitle.fadeFrames, firstStart],
       [0, 1],
       { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
     );
 
     const fadeOut = interpolate(
       frame,
-      [lastEnd, lastEnd + SUBTITLE.fadeFrames],
+      [lastEnd, lastEnd + subtitle.fadeFrames],
       [1, 0],
       { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
     );
@@ -81,22 +82,22 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 
   const containerStyle: React.CSSProperties = {
     position: "absolute",
-    bottom: SUBTITLE.bottomOffset,
+    bottom: subtitle.bottomOffset,
     left: "50%",
     transform: "translateX(-50%)",
-    maxWidth: `${SUBTITLE.maxWidthPercent * 100}%`,
+    maxWidth: `${subtitle.maxWidthPercent * 100}%`,
     textAlign: "center",
     opacity: overallOpacity,
     pointerEvents: "none",
   };
 
   const textStyle: React.CSSProperties = {
-    fontFamily: FONTS.text,
+    fontFamily: fonts.text,
     fontSize: effectiveFontSize,
     lineHeight: 1.4,
-    textShadow: SUBTITLE.textShadow,
-    color: COLORS.text,
-    fontWeight: SUBTITLE.standardWeight,
+    textShadow: subtitle.textShadow,
+    color: colors.text,
+    fontWeight: subtitle.standardWeight,
   };
 
   if (mode === "standard") {
@@ -106,9 +107,9 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
           <div
             style={{
               display: "inline-block",
-              backgroundColor: SUBTITLE.pillBackground,
-              borderRadius: SUBTITLE.pillRadius,
-              padding: `${SUBTITLE.pillPaddingY}px ${SUBTITLE.pillPaddingX}px`,
+              backgroundColor: subtitle.pillBackground,
+              borderRadius: subtitle.pillRadius,
+              padding: `${subtitle.pillPaddingY}px ${subtitle.pillPaddingX}px`,
             }}
           >
             <span style={textStyle}>
@@ -124,10 +125,16 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={containerStyle}>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 4 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: 4,
+          }}
+        >
           {captions.map((word, i) => {
-            const isActive =
-              frame >= word.startFrame && frame <= word.endFrame;
+            const isActive = frame >= word.startFrame && frame <= word.endFrame;
             const isPast = frame > word.endFrame;
 
             // Determine word color
@@ -136,8 +143,8 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
             let wordScale: number;
 
             if (isActive || isPast) {
-              wordColor = COLORS.primary;
-              wordWeight = SUBTITLE.karaokeActiveWeight;
+              wordColor = colors.primary;
+              wordWeight = subtitle.karaokeActiveWeight;
               wordScale = spring({
                 frame: frame - word.startFrame,
                 fps,
@@ -147,8 +154,8 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
                 },
               });
             } else {
-              wordColor = `rgba(255, 255, 255, ${SUBTITLE.karaokeInactiveOpacity})`;
-              wordWeight = SUBTITLE.karaokeInactiveWeight;
+              wordColor = `rgba(255, 255, 255, ${subtitle.karaokeInactiveOpacity})`;
+              wordWeight = subtitle.karaokeInactiveWeight;
               wordScale = 1;
             }
 
@@ -156,12 +163,12 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
               <span
                 key={`${word.text}-${i}`}
                 style={{
-                  fontFamily: FONTS.text,
+                  fontFamily: fonts.text,
                   fontSize: effectiveFontSize,
                   lineHeight: 1.4,
                   fontWeight: wordWeight,
                   color: wordColor,
-                  textShadow: SUBTITLE.textShadow,
+                  textShadow: subtitle.textShadow,
                   display: "inline-block",
                   transform: `scale(${wordScale})`,
                 }}
