@@ -20,6 +20,7 @@
     "@remotion/renderer": "4.0.448",
     "@remotion/shapes": "^4.0.448",
     "@remotion/tailwind-v4": "4.0.448",
+    "@remotion/three": "^4.0.448",
     "@remotion/transitions": "4.0.448",
     "@remotion/zod-types": "4.0.448",
     "lottie-web": "^5.13.0",
