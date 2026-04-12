@@ -25,7 +25,7 @@
 **Milestone Goal:** Fix all known gaps from v1.0, polish the codebase, and verify the full pipeline works end-to-end.
 
 - [x] **Phase 8: Fix Gaps** — StyleContext integration, TypeScript fixes, registry consistency (completed 2026-04-12)
-- [ ] **Phase 9: Polish** — Code cleanup and documentation refresh
+- [x] **Phase 9: Polish** — Code cleanup and documentation refresh (completed 2026-04-12)
 - [ ] **Phase 10: Verify** — Studio health check and end-to-end pipeline test
 
 ## Phase Details
@@ -54,7 +54,10 @@ Plans:
   2. All 184+ existing tests continue to pass after cleanup
   3. CLAUDE.md accurately describes current architecture (28+ components, pipeline, styles)
   4. Component usage examples in CLAUDE.md match actual component APIs
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 09-01-PLAN.md -- ESLint cleanup + documentation refresh
 
 ### Phase 10: Verify
 **Goal**: Remotion Studio loads all compositions without errors, and the full pipeline produces a playable video from a single CLI command
@@ -82,5 +85,5 @@ Phases execute in numeric order: 8 → 9 → 10
 | 6. Visual Effects | v1.0 | 2/2 | Complete | 2026-04-12 |
 | 7. Output | v1.0 | 2/2 | Complete | 2026-04-12 |
 | 8. Fix Gaps | v1.1 | 1/1 | Complete | 2026-04-12 |
-| 9. Polish | v1.1 | 0/? | Not started | - |
+| 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 10. Verify | v1.1 | 0/? | Not started | - |

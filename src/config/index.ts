@@ -81,7 +81,7 @@ export const defaultConfig: ProjectConfig = {
     ollamaBaseUrl: "http://localhost:11434",
     kokoroBaseUrl: "http://localhost:8000",
     model: "kokoro",
-    voice: "default",
+    voice: "zf_xiaobei",
     sampleRate: 48000,
   },
   llm: {
