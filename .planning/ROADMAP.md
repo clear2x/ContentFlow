@@ -115,7 +115,11 @@ Plans:
   3. @remotion/motion-blur 效果可应用于运动元素，视觉上呈现自然运动模糊
   4. @remotion/light-leaks 电影光效叠加层可用于任意场景，可调节强度和颜色
   5. @remotion/lottie 加载并渲染 Lottie JSON 动画文件，帧同步正确
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Install packages, build BarChart/LineChart/PieChart with Recharts, register in catalog (VIS-01)
+- [ ] 06-02-PLAN.md — ThreeScene 3D, MotionBlurWrapper, LightLeakOverlay, LottieAnimation, demo compositions (VIS-02, VIS-03, VIS-04, VIS-05)
 **UI hint**: yes
 
 ### Phase 7: Output
@@ -144,5 +148,5 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | 3. Audio Pipeline | 4/4 | Complete    | 2026-04-11 |
 | 4. Intelligence | 3/3 | Complete    | 2026-04-12 |
 | 5. One-Click Pipeline | 0/3 | Planning | - |
-| 6. Visual Effects | 0/? | Not started | - |
+| 6. Visual Effects | 0/2 | Planning | - |
 | 7. Output | 0/? | Not started | - |
