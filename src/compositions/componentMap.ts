@@ -21,6 +21,9 @@ import {
   TypewriterScene,
   CommentBubble,
   SubtitleOverlay,
+  BarChart,
+  LineChart,
+  PieChart,
 } from '../components/new';
 
 /**
@@ -52,6 +55,9 @@ export const componentMap = new Map<string, React.ComponentType<Record<string, u
   ['TypewriterScene', TypewriterScene as React.ComponentType<Record<string, unknown>>],
   ['CommentBubble', CommentBubble as React.ComponentType<Record<string, unknown>>],
   ['SubtitleOverlay', SubtitleOverlay as React.ComponentType<Record<string, unknown>>],
+  ['BarChart', BarChart as React.ComponentType<Record<string, unknown>>],
+  ['LineChart', LineChart as React.ComponentType<Record<string, unknown>>],
+  ['PieChart', PieChart as React.ComponentType<Record<string, unknown>>],
 ]);
 
 /**

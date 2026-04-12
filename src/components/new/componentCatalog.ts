@@ -22,7 +22,8 @@ export type ContentType =
   | 'knowledge'
   | 'transition'
   | 'subtitle'
-  | 'product';
+  | 'product'
+  | 'chart';
 
 // ---------------------------------------------------------------------------
 // ComponentCatalogEntry interface
@@ -338,6 +339,48 @@ const subtitleOverlaySchema = z.object({
   mode: z.enum(['standard', 'karaoke']),
   style: z.enum(['bottom-center']).optional(),
   fontSize: z.number().optional(),
+});
+
+// Chart data schemas
+const chartDataPointSchema = z.object({
+  name: z.string(),
+  value: z.number(),
+});
+
+const barChartCatalogSchema = z.object({
+  data: z.array(chartDataPointSchema).min(1),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  title: z.string().optional(),
+  colors: z.array(z.string()).optional(),
+  barRadius: z.number().optional(),
+  animationDuration: z.number().optional(),
+  startDelay: z.number().optional(),
+});
+
+const lineChartCatalogSchema = z.object({
+  data: z.array(chartDataPointSchema).min(1),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  title: z.string().optional(),
+  color: z.string().optional(),
+  lineWidth: z.number().optional(),
+  showDots: z.boolean().optional(),
+  showArea: z.boolean().optional(),
+  animationDuration: z.number().optional(),
+  startDelay: z.number().optional(),
+});
+
+const pieChartCatalogSchema = z.object({
+  data: z.array(chartDataPointSchema).min(1),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  title: z.string().optional(),
+  colors: z.array(z.string()).optional(),
+  innerRadius: z.number().optional(),
+  outerRadius: z.number().optional(),
+  animationDuration: z.number().optional(),
+  startDelay: z.number().optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -669,6 +712,61 @@ export const componentCatalog: ComponentCatalogEntry[] = [
     example: {
       captions: [{ text: 'Hello', startFrame: 0, endFrame: 30 }],
       mode: 'standard',
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'BarChart',
+    description:
+      'Animated bar chart with growing bars driven by Remotion useCurrentFrame(). Accepts JSON data array [{name, value}], renders SVG bars with Apple-style color palette. Bars grow from zero to full height based on animation progress.',
+    contentTypes: ['chart', 'data'],
+    propsSchema: barChartCatalogSchema,
+    requiredProps: ['data'],
+    optionalProps: { width: 800, height: 500, title: '', colors: [], barRadius: 6, animationDuration: 30, startDelay: 0 },
+    example: {
+      data: [
+        { name: 'React', value: 40 },
+        { name: 'Vue', value: 30 },
+        { name: 'Angular', value: 20 },
+      ],
+      title: 'Framework Popularity',
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'LineChart',
+    description:
+      'Animated line chart with path-drawing effect driven by Remotion useCurrentFrame(). Accepts JSON data array [{name, value}], renders SVG line with progressive reveal and optional area fill. Stroke draws from left to right based on animation progress.',
+    contentTypes: ['chart', 'data'],
+    propsSchema: lineChartCatalogSchema,
+    requiredProps: ['data'],
+    optionalProps: { width: 800, height: 500, title: '', color: '#007AFF', lineWidth: 3, showDots: true, showArea: false, animationDuration: 30, startDelay: 0 },
+    example: {
+      data: [
+        { name: 'Jan', value: 100 },
+        { name: 'Feb', value: 150 },
+        { name: 'Mar', value: 200 },
+      ],
+      title: 'Monthly Growth',
+      showDots: true,
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'PieChart',
+    description:
+      'Animated pie chart with expanding slices driven by Remotion useCurrentFrame() and spring(). Accepts JSON data array [{name, value}], renders SVG pie/donut chart with organic spring-based expansion from center. Supports innerRadius for donut mode.',
+    contentTypes: ['chart', 'data'],
+    propsSchema: pieChartCatalogSchema,
+    requiredProps: ['data'],
+    optionalProps: { width: 800, height: 500, title: '', colors: [], innerRadius: 0, outerRadius: 180, animationDuration: 30, startDelay: 0 },
+    example: {
+      data: [
+        { name: 'Direct', value: 40 },
+        { name: 'Organic', value: 35 },
+        { name: 'Referral', value: 25 },
+      ],
+      title: 'Traffic Sources',
     },
     isFallback: false,
   },
