@@ -36,10 +36,10 @@
 ### Visual — 视觉效果
 
 - [ ] **VIS-01**: Data visualization components (animated bar charts, line charts, pie charts via @remotion/shapes)
-- [ ] **VIS-02**: 3D scene support via @remotion/three + React Three Fiber
-- [ ] **VIS-03**: Motion blur effects via @remotion/motion-blur
-- [ ] **VIS-04**: Light leak overlays via @remotion/light-leaks for cinematic quality
-- [ ] **VIS-05**: Lottie animation support via @remotion/lottie for complex pre-built animations
+- [x] **VIS-02**: 3D scene support via @remotion/three + React Three Fiber
+- [x] **VIS-03**: Motion blur effects via @remotion/motion-blur
+- [x] **VIS-04**: Light leak overlays via @remotion/light-leaks for cinematic quality
+- [x] **VIS-05**: Lottie animation support via @remotion/lottie for complex pre-built animations
 
 ### Output — 输出
 
@@ -104,10 +104,10 @@
 | INT-04 | Phase 5: One-Click Pipeline | Complete |
 | INT-05 | Phase 5: One-Click Pipeline | Complete |
 | VIS-01 | Phase 6: Visual Effects | Pending |
-| VIS-02 | Phase 6: Visual Effects | Pending |
-| VIS-03 | Phase 6: Visual Effects | Pending |
-| VIS-04 | Phase 6: Visual Effects | Pending |
-| VIS-05 | Phase 6: Visual Effects | Pending |
+| VIS-02 | Phase 6: Visual Effects | Complete |
+| VIS-03 | Phase 6: Visual Effects | Complete |
+| VIS-04 | Phase 6: Visual Effects | Complete |
+| VIS-05 | Phase 6: Visual Effects | Complete |
 | OUT-01 | Phase 7: Output | Pending |
 | OUT-02 | Phase 7: Output | Pending |
 | OUT-03 | Phase 7: Output | Pending |

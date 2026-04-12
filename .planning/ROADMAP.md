@@ -118,8 +118,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Install packages, build BarChart/LineChart/PieChart with Recharts, register in catalog (VIS-01) [DONE]
-- [ ] 06-02-PLAN.md — ThreeScene 3D, MotionBlurWrapper, LightLeakOverlay, LottieAnimation, demo compositions (VIS-02, VIS-03, VIS-04, VIS-05)
+- [x] 06-01-PLAN.md — Install packages, build BarChart/LineChart/PieChart with Recharts, register in catalog (VIS-01) [DONE]
+- [x] 06-02-PLAN.md — ThreeScene 3D, MotionBlurWrapper, LightLeakOverlay, LottieAnimation, demo compositions (VIS-02, VIS-03, VIS-04, VIS-05)
 **UI hint**: yes
 
 ### Phase 7: Output
