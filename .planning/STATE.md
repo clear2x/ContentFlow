@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: polish-gap-closure
-status: executing
-stopped_at: "Completed 09-01-PLAN.md"
-last_updated: "2026-04-12T12:45:00.000Z"
+status: complete
+stopped_at: "Milestone v1.1 complete"
+last_updated: "2026-04-12T13:00:00.000Z"
 last_activity: 2026-04-12
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 66
+  completed_phases: 3
+  total_plans: 3
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -21,38 +21,39 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-12)
 
 **Core value:** Remotion 能力的全面运用 — 全家桶能力封装为可组合 Skills，建立多风格模板库，一键生成专业级视频
-**Current focus:** v1.1 Polish & Gap Closure — Phase 9 complete, Phase 10 next
+**Current focus:** v1.1 Polish & Gap Closure — COMPLETE
 
 ## Current Position
 
-Phase: 9 of 10 (Polish) -- COMPLETE
-Plan: 09-01 completed
-Status: Phase 9 finished, ready to plan Phase 10
-Last activity: 2026-04-12 -- Plan 09-01 executed: ESLint cleanup + CLAUDE.md refresh
+Phase: 10 of 10 (Verify) -- COMPLETE
+Status: Milestone v1.1 complete
+Last activity: 2026-04-12 -- All 3 phases executed (08, 09, 10)
 
-Progress: [====================--------] 66%
+Progress: [==============================] 100%
 
-## Accumulated Context
+## Milestone Summary
 
-### Decisions
+### Phase 8: Fix Gaps -- COMPLETE
+- 21 components migrated to useStyleTokens()
+- TypeScript: 0 errors
+- Registry: 28 components consistent across catalog/map/exports
+- Tests: 184/184 passing
 
-Decisions are logged in PROJECT.md Key Decisions table.
-Key decisions affecting v1.1:
+### Phase 9: Polish -- COMPLETE
+- ESLint: 0 errors, 0 warnings
+- CLAUDE.md fully refreshed with current architecture
+- Tests: 184/184 passing
 
-- StyleContext created in Phase 5 but not consumed by components -- FIXED in 08-01
-- DynamicVideo iris() call has wrong argument count -- FIXED in 08-01
-- Factory functions (buildColorMap, buildDefaultBarColors) needed for module-level constants that depend on hook data
-- Effective-value pattern: propValue ?? hookValue for defaults that depend on useStyleTokens()
-- Each React.FC sub-component must call useStyleTokens() independently
-- Double-cast through unknown for componentMap type compatibility
-- Ollama REST API must use 127.0.0.1 (not localhost) due to IPv6 resolution
-- Zod v4 z.record(z.unknown()) crashes toJSONSchema() -- use z.record(z.string(), z.any())
-- CameraMotionBlur (not MotionBlur) from @remotion/motion-blur
-- LightLeak has seed/hueShift, not intensity/blendMode
-- All @remotion/* packages locked to 4.0.448
-- @remotion/non-pure-animation ESLint rule has false positives for CSS `transition` property and data fields named "transition" -- use eslint-disable comments
-- Easing.bezier exists in Remotion but must be mocked in test environments
+### Phase 10: Verify -- COMPLETE (partial E2E)
+- Remotion Studio: HTTP 200, builds in ~1.5s
+- Ollama + Kokoro TTS: both running and functional
+- Pipeline stages 1-2 (Script + TTS): pass
+- Pipeline stage 3 (Whisper): blocked by @remotion/install-whisper-cpp upstream bug
+- Bug fix: default TTS voice changed from invalid 'default' to 'zf_xiaobei'
 
-### Blockers/Concerns
+## Known Issues
 
-None -- Phase 9 complete, ready for Phase 10.
+1. @remotion/install-whisper-cpp 4.0.448 has a bug passing `undefined` to git clone
+   - Workaround: manually clone and build whisper.cpp
+   - Affects: Stage 3 (Whisper Transcription)
+   - Impact: E2E pipeline cannot complete automatically

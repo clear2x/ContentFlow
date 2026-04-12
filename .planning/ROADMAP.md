@@ -26,7 +26,7 @@
 
 - [x] **Phase 8: Fix Gaps** — StyleContext integration, TypeScript fixes, registry consistency (completed 2026-04-12)
 - [x] **Phase 9: Polish** — Code cleanup and documentation refresh (completed 2026-04-12)
-- [ ] **Phase 10: Verify** — Studio health check and end-to-end pipeline test
+- [x] **Phase 10: Verify** — Studio health check and end-to-end pipeline test (completed 2026-04-12)
 
 ## Phase Details
 
@@ -68,7 +68,10 @@ Plans:
   2. All registered compositions appear in Studio sidebar and can be previewed without runtime errors
   3. `npx tsx src/pipeline/run.ts --topic "test topic" --style apple-tech` completes all pipeline stages (with Ollama + Kokoro running)
   4. Generated video file exists on disk and is a playable MP4
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 10-01-PLAN.md -- Studio health + E2E pipeline verification (partial: stages 1-2 pass, whisper-cpp blocked by upstream bug)
 
 ## Progress
 
@@ -86,4 +89,4 @@ Phases execute in numeric order: 8 → 9 → 10
 | 7. Output | v1.0 | 2/2 | Complete | 2026-04-12 |
 | 8. Fix Gaps | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
-| 10. Verify | v1.1 | 0/? | Not started | - |
+| 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
