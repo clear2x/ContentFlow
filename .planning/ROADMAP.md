@@ -101,9 +101,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — StyleRegistry with 3 visual style presets (Apple Tech, Fast Code, Data Viz) with Zod-validated token overrides (INT-05)
-- [ ] 05-02-PLAN.md — DynamicVideo composition with component map, SceneRenderer, TransitionSeries, and subtitle overlay (INT-04)
-- [ ] 05-03-PLAN.md — VideoPipeline orchestrator, CLI entry point, resume support, and Remotion programmatic render (INT-04, INT-05)
+- [x] 05-01-PLAN.md — StyleRegistry with 3 visual style presets (Apple Tech, Fast Code, Data Viz) with Zod-validated token overrides (INT-05)
+- [x] 05-02-PLAN.md — DynamicVideo composition with component map, SceneRenderer, TransitionSeries, and subtitle overlay (INT-04)
+- [x] 05-03-PLAN.md — VideoPipeline orchestrator, CLI entry point, resume support, and Remotion programmatic render (INT-04, INT-05)
 
 ### Phase 6: Visual Effects
 **Goal**: 视觉效果拉满 — 数据可视化图表、3D 场景、运动模糊、电影级光效、Lottie 动画全部可用

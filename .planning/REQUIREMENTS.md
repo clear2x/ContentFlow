@@ -30,8 +30,8 @@
 - [ ] **INT-01**: Script generation pipeline (topic → structured JSON with scenes, narration, visual cues)
 - [ ] **INT-02**: LLM-readable component catalog (machine-readable metadata for each component)
 - [ ] **INT-03**: LLM auto-selects components from catalog based on script content
-- [ ] **INT-04**: One-click generation pipeline (topic → script → TTS → compose → render → export)
-- [ ] **INT-05**: Multi-style template library (Apple tech, fast-paced coding, data viz, cinematic)
+- [x] **INT-04**: One-click generation pipeline (topic → script → TTS → compose → render → export)
+- [x] **INT-05**: Multi-style template library (Apple tech, fast-paced coding, data viz, cinematic)
 
 ### Visual — 视觉效果
 
@@ -101,8 +101,8 @@
 | INT-01 | Phase 4: Intelligence | Pending |
 | INT-02 | Phase 4: Intelligence | Pending |
 | INT-03 | Phase 4: Intelligence | Pending |
-| INT-04 | Phase 5: One-Click Pipeline | Pending |
-| INT-05 | Phase 5: One-Click Pipeline | Pending |
+| INT-04 | Phase 5: One-Click Pipeline | Complete |
+| INT-05 | Phase 5: One-Click Pipeline | Complete |
 | VIS-01 | Phase 6: Visual Effects | Pending |
 | VIS-02 | Phase 6: Visual Effects | Pending |
 | VIS-03 | Phase 6: Visual Effects | Pending |
