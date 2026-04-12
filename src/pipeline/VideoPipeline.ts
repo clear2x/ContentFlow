@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ProjectConfig } from "../config";
+import type { RenderProfile } from "../config/render-profiles";
 import { LlmClient } from "./LlmClient";
 import { ScriptGenerator } from "./ScriptGenerator";
 import type { VideoScript } from "./schemas/VideoScriptSchema";
@@ -33,6 +34,8 @@ export interface PipelineRunConfig {
   forceRestart?: boolean;
   /** Target number of segments for script generation */
   segmentCount?: number;
+  /** Render profile for multi-resolution/multi-format output */
+  renderProfile?: RenderProfile;
 }
 
 /**
@@ -368,7 +371,10 @@ export class VideoPipeline {
       }
 
       // --- Stage 7: Video Render ---
-      const outputPath = path.join(projectDir, "video.mp4");
+      // Determine output path extension based on render profile format
+      const outputFormat = runConfig.renderProfile?.format ?? "mp4";
+      const outputFileName = `video.${outputFormat}`;
+      const outputPath = path.join(projectDir, outputFileName);
 
       if (!runConfig.forceRestart && fs.existsSync(outputPath)) {
         stages.push({ name: STAGE_NAMES[6], status: "skipped", durationMs: 0, artifactPath: outputPath });
@@ -403,6 +409,7 @@ export class VideoPipeline {
           audioPaths: audioPathsForComposition,
           styleTokens,
           outputPath,
+          renderProfile: runConfig.renderProfile,
         });
 
         stages.push({
@@ -430,10 +437,14 @@ export class VideoPipeline {
   }
 
   /**
-   * Render the DynamicVideo composition to MP4 using @remotion/bundler + @remotion/renderer.
+   * Render the DynamicVideo composition using @remotion/bundler + @remotion/renderer.
    *
-   * Bundles the Remotion entry point, then renders the DynamicVideo composition
-   * with the pipeline output as inputProps.
+   * Supports multi-format output via RenderProfile:
+   * - MP4: h264/h265 via renderMedia
+   * - WebM: vp8/vp9 via renderMedia
+   * - GIF: render frames then convert with FFmpeg
+   *
+   * When no profile is provided, falls back to this.config.render defaults.
    */
   private async renderVideo(params: {
     sceneList: SceneList;
@@ -443,15 +454,21 @@ export class VideoPipeline {
     audioPaths: string[];
     styleTokens: import("../styles/registry").StyleTokens;
     outputPath: string;
+    renderProfile?: RenderProfile;
   }): Promise<void> {
     // Dynamic imports to avoid bundling these in the Remotion composition
     const { bundle } = await import("@remotion/bundler");
     const { renderMedia } = await import("@remotion/renderer");
 
+    const profile = params.renderProfile;
+    const width = profile?.width ?? this.config.render.width;
+    const height = profile?.height ?? this.config.render.height;
+    const fps = profile?.fps ?? this.config.render.fps;
+    const codec = profile?.codec ?? this.config.render.codec;
+
     // Bundle the Remotion entry point
     const bundleLocation = await bundle({
       entryPoint: path.resolve("src/index.ts"),
-      // Use default webpack config from Remotion
     });
 
     // Prepare inputProps for the DynamicVideo composition
@@ -464,14 +481,28 @@ export class VideoPipeline {
       styleTokens: params.styleTokens,
     };
 
-    // Render the composition
+    // GIF export: render as image sequence, then convert with FFmpeg
+    if (profile?.format === "gif") {
+      await this.renderGif({
+        bundleLocation,
+        inputProps,
+        width,
+        height,
+        fps,
+        outputPath: params.outputPath,
+        totalFrames: params.frameAllocations.totalFrames,
+      });
+      return;
+    }
+
+    // Standard render (MP4 / WebM)
     await renderMedia({
       composition: {
         id: "DynamicVideo",
         durationInFrames: params.frameAllocations.totalFrames,
-        fps: this.config.render.fps,
-        width: this.config.render.width,
-        height: this.config.render.height,
+        fps,
+        width,
+        height,
         defaultProps: inputProps,
         props: inputProps,
         defaultCodec: null,
@@ -482,12 +513,82 @@ export class VideoPipeline {
         defaultSampleRate: null,
       },
       serveUrl: bundleLocation,
-      codec: "h264",
+      codec,
       outputLocation: params.outputPath,
       inputProps,
       onProgress: () => {
         // Progress is reported internally; could add callback later
       },
     });
+  }
+
+  /**
+   * Render GIF output via image sequence + FFmpeg conversion.
+   *
+   * 1. Render frames as PNG image sequence via renderFrames
+   * 2. Convert the frame sequence to GIF using FFmpeg with
+   *    configurable fps (default 15) and quality (quantizer 20)
+   *
+   * Uses execFile with argument array (not shell) for security.
+   */
+  private async renderGif(params: {
+    bundleLocation: string;
+    inputProps: Record<string, unknown>;
+    width: number;
+    height: number;
+    fps: number;
+    outputPath: string;
+    totalFrames: number;
+  }): Promise<void> {
+    const { renderStill } = await import("@remotion/renderer");
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const execFileAsync = promisify(execFile);
+
+    // Use a temp directory for the image sequence
+    const framesDir = path.join(path.dirname(params.outputPath), ".gif-frames");
+    fs.mkdirSync(framesDir, { recursive: true });
+
+    try {
+      // Render each frame as PNG
+      // Note: For production, renderFrames would be more efficient,
+      // but it requires stitchFramesToVideo which doesn't support GIF natively.
+      // Using renderStill per frame is the supported approach for GIF output.
+      const gifFps = Math.min(params.fps, 15); // Cap GIF at 15fps for file size
+      const frameStep = Math.max(1, Math.round(params.fps / gifFps));
+
+      for (let frame = 0; frame < params.totalFrames; frame += frameStep) {
+        await renderStill({
+          composition: {
+            id: "DynamicVideo",
+            durationInFrames: params.totalFrames,
+            fps: params.fps,
+            width: params.width,
+            height: params.height,
+          },
+          serveUrl: params.bundleLocation,
+          frame,
+          output: path.join(framesDir, `frame-${String(frame).padStart(6, "0")}.png`),
+          inputProps: params.inputProps,
+        });
+      }
+
+      // Use path.resolve to ensure clean absolute paths (T-07-02 mitigation)
+      const resolvedOutput = path.resolve(params.outputPath);
+      const framePattern = path.resolve(framesDir, "frame-%06d.png");
+
+      // Use execFile with argument array (NOT shell string) for security
+      await execFileAsync("ffmpeg", [
+        "-y",
+        "-framerate", String(gifFps),
+        "-i", framePattern,
+        "-vf", `fps=${gifFps},scale=${params.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=256:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3`,
+        "-loop", "0",
+        resolvedOutput,
+      ]);
+    } finally {
+      // Clean up temp frames directory
+      fs.rmSync(framesDir, { recursive: true, force: true });
+    }
   }
 }

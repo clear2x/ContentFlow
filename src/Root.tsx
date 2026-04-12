@@ -383,6 +383,51 @@ export const RemotionRoot: React.FC = () => {
             audioPaths: [],
           } satisfies DynamicVideoProps}
         />
+        {/* 9:16 portrait composition for short video platforms */}
+        <Composition
+          id="DynamicVideo-Portrait"
+          component={DynamicVideo as unknown as React.FC<Record<string, unknown>>}
+          durationInFrames={300}
+          fps={FPS}
+          width={1080}
+          height={1920}
+          defaultProps={{
+            sceneList: {
+              scenes: [
+                {
+                  segmentIndex: 0,
+                  componentName: "FeatureCard",
+                  props: {
+                    icon: "zap",
+                    title: "Placeholder",
+                    description: "Waiting for pipeline",
+                  },
+                },
+              ],
+            },
+            videoScript: {
+              title: "Placeholder",
+              topic: "placeholder",
+              segments: [
+                {
+                  narration: "...",
+                  visualDescription: "...",
+                  durationHint: 5,
+                  segmentType: "intro" as const,
+                },
+              ],
+            },
+            frameAllocations: {
+              scenes: [
+                { id: "0", durationInFrames: 150, audioDurationSeconds: 5 },
+              ],
+              totalFrames: 150,
+              totalDurationSeconds: 5,
+            },
+            subtitleData: [[]],
+            audioPaths: [],
+          } satisfies DynamicVideoProps}
+        />
       </Folder>
 
       <Folder name="Visual Effects">

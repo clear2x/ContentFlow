@@ -325,4 +325,150 @@ describe("VideoPipeline", () => {
     // First message should mention Stage 1
     expect(progressMessages[0]).toContain("[1/7]");
   });
+
+  // -------------------------------------------------------------------------
+  // Multi-format / render profile tests
+  // -------------------------------------------------------------------------
+
+  describe("multi-format export", () => {
+    it("accepts renderProfile in PipelineRunConfig and passes dimensions to renderMedia", async () => {
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+
+      const pipeline = new VideoPipeline(config);
+      const { renderMedia } = await import("@remotion/renderer");
+
+      // Clear any accumulated calls from previous tests
+      (renderMedia as ReturnType<typeof vi.fn>).mockClear();
+
+      const profile = {
+        name: "1080p-portrait",
+        displayName: "1080p Portrait",
+        width: 1080,
+        height: 1920,
+        fps: 30,
+        codec: "h264" as const,
+        crf: 18,
+        audioCodec: "aac" as const,
+        audioBitrate: "320k",
+        format: "mp4" as const,
+      };
+
+      await pipeline.run({
+        topic: "profile-test",
+        projectDir: path.join(tmpDir, "profile-project"),
+        renderProfile: profile,
+      });
+
+      // renderMedia should have been called with portrait dimensions
+      expect(renderMedia).toHaveBeenCalled();
+      const callArgs = (renderMedia as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      expect(callArgs.composition.width).toBe(1080);
+      expect(callArgs.composition.height).toBe(1920);
+    });
+
+    it("uses vp9 codec when WebM profile is selected", async () => {
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+
+      const pipeline = new VideoPipeline(config);
+      const { renderMedia } = await import("@remotion/renderer");
+
+      // Clear any accumulated calls from previous tests
+      (renderMedia as ReturnType<typeof vi.fn>).mockClear();
+
+      const webmProfile = {
+        name: "webm-1080p",
+        displayName: "WebM 1080p",
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        codec: "vp9" as const,
+        crf: 28,
+        audioCodec: "aac" as const,
+        audioBitrate: "320k",
+        format: "webm" as const,
+      };
+
+      await pipeline.run({
+        topic: "webm-test",
+        projectDir: path.join(tmpDir, "webm-project"),
+        renderProfile: webmProfile,
+      });
+
+      expect(renderMedia).toHaveBeenCalled();
+      const callArgs = (renderMedia as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      expect(callArgs.codec).toBe("vp9");
+    });
+
+    it("outputs outputPath with correct extension based on format", async () => {
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+
+      const pipeline = new VideoPipeline(config);
+
+      const webmProfile = {
+        name: "webm-1080p",
+        displayName: "WebM 1080p",
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        codec: "vp9" as const,
+        crf: 28,
+        audioCodec: "aac" as const,
+        audioBitrate: "320k",
+        format: "webm" as const,
+      };
+
+      const result = await pipeline.run({
+        topic: "format-ext-test",
+        projectDir: path.join(tmpDir, "format-ext-project"),
+        renderProfile: webmProfile,
+      });
+
+      expect(result.outputPath).toMatch(/\.webm$/);
+    });
+
+    it("defaults to 1080p-landscape profile when none specified", async () => {
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+
+      const pipeline = new VideoPipeline(config);
+      const { renderMedia } = await import("@remotion/renderer");
+
+      // Clear accumulated calls from previous tests
+      (renderMedia as ReturnType<typeof vi.fn>).mockClear();
+
+      await pipeline.run({
+        topic: "default-profile-test",
+        projectDir: path.join(tmpDir, "default-profile-project"),
+      });
+
+      expect(renderMedia).toHaveBeenCalled();
+      const callArgs = (renderMedia as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      // Default should be 1920x1080
+      expect(callArgs.composition.width).toBe(1920);
+      expect(callArgs.composition.height).toBe(1080);
+      expect(callArgs.codec).toBe("h264");
+    });
+
+    it("outputs .mp4 extension when no profile is specified", async () => {
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+
+      const pipeline = new VideoPipeline(config);
+
+      const result = await pipeline.run({
+        topic: "default-ext-test",
+        projectDir: path.join(tmpDir, "default-ext-project"),
+      });
+
+      expect(result.outputPath).toMatch(/\.mp4$/);
+    });
+  });
 });
