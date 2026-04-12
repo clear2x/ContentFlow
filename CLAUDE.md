@@ -63,9 +63,46 @@ All new components go here. Import via `src/components/new/index.ts`.
 | **SectionTitle** | Chapter headers | Section number, progress bar, left indicator |
 | **CodeTerminal** | Code display | macOS terminal style, line-by-line typing, syntax highlight |
 | **AnimatedList** | Feature lists | Staggered entrance, icons, check animations |
-| **FeatureCard** | Feature showcases | Icon + title + description, grid layout |
+| **FeatureCard** | Feature showcases | Icon + title + description, grid layout (isFallback) |
+| **FeatureGrid** | Feature grid | Grid of FeatureCard components |
 | **MetricCard** | Data metrics | Animated number counting, large typography |
+| **MetricRow** | Metric row | Horizontal row of MetricCard components |
+| **ComparisonCards** | Comparisons | Side-by-side comparison with highlight |
+| **ProductIntro** | Product intro | Full-screen product showcase with features |
+| **SubtitleOverlay** | Subtitles | Word-level subtitle sync with fade animations |
 | **Transitions** | Scene transitions | Fade, Slide, LightSweep, ZoomBlur, CurtainReveal |
+
+#### Data & Charts
+
+| Component | Purpose | Key Features |
+|-----------|---------|--------------|
+| **BarChart** | Bar charts | Animated bars via Recharts, style-aware |
+| **LineChart** | Line charts | Progressive reveal, style-aware |
+| **PieChart** | Pie charts | Animated slices, style-aware |
+| **DataTable** | Tables | Animated rows with zebra striping |
+| **HighlightQuote** | Quotes | Highlighted quote with attribution |
+| **DataHighlight** | Data callout | Emphasized data point display |
+
+#### Visual & Effects
+
+| Component | Purpose | Key Features |
+|-----------|---------|--------------|
+| **ThreeScene** | 3D scenes | Three.js canvas via @remotion/three |
+| **MotionBlurWrapper** | Motion blur | CameraMotionBlur from @remotion/motion-blur |
+| **LightLeakOverlay** | Light effects | Cinematic light leak from @remotion/light-leaks |
+| **LottieAnimation** | Lottie | Lottie JSON animation playback |
+| **CausalGraph** | Causal diagrams | Node-link diagram with animated edges |
+| **EvolutionTree** | Evolution | Tree diagram showing version progression |
+| **KnowledgeWeb** | Knowledge graph | Interactive web of concepts |
+| **ProcessFlow** | Flow diagrams | Step-by-step process visualization |
+
+#### Text Effects
+
+| Component | Purpose | Key Features |
+|-----------|---------|--------------|
+| **TypewriterText** | Typing effect | Character-by-character reveal |
+| **TypewriterScene** | Typing scene | Full scene with TypewriterText |
+| **CommentBubble** | Comments | Chat/comment bubble with avatar |
 
 #### Icon Library (src/components/new/Icons.tsx)
 
@@ -169,22 +206,34 @@ const opacity = interpolate(frame, [0, 20], [0, 1], {
 
 ## Styling Guidelines
 
-### Colors (from tokens.ts)
+### Dynamic Style Tokens (useStyleTokens)
+
+All components use `useStyleTokens()` hook for dynamic theming, NOT static imports.
+
 ```tsx
-import { COLORS } from '../design-system/tokens';
-// Background: COLORS.background (#000000)
-// Primary: COLORS.primary (#007AFF)
-// Text: COLORS.text (#FFFFFF)
-// Secondary: COLORS.textSecondary (#8E8E93)
+import { useStyleTokens } from '../../compositions/SceneRenderer';
+
+const { colors, fonts, sizes, durations, subtitle } = useStyleTokens();
 ```
 
-### Fonts
+Three style presets available:
+- `apple-tech` — Apple-style dark theme (#000000 bg, #007AFF accent)
+- `fast-code` — Developer-focused, different color palette
+- `data-viz` — Data visualization optimized
+
+Effective-value pattern for props that should fallback to style tokens:
 ```tsx
-import { FONTS } from '../design-system/tokens';
-// Display: FONTS.display (SF Pro Display)
-// Text: FONTS.text (SF Pro Text)
-// Mono: FONTS.mono (JetBrains Mono)
+const color = propColor ?? colors.primary;
 ```
+
+### Style Context
+
+Styles are provided by `StyleContext` in `src/styles/`:
+- `registry.ts` — StyleRegistry class + useStyleTokens() hook
+- `apple-tech.ts`, `fast-code.ts`, `data-viz.ts` — 3 style presets
+- `index.ts` — StyleContext provider
+
+DynamicVideo wraps all compositions with StyleContext. The background color reads from the active style preset.
 
 ### Typography Scale
 - hero: 120px (main titles)
@@ -201,85 +250,133 @@ import { FONTS } from '../design-system/tokens';
 ```
 src/
 ├── design-system/          # Design tokens and animation utilities
-│   ├── tokens.ts
-│   └── animations.ts
-├── components/new/         # New component library
-│   ├── index.ts           # Exports
-│   ├── HeroTitle.tsx
-│   ├── SectionTitle.tsx
-│   ├── CodeTerminal.tsx
-│   ├── AnimatedList.tsx
-│   ├── FeatureCard.tsx
-│   ├── MetricCard.tsx
-│   ├── Transitions.tsx
-│   └── Icons.tsx          # 50+ SVG icons
-├── scenes/demo/           # Demo compositions
-│   └── DemoScenes.tsx
-├── Root.tsx               # Composition definitions
-└── index.ts               # Entry point
+│   ├── tokens.ts           # Default COLORS, FONTS, DURATIONS (fallback values)
+│   └── animations.ts       # Spring presets, entrance animations
+├── styles/                 # Style system (dynamic theming)
+│   ├── registry.ts         # StyleRegistry + useStyleTokens() hook
+│   ├── apple-tech.ts       # Apple-tech style preset
+│   ├── fast-code.ts        # Fast-code style preset
+│   ├── data-viz.ts         # Data-viz style preset
+│   └── index.ts            # StyleContext provider
+├── components/new/         # Component library (28+ components)
+│   ├── index.ts            # Barrel exports
+│   ├── componentCatalog.ts # Component registry with Zod schemas
+│   ├── Icons.tsx            # 50+ SVG icons
+│   ├── HeroTitle.tsx, SectionTitle.tsx, CodeTerminal.tsx, ...
+│   ├── BarChart.tsx, LineChart.tsx, PieChart.tsx
+│   ├── ThreeScene.tsx, MotionBlurWrapper.tsx, LightLeakOverlay.tsx
+│   └── ... (see Component tables above)
+├── compositions/           # Remotion compositions
+│   ├── DynamicVideo.tsx    # Main composition with TransitionSeries
+│   ├── SceneRenderer.tsx   # Scene component resolver
+│   └── componentMap.ts     # componentName → React component map
+├── pipeline/               # Video generation pipeline (7 stages)
+│   ├── run.ts              # CLI entry point (--topic, --style, --output)
+│   ├── VideoPipeline.ts    # Pipeline orchestrator with resume
+│   ├── ScriptGenerator.ts  # LLM → VideoScript
+│   ├── TtsService.ts       # VideoScript → TTS audio
+│   ├── WhisperTranscriber.ts # Audio → word-level timestamps
+│   ├── AudioMixer.ts       # Audio normalization + ducking
+│   ├── ComponentSelector.ts # VideoScript → SceneList (with LLM)
+│   ├── TimelineBuilder.ts  # SceneList → Timeline with timing
+│   ├── benchmark.ts        # Render performance benchmarking
+│   └── schemas/            # Zod schemas for pipeline data contracts
+├── config/                 # Configuration
+│   └── render-profiles.ts  # 4 render presets (1080p, 720p, 4K, portrait)
+├── scenes/demo/            # Demo compositions
+├── Root.tsx                # Composition definitions
+└── index.ts                # Entry point
 ```
 
 ---
 
 ## Dependencies
 
-Key packages:
-- `remotion` @ 4.0.434 - Video generation
-- `@remotion/transitions` - Scene transitions
-- `tailwindcss` @ 4.0.0 - Styling
-- React @ 19.2.3
+Key packages (all @remotion/* locked to 4.0.448):
+- `remotion` @ 4.0.448 - Video rendering engine
+- `@remotion/transitions` - Scene transitions (fade, slide, wipe, iris, flip, clockWipe)
+- `@remotion/renderer` + `@remotion/bundler` - Programmatic rendering
+- `@remotion/three` + `three` + `@react-three/fiber` - 3D scenes
+- `@remotion/motion-blur` - CameraMotionBlur effect
+- `@remotion/light-leaks` - Cinematic light leak overlays
+- `@remotion/lottie` - Lottie animation playback
+- `@remotion/captions` - Subtitle/caption data
+- `@remotion/google-fonts` - Font loading (Noto Sans SC for CJK)
+- `@remotion/media-utils` - Audio analysis utilities
+- `@remotion/install-whisper-cpp` - Whisper.cpp for transcription
+- `tailwindcss` @ 4.0.0 - Styling (via @remotion/tailwind-v4)
+- `react` @ 19.2.3
+- `zod` @ 4.3.6 - Schema validation
+- `recharts` - Chart components
+- `vitest` - Testing (184 tests across 17 files)
 
 ---
 
 ## TTS / Voiceover
 
-User plans to implement Alibaba Cloud TTS as a Skill.
-- Skip Edge TTS / ElevenLabs for now
-- Voiceover sync system not yet implemented
+Implemented via Kokoro TTS (local, FastAPI on localhost:8000):
+- `TtsService` generates audio from VideoScript segments
+- `WhisperTranscriber` generates word-level timestamps for subtitle sync
+- `AudioMixer` normalizes audio and applies background music ducking
+- Supports Chinese and English TTS output
 
 ---
 
-## Common Issues & Solutions
+## Pipeline
 
-### 1. LightSweep shows transparency at bottom
-**Fix**: Add explicit `height` parameter:
-```tsx
-<LightSweep duration={30} height={1080} />
+### 7-Stage Video Generation Pipeline
+
+```
+ScriptGenerator → TtsService → WhisperTranscriber → AudioMixer → ComponentSelector → TimelineBuilder → VideoPipeline
 ```
 
-### 2. Flickering animation warning
-**Cause**: Animation not purely driven by `useCurrentFrame()`
-**Fix**: Ensure all animated values derive from frame
+### CLI Usage
+```bash
+# Generate video from a topic
+npx tsx src/pipeline/run.ts --topic "Ollama 本地部署指南" --style apple-tech
 
-### 3. Emoji not rendering
-**Policy**: Use SVG icons from Icons.tsx instead
-
-### 4. Type errors with icons
-**Fix**: Import IconProps and use proper typing:
-```tsx
-import { Zap, IconProps } from './Icons';
-const iconMap: Record<string, React.FC<IconProps>> = { zap: Zap };
+# With options
+npx tsx src/pipeline/run.ts \
+  --topic "test topic" \
+  --style fast-code \
+  --output output/my-video.mp4 \
+  --profile 720p \
+  --benchmark
 ```
+
+### Data Contracts (Zod schemas)
+- `VideoScript` — Script with title, topic, segments (narration + visual descriptions)
+- `SceneList` — Resolved scenes with componentName, props, transition
+- `AudioTiming` — Word-level timestamps for subtitle sync
+- `RenderProfile` — Resolution, FPS, codec settings
+
+### Component Registry
+- `componentCatalog.ts` — All 28+ components with Zod props schemas
+- `componentMap.ts` — componentName → React component resolver
+- `SubtitleOverlay` — Word-synced subtitles from AudioTiming data
 
 ---
 
-## Next Steps (Roadmap)
+## Testing
 
-- [ ] AudioWaveform component (audio visualization)
-- [ ] Chart components (BarChart, LineChart)
-- [ ] TypewriterText effect
-- [ ] Voiceover sync system
-- [ ] TransitionSeries scene orchestration
-- [ ] @remotion/light-leaks integration
+```bash
+# Run all tests (Vitest)
+npx vitest run
+
+# Run specific test
+npx vitest run src/pipeline/__tests__/script-generator.test.ts
+
+# Test count: 184 tests across 17 files
+```
 
 ---
 
 ## Contact
 
 For questions about this component library, refer to:
-- `/home/dachengzi/.claude/projects/-home-dachengzi-code-project-my-video/memory/MEMORY.md` - Session memory
 - `src/components/new/` - Component implementations
-- `src/design-system/` - Design tokens
+- `src/design-system/` - Design tokens (fallback defaults)
+- `src/styles/` - Style system and presets
 
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
