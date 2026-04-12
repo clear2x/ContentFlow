@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring } from 'remotion';
-import { useStyleTokens } from '../../compositions/SceneRenderer';
+import { useStyleTokens } from '../../compositions/StyleContext';
 import { SPRING_PRESETS, entranceAnimations } from '../../design-system/animations';
 
 interface CodeTerminalProps {

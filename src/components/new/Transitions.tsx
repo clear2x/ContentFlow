@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, interpolate, AbsoluteFill, Easing } from 'remotion';
-import { useStyleTokens } from '../../compositions/SceneRenderer';
+import { useStyleTokens } from '../../compositions/StyleContext';
 
 interface TransitionOverlayProps {
   children: React.ReactNode;

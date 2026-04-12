@@ -36,6 +36,8 @@ import {
  * Used by SceneRenderer to resolve LLM-generated component names
  * from the pipeline's SceneList JSON into actual React components.
  * Unknown names fall back to FeatureCard (T-05-03 mitigation).
+ *
+ * No circular dependency: components import from StyleContext.ts (not SceneRenderer).
  */
 export const componentMap = new Map<string, React.ComponentType<Record<string, unknown>>>([
   ['HeroTitle', HeroTitle as unknown as React.ComponentType<Record<string, unknown>>],

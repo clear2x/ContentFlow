@@ -6,7 +6,7 @@ import {
   AbsoluteFill,
   useVideoConfig,
 } from "remotion";
-import { useStyleTokens } from "../../compositions/SceneRenderer";
+import { useStyleTokens } from "../../compositions/StyleContext";
 import { SPRING_PRESETS } from "../../design-system/animations";
 
 /**

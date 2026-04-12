@@ -41,8 +41,7 @@ export class WhisperTranscriber {
   private installed = false;
 
   constructor(options?: { modelDir?: string; modelName?: string }) {
-    this.modelDir =
-      options?.modelDir ?? path.join(process.cwd(), ".whisper");
+    this.modelDir = options?.modelDir ?? path.join(process.cwd(), ".whisper");
     this.modelName = options?.modelName ?? "base";
   }
 
@@ -88,10 +87,11 @@ export class WhisperTranscriber {
     await this.ensureInstalled();
 
     const fps = options?.fps ?? 30;
+    const absoluteAudioPath = path.resolve(audioPath);
 
     const result = await transcribe({
-      inputPath: audioPath,
-      whisperPath: path.join(this.modelDir, "main"),
+      inputPath: absoluteAudioPath,
+      whisperPath: this.modelDir,
       whisperCppVersion: WHISPER_CPP_VERSION,
       model: this.modelName as "base",
       modelFolder: this.modelDir,

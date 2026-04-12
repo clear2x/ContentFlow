@@ -11,7 +11,7 @@ import {
   AbsoluteFill,
   Easing,
 } from "remotion";
-import { useStyleTokens } from "../../compositions/SceneRenderer";
+import { useStyleTokens } from "../../compositions/StyleContext";
 import { SPRING_PRESETS } from "../../design-system/animations";
 
 // ============ 类型定义 ============

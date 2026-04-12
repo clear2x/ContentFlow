@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import { useCurrentFrame, interpolate } from "remotion";
 import { z } from "zod";
-import { useStyleTokens } from "../../compositions/SceneRenderer";
+import { useStyleTokens } from "../../compositions/StyleContext";
 
 // ---------------------------------------------------------------------------
 // Zod schemas

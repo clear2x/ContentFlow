@@ -56,7 +56,7 @@ const FPS = 30;
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Folder name="基础组件">
+      <Folder name="Basic-Components">
         {/* 基础组件 */}
         <Composition
           id="DemoHeroTitle"
@@ -116,7 +116,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="数据与表格">
+      <Folder name="Data-Tables">
         <Composition
           id="DemoDataTable"
           component={DemoDataTable}
@@ -151,7 +151,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="文字与互动">
+      <Folder name="Text-Interactive">
         <Composition
           id="DemoTypewriter"
           component={DemoTypewriter}
@@ -186,7 +186,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="知识图谱">
+      <Folder name="Knowledge-Graph">
         <Composition
           id="DemoCausalGraph"
           component={DemoCausalGraph}
@@ -314,7 +314,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="Skill介绍">
+      <Folder name="Skills">
         {/* Remotion Best Practices Skill 介绍 */}
         <Composition
           id="RemotionBestPracticesScene"
@@ -334,7 +334,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="场景引擎">
+      <Folder name="Scene-Engine">
         <SceneEngineComposition />
       </Folder>
 
@@ -430,7 +430,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
 
-      <Folder name="Visual Effects">
+      <Folder name="Visual-Effects">
         <Composition
           id="DemoThreeScene"
           component={DemoThreeScene}

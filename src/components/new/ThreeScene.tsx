@@ -4,7 +4,7 @@
 import React from 'react';
 import { useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
-import { useStyleTokens } from '../../compositions/SceneRenderer';
+import { useStyleTokens } from '../../compositions/StyleContext';
 
 interface ThreeSceneProps {
   width?: number;

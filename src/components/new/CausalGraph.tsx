@@ -11,7 +11,7 @@ import {
   AbsoluteFill,
   random,
 } from 'remotion';
-import { useStyleTokens } from '../../compositions/SceneRenderer';
+import { useStyleTokens } from '../../compositions/StyleContext';
 import { SPRING_PRESETS } from '../../design-system/animations';
 
 // 扩展颜色映射（从 colors 对象构建）
