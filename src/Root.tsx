@@ -41,6 +41,8 @@ import {
   RemotionBestPracticesHero,
 } from "./scenes/demo/RemotionBestPracticesIntro";
 import { SceneEngineComposition } from "./scenes/demo/SceneEngineDemo";
+import { DynamicVideo } from "./compositions/DynamicVideo";
+import type { DynamicVideoProps } from "./compositions/DynamicVideo";
 
 const FPS = 30;
 
@@ -327,6 +329,53 @@ export const RemotionRoot: React.FC = () => {
 
       <Folder name="场景引擎">
         <SceneEngineComposition />
+      </Folder>
+
+      <Folder name="Pipeline">
+        <Composition
+          id="DynamicVideo"
+          component={DynamicVideo as unknown as React.FC<Record<string, unknown>>}
+          durationInFrames={300}
+          fps={FPS}
+          width={1920}
+          height={1080}
+          defaultProps={{
+            sceneList: {
+              scenes: [
+                {
+                  segmentIndex: 0,
+                  componentName: "FeatureCard",
+                  props: {
+                    icon: "zap",
+                    title: "Placeholder",
+                    description: "Waiting for pipeline",
+                  },
+                },
+              ],
+            },
+            videoScript: {
+              title: "Placeholder",
+              topic: "placeholder",
+              segments: [
+                {
+                  narration: "...",
+                  visualDescription: "...",
+                  durationHint: 5,
+                  segmentType: "intro" as const,
+                },
+              ],
+            },
+            frameAllocations: {
+              scenes: [
+                { id: "0", durationInFrames: 150, audioDurationSeconds: 5 },
+              ],
+              totalFrames: 150,
+              totalDurationSeconds: 5,
+            },
+            subtitleData: [[]],
+            audioPaths: [],
+          } satisfies DynamicVideoProps}
+        />
       </Folder>
     </>
   );

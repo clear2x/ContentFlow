@@ -1,0 +1,493 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { ProjectConfig } from "../config";
+import { LlmClient } from "./LlmClient";
+import { ScriptGenerator } from "./ScriptGenerator";
+import type { VideoScript } from "./schemas/VideoScriptSchema";
+import { TtsService } from "./TtsService";
+import type { TtsResult } from "./TtsService";
+import { WhisperTranscriber } from "./WhisperTranscriber";
+import type { WordTimestamp } from "./WhisperTranscriber";
+import { ComponentSelector } from "./ComponentSelector";
+import type { SceneList } from "./schemas/SceneListSchema";
+import { TimelineBuilder } from "./TimelineBuilder";
+import type { FrameAllocationResult, SceneConfig } from "./TimelineBuilder";
+import { StyleRegistry } from "../styles/registry";
+import { defaultStyleRegistry } from "../styles";
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+/**
+ * Configuration for a single pipeline run.
+ */
+export interface PipelineRunConfig {
+  /** The video topic (required) */
+  topic: string;
+  /** Style preset name (default: "apple-tech") */
+  style?: string;
+  /** Override project directory */
+  projectDir?: string;
+  /** Ignore existing artifacts and re-run all stages */
+  forceRestart?: boolean;
+  /** Target number of segments for script generation */
+  segmentCount?: number;
+}
+
+/**
+ * Result of a single pipeline stage.
+ */
+export interface StageResult {
+  /** Stage name */
+  name: string;
+  /** Stage completion status */
+  status: "skipped" | "completed" | "failed";
+  /** Elapsed time in milliseconds */
+  durationMs: number;
+  /** Path to the primary artifact produced by this stage */
+  artifactPath?: string;
+}
+
+/**
+ * Result of a complete pipeline run.
+ */
+export interface PipelineRunResult {
+  /** Project identifier (e.g. "2026-04-12-ollama-guide") */
+  projectId: string;
+  /** Full path to project directory */
+  projectDir: string;
+  /** Path to the rendered MP4 file */
+  outputPath: string;
+  /** Per-stage timing and status */
+  stages: StageResult[];
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Generate a project ID from a topic string.
+ *
+ * Format: YYYY-MM-DD-{slug} where slug is topic lowercased,
+ * spaces to hyphens, truncated to 40 chars.
+ */
+export function generateProjectId(topic: string): string {
+  const date = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  const slug = topic
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 40)
+    .replace(/-+$/, ""); // trim trailing hyphens
+  return `${date}-${slug}`;
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline progress callback
+// ---------------------------------------------------------------------------
+
+export type ProgressCallback = (stage: number, total: number, name: string, message: string) => void;
+
+const STAGE_NAMES = [
+  "Script Generation",
+  "TTS Synthesis",
+  "Whisper Transcription",
+  "Component Selection",
+  "Timeline Build",
+  "Style Resolution",
+  "Video Render",
+] as const;
+
+const TOTAL_STAGES = STAGE_NAMES.length;
+
+// ---------------------------------------------------------------------------
+// VideoPipeline
+// ---------------------------------------------------------------------------
+
+/**
+ * Orchestrator that chains all pipeline stages into a single execution.
+ *
+ * Stages:
+ * 1. Script generation (topic -> VideoScript)
+ * 2. TTS synthesis (narration -> WAV files)
+ * 3. Whisper transcription (WAV -> word timestamps)
+ * 4. Component selection (VideoScript -> SceneList)
+ * 5. Timeline build (audio durations -> frame allocations)
+ * 6. Style resolution (style name -> tokens)
+ * 7. Remotion render (composition -> MP4)
+ *
+ * Resume support: stages with existing artifacts are skipped
+ * unless forceRestart is true.
+ */
+export class VideoPipeline {
+  private readonly config: ProjectConfig;
+  private readonly llmClient: LlmClient;
+  private readonly scriptGenerator: ScriptGenerator;
+  private readonly ttsService: TtsService;
+  private readonly whisperTranscriber: WhisperTranscriber;
+  private readonly componentSelector: ComponentSelector;
+  private readonly styleRegistry: StyleRegistry;
+
+  constructor(
+    config: ProjectConfig,
+    styleRegistry?: StyleRegistry,
+  ) {
+    this.config = config;
+    this.llmClient = new LlmClient(config.llm);
+    this.scriptGenerator = new ScriptGenerator(this.llmClient, config.llm.maxRetries);
+    this.ttsService = new TtsService(config.tts);
+    this.whisperTranscriber = new WhisperTranscriber();
+    this.componentSelector = new ComponentSelector(this.llmClient, config.llm.maxRetries);
+    this.styleRegistry = styleRegistry ?? defaultStyleRegistry;
+  }
+
+  /**
+   * Execute the full pipeline.
+   *
+   * Each stage is run sequentially. Existing artifacts cause the stage
+   * to be skipped (unless forceRestart is true). On failure, a descriptive
+   * error is thrown with partial results.
+   */
+  async run(
+    runConfig: PipelineRunConfig,
+    onProgress?: ProgressCallback,
+  ): Promise<PipelineRunResult> {
+    const stages: StageResult[] = [];
+    const projectId = generateProjectId(runConfig.topic);
+    const projectDir = runConfig.projectDir ?? path.join(this.config.pipeline.outputDir, projectId);
+    const audioDir = path.join(projectDir, "audio");
+
+    // Ensure project directory exists
+    fs.mkdirSync(projectDir, { recursive: true });
+    fs.mkdirSync(audioDir, { recursive: true });
+
+    const emit = (stage: number, name: string, message: string) => {
+      onProgress?.(stage, TOTAL_STAGES, name, message);
+    };
+
+    try {
+      // --- Stage 1: Script Generation ---
+      let script: VideoScript;
+      const scriptPath = path.join(projectDir, "script.json");
+
+      if (!runConfig.forceRestart && fs.existsSync(scriptPath)) {
+        script = JSON.parse(fs.readFileSync(scriptPath, "utf-8"));
+        stages.push({ name: STAGE_NAMES[0], status: "skipped", durationMs: 0, artifactPath: scriptPath });
+        emit(1, STAGE_NAMES[0], "Skipped (script.json exists)");
+      } else {
+        const start = Date.now();
+        emit(1, STAGE_NAMES[0], "Generating script...");
+        script = await this.scriptGenerator.generate(runConfig.topic, {
+          targetSegmentCount: runConfig.segmentCount,
+        });
+        fs.writeFileSync(scriptPath, JSON.stringify(script, null, 2), "utf-8");
+        stages.push({
+          name: STAGE_NAMES[0],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: scriptPath,
+        });
+        emit(1, STAGE_NAMES[0], `Done (${script.segments.length} segments)`);
+      }
+
+      // --- Stage 2: TTS Synthesis ---
+      const timingPath = path.join(audioDir, "timing.json");
+      let audioTimings: Array<{ segmentIndex: number; audioPath: string; durationSeconds: number }>;
+
+      if (!runConfig.forceRestart && fs.existsSync(timingPath)) {
+        audioTimings = JSON.parse(fs.readFileSync(timingPath, "utf-8"));
+        stages.push({ name: STAGE_NAMES[1], status: "skipped", durationMs: 0, artifactPath: timingPath });
+        emit(2, STAGE_NAMES[1], "Skipped (timing.json exists)");
+      } else {
+        const start = Date.now();
+        emit(2, STAGE_NAMES[1], `Synthesizing ${script.segments.length} segments...`);
+        audioTimings = [];
+
+        for (let i = 0; i < script.segments.length; i++) {
+          const segment = script.segments[i];
+          const wavPath = path.join(audioDir, `segment-${i}.wav`);
+
+          if (!runConfig.forceRestart && fs.existsSync(wavPath)) {
+            // Individual segment skip within TTS stage
+            const existingTiming = audioTimings.find((t) => t.segmentIndex === i);
+            if (!existingTiming) {
+              audioTimings.push({
+                segmentIndex: i,
+                audioPath: wavPath,
+                durationSeconds: segment.durationHint,
+              });
+            }
+            continue;
+          }
+
+          const result: TtsResult = await this.ttsService.synthesize(segment.narration, {
+            outputPath: wavPath,
+          });
+          audioTimings.push({
+            segmentIndex: i,
+            audioPath: result.audioPath,
+            durationSeconds: result.durationSeconds,
+          });
+        }
+
+        fs.writeFileSync(timingPath, JSON.stringify(audioTimings, null, 2), "utf-8");
+        stages.push({
+          name: STAGE_NAMES[1],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: timingPath,
+        });
+        emit(2, STAGE_NAMES[1], `Done (${audioTimings.length} segments)`);
+      }
+
+      // --- Stage 3: Whisper Transcription ---
+      const wordsDir = path.join(audioDir, "words");
+      let subtitleData: WordTimestamp[][] = [];
+
+      if (!runConfig.forceRestart && fs.existsSync(wordsDir) && fs.readdirSync(wordsDir).length >= script.segments.length) {
+        // Load existing word files
+        for (let i = 0; i < script.segments.length; i++) {
+          const wordsPath = path.join(wordsDir, `segment-${i}-words.json`);
+          if (fs.existsSync(wordsPath)) {
+            subtitleData.push(JSON.parse(fs.readFileSync(wordsPath, "utf-8")));
+          } else {
+            subtitleData.push([]);
+          }
+        }
+        stages.push({ name: STAGE_NAMES[2], status: "skipped", durationMs: 0, artifactPath: wordsDir });
+        emit(3, STAGE_NAMES[2], "Skipped (words/ directory exists)");
+      } else {
+        const start = Date.now();
+        emit(3, STAGE_NAMES[2], `Transcribing ${audioTimings.length} segments...`);
+        fs.mkdirSync(wordsDir, { recursive: true });
+        subtitleData = [];
+
+        for (let i = 0; i < audioTimings.length; i++) {
+          const timing = audioTimings[i];
+          const wordsPath = path.join(wordsDir, `segment-${i}-words.json`);
+
+          if (!runConfig.forceRestart && fs.existsSync(wordsPath)) {
+            subtitleData.push(JSON.parse(fs.readFileSync(wordsPath, "utf-8")));
+            continue;
+          }
+
+          const words = await this.whisperTranscriber.transcribe(timing.audioPath, {
+            fps: this.config.render.fps,
+          });
+          fs.writeFileSync(wordsPath, JSON.stringify(words, null, 2), "utf-8");
+          subtitleData.push(words);
+        }
+
+        stages.push({
+          name: STAGE_NAMES[2],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: wordsDir,
+        });
+        emit(3, STAGE_NAMES[2], `Done (${subtitleData.length} segments)`);
+      }
+
+      // --- Stage 4: Component Selection ---
+      let sceneList: SceneList;
+      const scenesPath = path.join(projectDir, "scenes.json");
+
+      if (!runConfig.forceRestart && fs.existsSync(scenesPath)) {
+        sceneList = JSON.parse(fs.readFileSync(scenesPath, "utf-8"));
+        stages.push({ name: STAGE_NAMES[3], status: "skipped", durationMs: 0, artifactPath: scenesPath });
+        emit(4, STAGE_NAMES[3], "Skipped (scenes.json exists)");
+      } else {
+        const start = Date.now();
+        emit(4, STAGE_NAMES[3], "Selecting components...");
+        sceneList = await this.componentSelector.select(script);
+        fs.writeFileSync(scenesPath, JSON.stringify(sceneList, null, 2), "utf-8");
+        stages.push({
+          name: STAGE_NAMES[3],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: scenesPath,
+        });
+        emit(4, STAGE_NAMES[3], `Done (${sceneList.scenes.length} scenes)`);
+      }
+
+      // --- Stage 5: Timeline Build ---
+      let frameAllocations: FrameAllocationResult;
+      const timelinePath = path.join(projectDir, "timeline.json");
+
+      if (!runConfig.forceRestart && fs.existsSync(timelinePath)) {
+        frameAllocations = JSON.parse(fs.readFileSync(timelinePath, "utf-8"));
+        stages.push({ name: STAGE_NAMES[4], status: "skipped", durationMs: 0, artifactPath: timelinePath });
+        emit(5, STAGE_NAMES[4], "Skipped (timeline.json exists)");
+      } else {
+        const start = Date.now();
+        emit(5, STAGE_NAMES[4], "Building timeline...");
+
+        // Build SceneConfig[] from audio timings and script
+        const sceneConfigs: SceneConfig[] = script.segments.map((segment, i) => {
+          const timing = audioTimings.find((t) => t.segmentIndex === i);
+          return {
+            id: String(i),
+            audioPath: timing?.audioPath ?? null,
+            minDuration: Math.max(0.5, segment.durationHint * 0.5),
+            maxDuration: Math.max(1, segment.durationHint * 2),
+          };
+        });
+
+        frameAllocations = await TimelineBuilder.build(
+          sceneConfigs,
+          this.config.render.fps,
+          15, // transition duration in frames
+        );
+
+        fs.writeFileSync(timelinePath, JSON.stringify(frameAllocations, null, 2), "utf-8");
+        stages.push({
+          name: STAGE_NAMES[4],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: timelinePath,
+        });
+        emit(5, STAGE_NAMES[4], `Done (${frameAllocations.totalFrames} frames)`);
+      }
+
+      // --- Stage 6: Style Resolution ---
+      let styleTokens;
+      {
+        const start = Date.now();
+        const styleName = runConfig.style ?? "apple-tech";
+        emit(6, STAGE_NAMES[5], `Resolving style "${styleName}"...`);
+        const preset = this.styleRegistry.resolve(styleName);
+        styleTokens = preset.tokens;
+        stages.push({
+          name: STAGE_NAMES[5],
+          status: "completed",
+          durationMs: Date.now() - start,
+        });
+        emit(6, STAGE_NAMES[5], `Resolved "${preset.displayName}"`);
+      }
+
+      // --- Stage 7: Video Render ---
+      const outputPath = path.join(projectDir, "video.mp4");
+
+      if (!runConfig.forceRestart && fs.existsSync(outputPath)) {
+        stages.push({ name: STAGE_NAMES[6], status: "skipped", durationMs: 0, artifactPath: outputPath });
+        emit(7, STAGE_NAMES[6], "Skipped (video.mp4 exists)");
+      } else {
+        const start = Date.now();
+        emit(7, STAGE_NAMES[6], "Rendering video...");
+
+        // Build audio paths relative to public/ for staticFile()
+        const audioPathsForComposition = audioTimings.map((t) => {
+          const absPath = path.resolve(t.audioPath);
+          const publicDir = path.resolve("public");
+          if (absPath.startsWith(publicDir)) {
+            return path.relative(publicDir, absPath);
+          }
+          // Copy audio files to public directory so Remotion can access them
+          const publicAudioDir = path.join(publicDir, "assets", "audio", projectId);
+          fs.mkdirSync(publicAudioDir, { recursive: true });
+          const destPath = path.join(publicAudioDir, path.basename(t.audioPath));
+          // Only copy if source exists (skip in test/mock scenarios)
+          if (fs.existsSync(absPath)) {
+            fs.copyFileSync(absPath, destPath);
+          }
+          return path.relative(publicDir, destPath);
+        });
+
+        await this.renderVideo({
+          sceneList,
+          videoScript: script,
+          frameAllocations,
+          subtitleData,
+          audioPaths: audioPathsForComposition,
+          styleTokens,
+          outputPath,
+        });
+
+        stages.push({
+          name: STAGE_NAMES[6],
+          status: "completed",
+          durationMs: Date.now() - start,
+          artifactPath: outputPath,
+        });
+        emit(7, STAGE_NAMES[6], `Done -> ${outputPath}`);
+      }
+
+      return {
+        projectId,
+        projectDir,
+        outputPath,
+        stages,
+      };
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      const failedStage = STAGE_NAMES[stages.length] ?? "Unknown";
+      throw new Error(
+        `Pipeline failed at stage "${failedStage}": ${message}`,
+      );
+    }
+  }
+
+  /**
+   * Render the DynamicVideo composition to MP4 using @remotion/bundler + @remotion/renderer.
+   *
+   * Bundles the Remotion entry point, then renders the DynamicVideo composition
+   * with the pipeline output as inputProps.
+   */
+  private async renderVideo(params: {
+    sceneList: SceneList;
+    videoScript: VideoScript;
+    frameAllocations: FrameAllocationResult;
+    subtitleData: WordTimestamp[][];
+    audioPaths: string[];
+    styleTokens: import("../styles/registry").StyleTokens;
+    outputPath: string;
+  }): Promise<void> {
+    // Dynamic imports to avoid bundling these in the Remotion composition
+    const { bundle } = await import("@remotion/bundler");
+    const { renderMedia } = await import("@remotion/renderer");
+
+    // Bundle the Remotion entry point
+    const bundleLocation = await bundle({
+      entryPoint: path.resolve("src/index.ts"),
+      // Use default webpack config from Remotion
+    });
+
+    // Prepare inputProps for the DynamicVideo composition
+    const inputProps = {
+      sceneList: params.sceneList,
+      videoScript: params.videoScript,
+      frameAllocations: params.frameAllocations,
+      subtitleData: params.subtitleData,
+      audioPaths: params.audioPaths,
+      styleTokens: params.styleTokens,
+    };
+
+    // Render the composition
+    await renderMedia({
+      composition: {
+        id: "DynamicVideo",
+        durationInFrames: params.frameAllocations.totalFrames,
+        fps: this.config.render.fps,
+        width: this.config.render.width,
+        height: this.config.render.height,
+        defaultProps: inputProps,
+        props: inputProps,
+        defaultCodec: null,
+        defaultOutName: null,
+        defaultVideoImageFormat: null,
+        defaultPixelFormat: null,
+        defaultProResProfile: null,
+        defaultSampleRate: null,
+      },
+      serveUrl: bundleLocation,
+      codec: "h264",
+      outputLocation: params.outputPath,
+      inputProps,
+      onProgress: () => {
+        // Progress is reported internally; could add callback later
+      },
+    });
+  }
+}
