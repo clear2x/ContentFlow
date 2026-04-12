@@ -31,10 +31,12 @@ vi.mock("remotion", () => ({
   spring: () => 1,
   Easing: {
     linear: (t: number) => t,
+    bezier: (_x1: number, _y1: number, _x2: number, _y2: number) => (t: number) => t,
     in: (fn: unknown) => fn,
     out: (fn: unknown) => fn,
     inOut: (fn: unknown) => fn,
     quad: (t: number) => t * t,
+    cubic: (t: number) => t * t * t,
     exp: (t: number) => Math.pow(2, 10 * (t - 1)),
     back: (s: number) => (t: number) => t * t * ((s + 1) * t - s),
   },
