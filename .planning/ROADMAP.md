@@ -40,7 +40,10 @@
   3. DynamicVideo background color comes from StyleContext, not a hardcoded value
   4. componentCatalog, componentMap, and barrel exports all list the same component names
   5. Test constants (EXPECTED_COMPONENTS, VALID_CONTENT_TYPES) match actual catalog entries
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 08-01-PLAN.md -- StyleContext integration + TypeScript fixes + registry consistency
 
 ### Phase 9: Polish
 **Goal**: The codebase is clean with no lint warnings, no dead imports, and documentation matches reality
@@ -78,6 +81,6 @@ Phases execute in numeric order: 8 → 9 → 10
 | 5. One-Click Pipeline | v1.0 | 3/3 | Complete | 2026-04-12 |
 | 6. Visual Effects | v1.0 | 2/2 | Complete | 2026-04-12 |
 | 7. Output | v1.0 | 2/2 | Complete | 2026-04-12 |
-| 8. Fix Gaps | v1.1 | 0/? | Not started | - |
+| 8. Fix Gaps | v1.1 | 0/1 | Planned | - |
 | 9. Polish | v1.1 | 0/? | Not started | - |
 | 10. Verify | v1.1 | 0/? | Not started | - |
