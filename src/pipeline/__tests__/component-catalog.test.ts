@@ -23,6 +23,9 @@ const VALID_CONTENT_TYPES: ContentType[] = [
   'transition',
   'subtitle',
   'product',
+  'chart',
+  'effect',
+  'animation',
 ];
 
 // All expected content component names (excluding Transition components and Icons)
@@ -48,6 +51,13 @@ const EXPECTED_COMPONENTS = [
   'TypewriterScene',
   'CommentBubble',
   'SubtitleOverlay',
+  'BarChart',
+  'LineChart',
+  'PieChart',
+  'ThreeScene',
+  'MotionBlurWrapper',
+  'LightLeakOverlay',
+  'LottieAnimation',
 ];
 
 describe('componentCatalog', () => {
