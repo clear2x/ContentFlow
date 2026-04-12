@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { resolveComponent } from './componentMap';
+import { isPortrait } from './layout-utils';
 import { COLORS, DURATIONS, FONTS, SIZES, STAGGER, SUBTITLE } from '../design-system/tokens';
 
 /**
@@ -63,12 +64,28 @@ export interface SceneRendererProps {
  *
  * Uses resolveComponent() for lookup, with FeatureCard as fallback
  * for unknown component names (T-05-03 mitigation).
+ *
+ * Responsive layout: reads width/height via useVideoConfig() and provides
+ * orientation context. Each component should use useVideoConfig() internally
+ * to adapt its layout to the current resolution. SceneRenderer provides
+ * dev-time warnings if the composition dimensions seem problematic.
  */
 export const SceneRenderer: React.FC<SceneRendererProps> = ({
   componentName,
   componentProps,
 }) => {
   const Component = resolveComponent(componentName);
+  const { width, height } = useVideoConfig();
+  const frame = useCurrentFrame();
+
+  // Dev-time warning: flag potentially problematic dimensions at first frame
+  // (e.g. extremely small sizes that could cause content overflow)
+  if (frame === 0 && (width < 320 || height < 320)) {
+    process.stderr.write(
+      `[SceneRenderer] Warning: Small composition dimensions ${width}x${height}. ` +
+      `Components may overflow. Consider using a profile with at least 320px in each dimension.\n`,
+    );
+  }
 
   return (
     <AbsoluteFill>
