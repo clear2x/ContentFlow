@@ -43,10 +43,10 @@
 
 ### Output — 输出
 
-- [ ] **OUT-01**: Multi-resolution support (16:9 for tutorials, 9:16 for short videos)
-- [ ] **OUT-02**: 1080p rendering with configurable quality/bitrate
-- [ ] **OUT-03**: 4K output support (2160p)
-- [ ] **OUT-04**: Multiple export formats (MP4, WebM, GIF)
+- [x] **OUT-01**: Multi-resolution support (16:9 for tutorials, 9:16 for short videos)
+- [x] **OUT-02**: 1080p rendering with configurable quality/bitrate
+- [x] **OUT-03**: 4K output support (2160p)
+- [x] **OUT-04**: Multiple export formats (MP4, WebM, GIF)
 - [ ] **OUT-05**: Benchmark and optimize render concurrency for M4 Pro
 
 ## v2 Requirements
@@ -108,10 +108,10 @@
 | VIS-03 | Phase 6: Visual Effects | Complete |
 | VIS-04 | Phase 6: Visual Effects | Complete |
 | VIS-05 | Phase 6: Visual Effects | Complete |
-| OUT-01 | Phase 7: Output | Pending |
-| OUT-02 | Phase 7: Output | Pending |
-| OUT-03 | Phase 7: Output | Pending |
-| OUT-04 | Phase 7: Output | Pending |
+| OUT-01 | Phase 7: Output | Complete |
+| OUT-02 | Phase 7: Output | Complete |
+| OUT-03 | Phase 7: Output | Complete |
+| OUT-04 | Phase 7: Output | Complete |
 | OUT-05 | Phase 7: Output | Pending |
 
 **Coverage:**

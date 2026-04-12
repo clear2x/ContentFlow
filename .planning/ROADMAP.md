@@ -136,7 +136,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 07-01-PLAN.md — RenderProfile system, layout utilities, multi-format VideoPipeline, multi-resolution CLI, Root.tsx 9:16 composition (OUT-01, OUT-02, OUT-03, OUT-04)
+- [x] 07-01-PLAN.md — RenderProfile system, layout utilities, multi-format VideoPipeline, multi-resolution CLI, Root.tsx 9:16 composition (OUT-01, OUT-02, OUT-03, OUT-04)
 - [ ] 07-02-PLAN.md — BenchmarkRunner with concurrency sweep, responsive SceneRenderer, integration verification (OUT-05)
 
 ## Progress
