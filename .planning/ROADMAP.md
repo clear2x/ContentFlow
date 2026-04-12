@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Scene Engine** - 构建 TransitionSeries 场景编排引擎和音频驱动时间线工具 (completed 2026-04-11)
 - [x] **Phase 3: Audio Pipeline** - TTS 配音、字幕同步、背景音乐、音效系统、音频混音管线 (completed 2026-04-11)
 - [x] **Phase 4: Intelligence** - 脚本生成、LLM 可读组件目录、组件自动选择 (completed 2026-04-12)
-- [ ] **Phase 5: One-Click Pipeline** - 一键生成管线和多风格模板库
+- [x] **Phase 5: One-Click Pipeline** - 一键生成管线和多风格模板库 (completed 2026-04-12)
 - [ ] **Phase 6: Visual Effects** - 数据可视化、3D 场景、运动模糊、光效、Lottie 动画
 - [ ] **Phase 7: Output** - 多分辨率/多格式输出、4K 支持、M4 Pro 渲染优化
 
@@ -118,7 +118,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Install packages, build BarChart/LineChart/PieChart with Recharts, register in catalog (VIS-01)
+- [ ] 06-01-PLAN.md — Install packages, build BarChart/LineChart/PieChart with Recharts, register in catalog (VIS-01) [DONE]
 - [ ] 06-02-PLAN.md — ThreeScene 3D, MotionBlurWrapper, LightLeakOverlay, LottieAnimation, demo compositions (VIS-02, VIS-03, VIS-04, VIS-05)
 **UI hint**: yes
 
@@ -147,6 +147,6 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | 2. Scene Engine | 2/2 | Complete    | 2026-04-11 |
 | 3. Audio Pipeline | 4/4 | Complete    | 2026-04-11 |
 | 4. Intelligence | 3/3 | Complete    | 2026-04-12 |
-| 5. One-Click Pipeline | 0/3 | Planning | - |
-| 6. Visual Effects | 0/2 | Planning | - |
+| 5. One-Click Pipeline | 3/3 | Complete    | 2026-04-12 |
+| 6. Visual Effects | 1/2 | Executing  | - |
 | 7. Output | 0/? | Not started | - |
