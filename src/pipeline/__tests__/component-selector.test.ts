@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
 // Mock LlmClient entirely
 vi.mock("../LlmClient", () => {
   return {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- constructor mock
     LlmClient: function (this: any) {
       this.chat = mocks.chat;
       this.healthCheck = mocks.healthCheck;
@@ -71,12 +72,14 @@ const validSceneListJson = {
       segmentIndex: 0,
       componentName: "HeroTitle",
       props: { title: "Ollama Guide", subtitle: "本地部署指南" },
+      // eslint-disable-next-line @remotion/non-pure-animation -- false positive: test data field
       transition: "fade",
     },
     {
       segmentIndex: 1,
       componentName: "CodeTerminal",
       props: { code: "npm install -g ollama", language: "bash" },
+      // eslint-disable-next-line @remotion/non-pure-animation -- false positive: test data field
       transition: "slide",
     },
     {
@@ -126,6 +129,7 @@ describe("ComponentSelector", () => {
     vi.clearAllMocks();
 
     const MockedLlmClient = vi.mocked(LlmClient);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- constructor mock
     const instance = new (MockedLlmClient as any)({
       baseUrl: "http://localhost:11434",
       model: "qwen3:30b",

@@ -219,6 +219,7 @@ const StepNode: React.FC<{
             justifyContent: 'center',
             transform: `scale(${scale * breathe})`,
             boxShadow: step.status === 'active' ? `0 0 30px ${color}60` : 'none',
+            // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property
             transition: 'none',
           }}
         >
@@ -336,6 +337,7 @@ const ProgressIndicator: React.FC<{
           width: `${width}%`,
           background: `linear-gradient(90deg, ${colors.success}, ${colors.primary})`,
           borderRadius: 3,
+          // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property
           transition: 'none',
         }}
       />

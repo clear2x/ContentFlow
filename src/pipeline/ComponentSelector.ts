@@ -98,6 +98,7 @@ export class ComponentSelector {
         segmentIndex: scene.segmentIndex,
         componentName: scene.componentName,
         props: scene.props,
+        // eslint-disable-next-line @remotion/non-pure-animation -- false positive: data field, not animation
         ...(scene.transition !== undefined && { transition: scene.transition }),
       };
     } catch {
@@ -106,6 +107,7 @@ export class ComponentSelector {
         segmentIndex: scene.segmentIndex,
         componentName: scene.componentName,
         props: { ...entry.example },
+        // eslint-disable-next-line @remotion/non-pure-animation -- false positive: data field, not animation
         ...(scene.transition !== undefined && { transition: scene.transition }),
       };
     }

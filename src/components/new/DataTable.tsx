@@ -150,6 +150,7 @@ export const DataTable: React.FC<DataTableProps> = ({
                   borderRadius: sizes.radius.md,
                   opacity: rowOpacity,
                   transform: `translateX(${rowX}px)`,
+                  // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property, not Remotion animation
                   transition: 'none',
                 }}
               >

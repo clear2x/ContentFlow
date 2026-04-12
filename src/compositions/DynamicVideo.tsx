@@ -130,6 +130,7 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
         elements.push(
           <TransitionSeries.Transition
             key={`transition-${i}`}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TransitionPresentation type mismatch between return type and JSX prop
             presentation={getTransitionPresentation(scene.transition) as any}
             timing={linearTiming({
               durationInFrames: TRANSITION_DURATION_IN_FRAMES,

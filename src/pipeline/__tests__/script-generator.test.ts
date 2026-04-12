@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 // Mock LlmClient entirely to avoid real HTTP calls
 vi.mock("../LlmClient", () => {
   return {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- constructor mock
     LlmClient: function (this: any) {
       this.chat = mocks.chat;
       this.healthCheck = mocks.healthCheck;
@@ -52,6 +53,7 @@ describe("ScriptGenerator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     const MockedLlmClient = vi.mocked(LlmClient);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- constructor mock
     const instance = new (MockedLlmClient as any)({
       baseUrl: "http://localhost:11434",
       model: "qwen3:30b",

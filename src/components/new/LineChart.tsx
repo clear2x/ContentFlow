@@ -71,7 +71,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   color: propColor,
   lineWidth = 3,
   showDots = true,
-  showArea = false,
+  showArea: _showArea = false, // eslint-disable-line @typescript-eslint/no-unused-vars -- reserved for future area fill
   animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {

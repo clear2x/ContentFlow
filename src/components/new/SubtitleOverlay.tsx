@@ -74,7 +74,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
     return {
       overallOpacity: Math.min(fadeIn, fadeOut),
     };
-  }, [frame, captions]);
+  }, [frame, captions, subtitle.fadeFrames]);
 
   if (captions.length === 0) {
     return null;

@@ -8,6 +8,7 @@
  */
 
 import os from "node:os";
+import path from "node:path";
 import type { RenderProfile } from "../config/render-profiles";
 
 // ---------------------------------------------------------------------------
@@ -251,15 +252,15 @@ export class BenchmarkRunner {
 
     // Bundle once, reuse for all concurrency runs
     const bundleLocation = await bundle({
-      entryPoint: require("path").resolve("src/index.ts"),
+      entryPoint: path.resolve("src/index.ts"),
     });
 
     for (const concurrency of safeRange) {
       const startMemory = process.memoryUsage().rss / (1024 * 1024);
       const startTime = Date.now();
 
-      const outputPath = require("path").join(
-        require("os").tmpdir(),
+      const outputPath = path.join(
+        os.tmpdir(),
         `benchmark-${profile.name}-c${concurrency}.mp4`,
       );
 
@@ -351,7 +352,6 @@ export function validateBenchmarkOutputPath(
   outputPath: string,
   projectDir: string,
 ): string {
-  const path = require("path");
   const resolved = path.resolve(outputPath);
   const resolvedProject = path.resolve(projectDir);
 

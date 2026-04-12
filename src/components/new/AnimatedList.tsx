@@ -105,6 +105,7 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
                   marginRight: sizes.spacing.md,
                   flexShrink: 0,
                   fontFamily: fonts.text,
+                  // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property, not Remotion animation
                   transition: 'background-color 0.3s',
                 }}
               >

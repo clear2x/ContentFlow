@@ -31,6 +31,7 @@ vi.mock("remotion", () => ({
   spring: () => 1,
   Easing: {
     linear: (t: number) => t,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     bezier: (_x1: number, _y1: number, _x2: number, _y2: number) => (t: number) => t,
     in: (fn: unknown) => fn,
     out: (fn: unknown) => fn,

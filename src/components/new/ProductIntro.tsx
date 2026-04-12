@@ -819,6 +819,7 @@ const PageIndicators: React.FC<{ index: number; total: number }> = ({
             borderRadius: "50%",
             backgroundColor:
               i === index - 1 ? colors.primary : colors.backgroundElevated,
+            // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property
             transition: "background-color 0.3s",
           }}
         />

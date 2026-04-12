@@ -25,6 +25,7 @@ export const SceneEntrySchema = z.object({
   /** Props to pass to the component */
   props: z.record(z.string(), z.any()),
   /** Optional transition type to use before this scene */
+  // eslint-disable-next-line @remotion/non-pure-animation -- false positive: schema field, not animation
   transition: TransitionType.optional(),
 });
 
