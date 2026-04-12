@@ -64,7 +64,6 @@ export const SlideTransition: React.FC<SlideTransitionProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { width, height, durationInFrames } = useVideoConfig();
-  const { colors } = useStyleTokens();
 
   // 入场
   const getEnterOffset = () => {

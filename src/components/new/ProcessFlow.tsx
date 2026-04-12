@@ -30,7 +30,7 @@ interface FlowStep {
   description?: string;
   status: 'complete' | 'active' | 'pending';
   icon?: string;
-  color?: keyof typeof COLOR_MAP;
+  color?: keyof ReturnType<typeof buildColorMap>;
 }
 
 // 组件 Props
@@ -150,7 +150,7 @@ const StepNode: React.FC<{
 }> = ({ step, index, isLast, direction, frame, fps, startDelay, stepDelay }) => {
   const { colors, fonts, sizes } = useStyleTokens();
   const COLOR_MAP = buildColorMap(colors);
-  const color = getStatusColor(step.status, step.color, COLOR_MAP, colors);
+  const color = getStatusColor(step.status, step.color as string | undefined, COLOR_MAP, colors);
   const icon = getStatusIcon(step.status, step.icon);
   const itemFrame = Math.max(0, frame - startDelay - index * stepDelay);
 
@@ -302,7 +302,7 @@ const ProgressIndicator: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ steps, frame, startDelay }) => {
-  const { colors } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
   const completedCount = steps.filter((s) => s.status === 'complete').length;
   const activeCount = steps.filter((s) => s.status === 'active').length;
   const progress = (completedCount + activeCount * 0.5) / steps.length;
@@ -355,7 +355,7 @@ export const ProcessFlow: React.FC<ProcessFlowProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
 
   const isHorizontal = direction === 'horizontal';
 

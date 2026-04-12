@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { StyleRegistry } from '../registry';
 import { appleTechPreset } from '../apple-tech';
 import { fastCodePreset } from '../fast-code';

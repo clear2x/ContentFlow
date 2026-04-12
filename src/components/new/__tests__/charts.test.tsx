@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { z } from "zod";
 
 // We import the Zod schemas from each chart component for data validation tests.
 // The schemas are exported alongside the chart components.

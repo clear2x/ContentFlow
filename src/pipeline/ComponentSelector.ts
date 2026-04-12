@@ -165,7 +165,7 @@ export class ComponentSelector {
         // Validate and fix each scene against the catalog
         const fixedScenes = sceneList.scenes.map((scene) =>
           this.validateAndFixScene(scene, script),
-        );
+        ) as typeof sceneList.scenes;
 
         return {
           scenes: fixedScenes,

@@ -1,28 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { resolveComponent, componentMap } from '../componentMap';
 
-// Import catalog component names for verification
+// Import catalog component names used in toBe() assertions
 import {
   HeroTitle,
   SectionTitle,
   CodeTerminal,
-  AnimatedList,
   FeatureCard,
-  FeatureGrid,
   MetricCard,
-  MetricRow,
-  ComparisonCards,
-  ProcessFlow,
-  EvolutionTree,
-  KnowledgeWeb,
-  ProductIntro,
-  CausalGraph,
-  DataTable,
-  HighlightQuote,
-  DataHighlight,
-  TypewriterText,
-  TypewriterScene,
-  CommentBubble,
   SubtitleOverlay,
 } from '../../components/new';
 

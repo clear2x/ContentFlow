@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { resolveComponent } from './componentMap';
-import { isPortrait } from './layout-utils';
 import { COLORS, DURATIONS, FONTS, SIZES, STAGGER, SUBTITLE } from '../design-system/tokens';
 
 /**

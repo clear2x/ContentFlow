@@ -199,12 +199,13 @@ export const ProgressRow: React.FC<ProgressRowProps> = ({
   label,
   value,
   maxValue = 5,
-  color = colors.primary,
+  color: propColor,
   delay = 0,
   frame,
   fps,
 }) => {
   const { colors, fonts, sizes } = useStyleTokens();
+  const color = propColor ?? colors.primary;
   const itemFrame = Math.max(0, frame - delay);
 
   // 入场动画

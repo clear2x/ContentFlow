@@ -229,7 +229,7 @@ const Subtitle: React.FC<{
   frame: number;
   startDelay: number;
 }> = ({ subtitle, frame, startDelay }) => {
-  const { fonts, sizes } = useStyleTokens();
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - startDelay);
 
   const opacity = interpolate(itemFrame, [0, 15], [0, 1], {
@@ -531,7 +531,7 @@ export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
 
   return (
     <AbsoluteFill

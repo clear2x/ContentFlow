@@ -105,7 +105,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
   height = 1080,
   rotationSpeed = 0.5,
   geometry = 'torusKnot',
-  color = colors.primary,
+  color: propColor,
   metalness = 0.8,
   roughness = 0.2,
   backgroundColor = '#000000',
@@ -115,6 +115,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { colors } = useStyleTokens();
+  const color = propColor ?? colors.primary;
 
   return (
     <div style={{ width, height, backgroundColor }}>

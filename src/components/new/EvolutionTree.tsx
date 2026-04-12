@@ -18,7 +18,7 @@ interface EvolutionStage {
   year: string;
   name: string;
   description?: string;
-  color?: keyof typeof COLOR_MAP;
+  color?: keyof ReturnType<typeof buildColorMap>;
   breakthrough?: boolean;
   icon?: string;
 }
@@ -124,7 +124,8 @@ const StageNode: React.FC<{
 }> = ({ stage, index, isHorizontal, frame, fps, startDelay, stageDelay }) => {
   const { colors, fonts, sizes } = useStyleTokens();
   const COLOR_MAP = buildColorMap(colors);
-  const color = COLOR_MAP[stage.color || 'primary'] || colors.primary;
+  const colorKey = stage.color || 'primary';
+  const color = COLOR_MAP[colorKey as string] || colors.primary;
   const itemFrame = Math.max(0, frame - startDelay - index * stageDelay);
 
   // 弹性入场
@@ -414,7 +415,7 @@ export const EvolutionTree: React.FC<EvolutionTreeProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
 
   const isHorizontal = direction === 'horizontal';
 

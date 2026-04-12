@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+// @ts-expect-error - no types for react-dom/server in test context
 import { renderToString } from "react-dom/server";
 
 // Mock Remotion hooks before importing component
@@ -11,7 +12,11 @@ vi.mock("remotion", () => ({
     frame: number,
     inputRange: number[],
     outputRange: number[],
-    options?: { extrapolateLeft?: string; extrapolateRight?: string; easing?: unknown },
+    options?: {
+      extrapolateLeft?: string;
+      extrapolateRight?: string;
+      easing?: unknown;
+    },
   ) => {
     if (options?.extrapolateLeft === "clamp" && frame <= inputRange[0])
       return outputRange[0];
@@ -20,8 +25,7 @@ vi.mock("remotion", () => ({
       frame >= inputRange[inputRange.length - 1]
     )
       return outputRange[outputRange.length - 1];
-    const progress =
-      (frame - inputRange[0]) / (inputRange[1] - inputRange[0]);
+    const progress = (frame - inputRange[0]) / (inputRange[1] - inputRange[0]);
     return outputRange[0] + progress * (outputRange[1] - outputRange[0]);
   },
   spring: () => 1,
@@ -80,7 +84,11 @@ describe("SubtitleOverlay", () => {
     it("applies custom fontSize when provided", () => {
       currentMockFrame = 15;
       const html = renderToString(
-        <SubtitleOverlay captions={sampleCaptions} mode="standard" fontSize={24} />,
+        <SubtitleOverlay
+          captions={sampleCaptions}
+          mode="standard"
+          fontSize={24}
+        />,
       );
       expect(html).toContain("24px");
     });

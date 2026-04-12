@@ -209,7 +209,7 @@ const CornerTag: React.FC<{ text: string; frame: number }> = ({
   text,
   frame,
 }) => {
-  const { sizes } = useStyleTokens();
+  const { colors, fonts, sizes } = useStyleTokens();
   const opacity = interpolate(frame, [10, 25], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -845,7 +845,7 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({
 }) => {
   const frame = useCurrentFrame();
   useVideoConfig(); // 保持 hook 调用但不使用返回值
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
   const iconBgColor = propIconBgColor ?? colors.extended.orange;
 
   // 使用图标背景色作为主题色

@@ -45,6 +45,7 @@ type TransitionPresentation = ReturnType<
 function getTransitionPresentation(
   transitionType?: string,
 ): TransitionPresentation {
+  const dims = { width: 1920, height: 1080 };
   switch (transitionType) {
     case 'slide':
       return slide();
@@ -55,7 +56,7 @@ function getTransitionPresentation(
       return flip();
     case 'zoom':
       // No direct "zoom" in @remotion/transitions; iris provides radial reveal
-      return iris();
+      return iris(dims);
     case 'fade':
     default:
       return fade();
@@ -129,7 +130,7 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
         elements.push(
           <TransitionSeries.Transition
             key={`transition-${i}`}
-            presentation={getTransitionPresentation(scene.transition)}
+            presentation={getTransitionPresentation(scene.transition) as any}
             timing={linearTiming({
               durationInFrames: TRANSITION_DURATION_IN_FRAMES,
             })}

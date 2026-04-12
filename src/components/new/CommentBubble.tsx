@@ -66,7 +66,7 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
     }
   };
 
-  const colors = getVariantColor();
+  const variantColors = getVariantColor();
 
   // 入场动画（前15帧）
   const enterProgress = Math.min(relativeFrame / 15, 1);
@@ -126,8 +126,8 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: sizes.spacing.sm,
-          backgroundColor: colors.bg,
-          border: `1px solid ${colors.border}`,
+          backgroundColor: variantColors.bg,
+          border: `1px solid ${variantColors.border}`,
           borderRadius: sizes.radius.xl,
           padding: `${sizes.spacing.md}px ${sizes.spacing.lg}px`,
           backdropFilter: 'blur(8px)',
@@ -141,7 +141,7 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
               width: 40,
               height: 40,
               borderRadius: 20,
-              backgroundColor: colors.border,
+              backgroundColor: variantColors.border,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -161,7 +161,7 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
           style={{
             fontSize: sizes.h4,
             fontFamily: fonts.text,
-            color: colors.text,
+            color: variantColors.text,
             lineHeight: 1.5,
           }}
         >
@@ -354,7 +354,7 @@ export const InteractionCounter: React.FC<InteractionCounterProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, sizes } = useStyleTokens();
 
   const itemFrame = Math.max(0, frame - startDelay);
 
@@ -414,6 +414,7 @@ interface CounterItemProps {
 }
 
 const CounterItem: React.FC<CounterItemProps> = ({ icon, value, color, delay, frame }) => {
+  const { colors, fonts, sizes } = useStyleTokens();
   const itemFrame = Math.max(0, frame - delay);
 
   // 数字增长动画

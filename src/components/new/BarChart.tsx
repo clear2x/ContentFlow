@@ -87,7 +87,7 @@ export const BarChart: React.FC<BarChartProps> = ({
   startDelay = 0,
 }) => {
   const frame = useCurrentFrame();
-  const { styleColors: styleColors, fonts, sizes, durations } = useStyleTokens();
+  const { colors: styleColors, fonts, sizes, durations } = useStyleTokens();
   const chartColors = propColors ?? buildDefaultBarColors(styleColors);
   const animationDuration = propAnimationDuration ?? durations.slow;
 

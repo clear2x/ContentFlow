@@ -1,34 +1,33 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   TimelineBuilder,
   SceneConfigSchema,
-  FrameAllocationResultSchema,
   type SceneConfig,
-} from '../TimelineBuilder';
+} from "../TimelineBuilder";
 
 // Mock getAudioDurationInSeconds to avoid real file I/O in unit tests
-vi.mock('@remotion/media-utils', () => ({
+vi.mock("@remotion/media-utils", () => ({
   getAudioDurationInSeconds: vi.fn(),
 }));
 
-vi.mock('remotion', () => ({
+vi.mock("remotion", () => ({
   staticFile: (path: string) => path,
 }));
 
-import { getAudioDurationInSeconds } from '@remotion/media-utils';
+import { getAudioDurationInSeconds } from "@remotion/media-utils";
 
 const mockedGetAudioDuration = vi.mocked(getAudioDurationInSeconds);
 
-describe('TimelineBuilder', () => {
+describe("TimelineBuilder", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('build()', () => {
-    it('returns frames based on minDuration when all audioPath are null', async () => {
+  describe("build()", () => {
+    it("returns frames based on minDuration when all audioPath are null", async () => {
       const configs: SceneConfig[] = [
-        { id: 'hero', audioPath: null, minDuration: 3, maxDuration: 10 },
-        { id: 'features', audioPath: null, minDuration: 4, maxDuration: 15 },
+        { id: "hero", audioPath: null, minDuration: 3, maxDuration: 10 },
+        { id: "features", audioPath: null, minDuration: 4, maxDuration: 15 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30);
@@ -40,13 +39,18 @@ describe('TimelineBuilder', () => {
       expect(result.scenes[1].audioDurationSeconds).toBeNull();
     });
 
-    it('reads audio duration and allocates proportional frames using Math.ceil', async () => {
+    it("reads audio duration and allocates proportional frames using Math.ceil", async () => {
       mockedGetAudioDuration.mockResolvedValueOnce(2.5); // hero: 2.5s
       mockedGetAudioDuration.mockResolvedValueOnce(5.1); // features: 5.1s
 
       const configs: SceneConfig[] = [
-        { id: 'hero', audioPath: 'hero.wav', minDuration: 1, maxDuration: 10 },
-        { id: 'features', audioPath: 'features.wav', minDuration: 1, maxDuration: 15 },
+        { id: "hero", audioPath: "hero.wav", minDuration: 1, maxDuration: 10 },
+        {
+          id: "features",
+          audioPath: "features.wav",
+          minDuration: 1,
+          maxDuration: 15,
+        },
       ];
 
       const result = await TimelineBuilder.build(configs, 30);
@@ -57,15 +61,20 @@ describe('TimelineBuilder', () => {
       expect(result.scenes[1].audioDurationSeconds).toBe(5.1);
     });
 
-    it('clamps audio duration to min/max bounds', async () => {
+    it("clamps audio duration to min/max bounds", async () => {
       // Audio shorter than minDuration -> uses minDuration
       mockedGetAudioDuration.mockResolvedValueOnce(0.3); // below min 2
       // Audio longer than maxDuration -> uses maxDuration
       mockedGetAudioDuration.mockResolvedValueOnce(20); // above max 10
 
       const configs: SceneConfig[] = [
-        { id: 'short', audioPath: 'short.wav', minDuration: 2, maxDuration: 10 },
-        { id: 'long', audioPath: 'long.wav', minDuration: 2, maxDuration: 10 },
+        {
+          id: "short",
+          audioPath: "short.wav",
+          minDuration: 2,
+          maxDuration: 10,
+        },
+        { id: "long", audioPath: "long.wav", minDuration: 2, maxDuration: 10 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30);
@@ -74,11 +83,16 @@ describe('TimelineBuilder', () => {
       expect(result.scenes[1].durationInFrames).toBe(Math.ceil(10 * 30)); // 300 (max)
     });
 
-    it('falls back to minDuration when audio file is missing (no throw)', async () => {
-      mockedGetAudioDuration.mockRejectedValueOnce(new Error('ENOENT'));
+    it("falls back to minDuration when audio file is missing (no throw)", async () => {
+      mockedGetAudioDuration.mockRejectedValueOnce(new Error("ENOENT"));
 
       const configs: SceneConfig[] = [
-        { id: 'missing', audioPath: 'nonexistent.wav', minDuration: 3, maxDuration: 10 },
+        {
+          id: "missing",
+          audioPath: "nonexistent.wav",
+          minDuration: 3,
+          maxDuration: 10,
+        },
       ];
 
       // Should NOT throw
@@ -89,11 +103,11 @@ describe('TimelineBuilder', () => {
       expect(result.scenes[0].audioDurationSeconds).toBeNull();
     });
 
-    it('subtracts transition overlap from totalFrames', async () => {
+    it("subtracts transition overlap from totalFrames", async () => {
       const configs: SceneConfig[] = [
-        { id: 'a', audioPath: null, minDuration: 3, maxDuration: 10 },
-        { id: 'b', audioPath: null, minDuration: 3, maxDuration: 10 },
-        { id: 'c', audioPath: null, minDuration: 3, maxDuration: 10 },
+        { id: "a", audioPath: null, minDuration: 3, maxDuration: 10 },
+        { id: "b", audioPath: null, minDuration: 3, maxDuration: 10 },
+        { id: "c", audioPath: null, minDuration: 3, maxDuration: 10 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30, 30); // 30 frame transitions
@@ -106,14 +120,14 @@ describe('TimelineBuilder', () => {
     });
   });
 
-  describe('totalFrames consistency', () => {
-    it('totalFrames equals sum of all scene durationInFrames minus transition overlap', async () => {
+  describe("totalFrames consistency", () => {
+    it("totalFrames equals sum of all scene durationInFrames minus transition overlap", async () => {
       mockedGetAudioDuration.mockResolvedValueOnce(4);
       mockedGetAudioDuration.mockResolvedValueOnce(5);
 
       const configs: SceneConfig[] = [
-        { id: 'a', audioPath: 'a.wav', minDuration: 1, maxDuration: 10 },
-        { id: 'b', audioPath: 'b.wav', minDuration: 1, maxDuration: 10 },
+        { id: "a", audioPath: "a.wav", minDuration: 1, maxDuration: 10 },
+        { id: "b", audioPath: "b.wav", minDuration: 1, maxDuration: 10 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30, 0);
@@ -126,11 +140,11 @@ describe('TimelineBuilder', () => {
     });
   });
 
-  describe('Zod schema validation', () => {
+  describe("Zod schema validation", () => {
     it('rejects audioPath containing ".." (path traversal prevention)', () => {
       const malicious = {
-        id: 'attack',
-        audioPath: '../../../etc/passwd',
+        id: "attack",
+        audioPath: "../../../etc/passwd",
         minDuration: 3,
         maxDuration: 10,
       };
@@ -139,9 +153,9 @@ describe('TimelineBuilder', () => {
       expect(result.success).toBe(false);
     });
 
-    it('rejects minDuration > maxDuration', () => {
+    it("rejects minDuration > maxDuration", () => {
       const invalid = {
-        id: 'bad',
+        id: "bad",
         audioPath: null,
         minDuration: 10,
         maxDuration: 3,
@@ -151,15 +165,43 @@ describe('TimelineBuilder', () => {
       expect(result.success).toBe(false);
     });
 
-    it('validates correct types for SceneConfig fields', () => {
+    it("validates correct types for SceneConfig fields", () => {
       // id must be string
-      expect(SceneConfigSchema.safeParse({ id: '', audioPath: null, minDuration: 3, maxDuration: 10 }).success).toBe(false);
+      expect(
+        SceneConfigSchema.safeParse({
+          id: "",
+          audioPath: null,
+          minDuration: 3,
+          maxDuration: 10,
+        }).success,
+      ).toBe(false);
       // minDuration must be positive
-      expect(SceneConfigSchema.safeParse({ id: 'ok', audioPath: null, minDuration: 0, maxDuration: 10 }).success).toBe(false);
+      expect(
+        SceneConfigSchema.safeParse({
+          id: "ok",
+          audioPath: null,
+          minDuration: 0,
+          maxDuration: 10,
+        }).success,
+      ).toBe(false);
       // maxDuration must be positive
-      expect(SceneConfigSchema.safeParse({ id: 'ok', audioPath: null, minDuration: 3, maxDuration: -1 }).success).toBe(false);
+      expect(
+        SceneConfigSchema.safeParse({
+          id: "ok",
+          audioPath: null,
+          minDuration: 3,
+          maxDuration: -1,
+        }).success,
+      ).toBe(false);
       // valid config passes
-      expect(SceneConfigSchema.safeParse({ id: 'ok', audioPath: null, minDuration: 3, maxDuration: 10 }).success).toBe(true);
+      expect(
+        SceneConfigSchema.safeParse({
+          id: "ok",
+          audioPath: null,
+          minDuration: 3,
+          maxDuration: 10,
+        }).success,
+      ).toBe(true);
     });
   });
 });

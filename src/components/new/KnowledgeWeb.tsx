@@ -17,7 +17,7 @@ import { SPRING_PRESETS } from '../../design-system/animations';
 interface WebNode {
   id: string;
   label: string;
-  color?: keyof typeof COLOR_MAP;
+  color?: keyof ReturnType<typeof buildColorMap>;
   size?: 'small' | 'medium' | 'large';
   category?: string;
   x?: number; // 0-1 相对位置
@@ -29,7 +29,7 @@ interface WebConnection {
   from: string;
   to: string;
   label?: string;
-  color?: keyof typeof COLOR_MAP;
+  color?: keyof ReturnType<typeof buildColorMap>;
   style?: 'solid' | 'dashed' | 'dotted';
 }
 
@@ -62,12 +62,12 @@ const buildColorMap = (colors: Record<string, unknown>): Record<string, string> 
   teal: (colors.extended as Record<string, string>)?.teal,
 });
 
-// 节点大小
-const NODE_sizes = {
-  small: { node: 60, font: sizes.body },
-  medium: { node: 100, font: sizes.h4 },
-  large: { node: 140, font: sizes.h3 },
-};
+// 节点大小 (resolved at call-time via useStyleTokens)
+const getNodeSizeConfig = (sizes: Record<string, unknown>) => ({
+  small: { node: 60, font: sizes.body as number },
+  medium: { node: 100, font: sizes.h4 as number },
+  large: { node: 140, font: sizes.h3 as number },
+});
 
 // 粒子背景
 const ParticleNetwork: React.FC<{ frame: number; startDelay: number }> = ({
@@ -215,9 +215,11 @@ const NetworkNode: React.FC<{
   fps: number;
   startDelay: number;
 }> = ({ node, isCenter, index, frame, fps, startDelay }) => {
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors, fonts, sizes: nodeSizes } = useStyleTokens();
   const COLOR_MAP = buildColorMap(colors);
-  const color = COLOR_MAP[node.color || 'primary'] || colors.primary;
+  const colorKey = node.color || 'primary';
+  const color = COLOR_MAP[colorKey as string] || colors.primary;
+  const NODE_sizes = getNodeSizeConfig(nodeSizes);
   const size = NODE_sizes[node.size || 'medium'];
   const itemFrame = Math.max(0, frame - startDelay - index * 8);
 
@@ -331,7 +333,8 @@ const ConnectionLine: React.FC<{
 
   if (!fromNode || !toNode) return null;
 
-  const color = COLOR_MAP[connection.color || 'primary'] || colors.primary;
+  const connColorKey = connection.color || 'primary';
+  const color = COLOR_MAP[connColorKey as string] || colors.primary;
   const itemFrame = Math.max(0, frame - startDelay - index * 5);
 
   const opacity = interpolate(itemFrame, [0, 15], [0, 0.6], {
@@ -417,7 +420,7 @@ export const KnowledgeWeb: React.FC<KnowledgeWebProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { colors, fonts, sizes } = useStyleTokens();
+  const { colors } = useStyleTokens();
 
   // 如果没有提供位置，自动计算周围节点位置
   const positionedNodes = React.useMemo(() => {

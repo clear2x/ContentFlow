@@ -25,7 +25,6 @@ const VALID_CONTENT_TYPES: ContentType[] = [
   'product',
   'chart',
   'effect',
-  'animation',
 ];
 
 // All expected content component names (excluding Transition components and Icons)
