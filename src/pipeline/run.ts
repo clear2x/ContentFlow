@@ -8,17 +8,21 @@
  *   npx tsx src/pipeline/run.ts --topic "Short clip" --profile 1080p-portrait
  *   npx tsx src/pipeline/run.ts --topic "WebM export" --format webm
  *   npx tsx src/pipeline/run.ts --list-profiles
+ *   npx tsx src/pipeline/run.ts --benchmark --profile 1080p-landscape
+ *   npx tsx src/pipeline/run.ts --benchmark --benchmark-output report.md
  *
  * Flags:
- *   --topic          (required) Video topic string
- *   --style          (optional) Style preset name (default: "apple-tech")
- *   --force          (optional) Ignore existing artifacts, re-run all stages
- *   --output         (optional) Override project output directory
- *   --segments       (optional) Target number of script segments
- *   --profile        (optional) Render profile name (e.g. "1080p-portrait", "4k-landscape")
- *   --format         (optional) Output format shorthand: mp4, webm, gif
- *   --list-profiles  (optional) List all available render profiles and exit
- *   --help           Show usage information
+ *   --topic              (required) Video topic string
+ *   --style              (optional) Style preset name (default: "apple-tech")
+ *   --force              (optional) Ignore existing artifacts, re-run all stages
+ *   --output             (optional) Override project output directory
+ *   --segments           (optional) Target number of script segments
+ *   --profile            (optional) Render profile name (e.g. "1080p-portrait", "4k-landscape")
+ *   --format             (optional) Output format shorthand: mp4, webm, gif
+ *   --list-profiles      (optional) List all available render profiles and exit
+ *   --benchmark          (optional) Run render performance benchmark
+ *   --benchmark-output   (optional) Write benchmark report to file (default: stdout)
+ *   --help               Show usage information
  */
 
 import { VideoPipeline } from "./VideoPipeline";
@@ -26,6 +30,7 @@ import type { PipelineRunConfig } from "./VideoPipeline";
 import { defaultConfig } from "../config";
 import { getProfile, listProfiles } from "../config/render-profiles";
 import type { RenderProfile } from "../config/render-profiles";
+import { BenchmarkRunner, formatReport, validateBenchmarkOutputPath } from "./benchmark";
 
 // ---------------------------------------------------------------------------
 // Argument parsing
@@ -41,6 +46,8 @@ interface ParsedArgs {
   profile?: string;
   format?: string;
   listProfiles?: boolean;
+  benchmark?: boolean;
+  benchmarkOutput?: string;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -74,6 +81,12 @@ function parseArgs(argv: string[]): ParsedArgs {
       case "--list-profiles":
         args.listProfiles = true;
         break;
+      case "--benchmark":
+        args.benchmark = true;
+        break;
+      case "--benchmark-output":
+        args.benchmarkOutput = argv[++i];
+        break;
       case "--help":
       case "-h":
         args.help = true;
@@ -104,6 +117,8 @@ function printUsage(): void {
       "  --profile <name>       Render profile (e.g. 1080p-portrait, 4k-landscape)",
       "  --format <format>      Output format shorthand: mp4, webm, gif",
       "  --list-profiles        List all available render profiles",
+      "  --benchmark            Run render performance benchmark",
+      "  --benchmark-output <path> Write benchmark report to file (default: stdout)",
       "  --help, -h             Show this help message",
       "",
       "Available Profiles:",
@@ -119,6 +134,76 @@ function printUsage(): void {
 
 function formatProgress(stage: number, total: number, name: string, message: string): string {
   return `[Stage ${stage}/${total}] ${name}: ${message}`;
+}
+
+// ---------------------------------------------------------------------------
+// Benchmark mode
+// ---------------------------------------------------------------------------
+
+/**
+ * Run a render performance benchmark using the specified profile.
+ *
+ * Tests concurrency values [1, 2, 4, 8] and outputs a structured
+ * markdown report to stdout or a file.
+ *
+ * Exit code 0 if 1080p 30s target (< 3 min / 180s) is met,
+ * exit code 1 otherwise.
+ */
+async function runBenchmark(args: ParsedArgs): Promise<void> {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+
+  const profileName = args.profile ?? "1080p-landscape";
+  const profile = getProfile(profileName);
+
+  process.stderr.write(`Running benchmark with profile: ${profile.displayName}\n`);
+  process.stderr.write(`Resolution: ${profile.width}x${profile.height}, FPS: ${profile.fps}\n`);
+  process.stderr.write("Testing concurrency: 1, 2, 4, 8\n");
+  process.stderr.write("---\n");
+
+  const runner = new BenchmarkRunner();
+
+  try {
+    const report = await runner.generateReport({
+      profile,
+      concurrencyRange: [1, 2, 4, 8],
+    });
+
+    const formatted = formatReport(report);
+
+    // Output to file or stdout
+    if (args.benchmarkOutput) {
+      const projectDir = path.resolve(".");
+      const safePath = validateBenchmarkOutputPath(args.benchmarkOutput, projectDir);
+      fs.mkdirSync(path.dirname(safePath), { recursive: true });
+      fs.writeFileSync(safePath, formatted, "utf-8");
+      process.stderr.write(`Benchmark report written to: ${safePath}\n`);
+    } else {
+      process.stdout.write(formatted + "\n");
+    }
+
+    // Check 1080p 30s target: < 180 seconds total render time
+    const TARGET_SECONDS = 180;
+    const bestResult = report.results[0]; // sorted by fps descending
+    const bestTimeSeconds = bestResult ? bestResult.totalTimeMs / 1000 : Infinity;
+
+    process.stderr.write("---\n");
+    process.stderr.write(`Best concurrency: ${report.recommendedConcurrency}\n`);
+    process.stderr.write(`Best time: ${bestTimeSeconds.toFixed(1)}s\n`);
+
+    if (profileName === "1080p-landscape" && bestTimeSeconds > TARGET_SECONDS) {
+      process.stderr.write(
+        `Target NOT met: ${bestTimeSeconds.toFixed(1)}s exceeds ${TARGET_SECONDS}s target for 1080p 30s\n`,
+      );
+      process.exit(1);
+    }
+
+    process.stderr.write("Target met.\n");
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    process.stderr.write(`Benchmark failed: ${message}\n`);
+    process.exit(1);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -140,6 +225,12 @@ async function main(): Promise<void> {
       process.stderr.write(`  ${p.name.padEnd(20)} ${p.displayName}\n`);
     }
     process.exit(0);
+  }
+
+  // --benchmark: run performance benchmark
+  if (args.benchmark) {
+    await runBenchmark(args);
+    return;
   }
 
   if (!args.topic || args.topic.trim().length === 0) {
