@@ -132,8 +132,12 @@ Plans:
   3. 4K (3840x2160) 渲染可完成，输出质量明显高于 1080p
   4. 支持导出 MP4、WebM、GIF 三种格式，每种格式可配置质量参数
   5. `npx remotion benchmark` 跑在 M4 Pro 上，识别最优并发数，1080p 30 秒视频渲染时间 < 3 分钟
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 07-01-PLAN.md — RenderProfile system, layout utilities, multi-format VideoPipeline, multi-resolution CLI, Root.tsx 9:16 composition (OUT-01, OUT-02, OUT-03, OUT-04)
+- [ ] 07-02-PLAN.md — BenchmarkRunner with concurrency sweep, responsive SceneRenderer, integration verification (OUT-05)
 
 ## Progress
 
@@ -149,4 +153,4 @@ Note: Phase 4 (Intelligence) and Phase 3 (Audio) can be partially parallelized s
 | 4. Intelligence | 3/3 | Complete    | 2026-04-12 |
 | 5. One-Click Pipeline | 3/3 | Complete    | 2026-04-12 |
 | 6. Visual Effects | 1/2 | Executing  | - |
-| 7. Output | 0/? | Not started | - |
+| 7. Output | 0/2 | Planned | - |
