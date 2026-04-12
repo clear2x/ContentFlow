@@ -3,7 +3,7 @@
 ## Milestones
 
 - **v1.0 CreatorOS** — Phases 1-7 (shipped 2026-04-12)
-- **v1.1 Polish & Gap Closure** — Phases 8-10 (in progress)
+- **v1.1 Polish & Gap Closure** — Phases 8-10 (shipped 2026-04-12)
 
 ## Phases
 
@@ -20,63 +20,22 @@
 
 </details>
 
-### v1.1 Polish & Gap Closure (In Progress)
+<details>
+<summary>v1.1 Polish & Gap Closure (Phases 8-10) — SHIPPED 2026-04-12</summary>
 
-**Milestone Goal:** Fix all known gaps from v1.0, polish the codebase, and verify the full pipeline works end-to-end.
+- [x] Phase 8: Fix Gaps (1/1 plan) — StyleContext integration, TypeScript fixes, registry consistency
+- [x] Phase 9: Polish (1/1 plan) — ESLint cleanup, documentation refresh
+- [x] Phase 10: Verify (1/1 plan) — Studio health check, E2E pipeline verification
 
-- [x] **Phase 8: Fix Gaps** — StyleContext integration, TypeScript fixes, registry consistency (completed 2026-04-12)
-- [x] **Phase 9: Polish** — Code cleanup and documentation refresh (completed 2026-04-12)
-- [x] **Phase 10: Verify** — Studio health check and end-to-end pipeline test (completed 2026-04-12)
+**Results:**
+- 21 components migrated to dynamic style tokens (useStyleTokens)
+- tsc --noEmit: 0 errors | eslint: 0 errors/warnings | vitest: 184/184 tests
+- Remotion Studio: HTTP 200 | Pipeline stages 1-2: pass
+- Known issue: @remotion/install-whisper-cpp upstream bug blocks Stage 3
 
-## Phase Details
-
-### Phase 8: Fix Gaps
-**Goal**: All components consume style tokens dynamically, TypeScript compiles cleanly, and the component registry is internally consistent
-**Depends on**: Phase 7 (v1.0 shipped)
-**Requirements**: STY-01, STY-02, STY-03, TS-01, TS-02, TS-03, TS-04, REG-01, REG-02
-**Success Criteria** (what must be TRUE):
-  1. Running `tsc --noEmit` produces zero errors across the entire project
-  2. Switching `--style apple-tech` vs `--style fast-code` produces visually different video output (different colors, fonts, animation speeds)
-  3. DynamicVideo background color comes from StyleContext, not a hardcoded value
-  4. componentCatalog, componentMap, and barrel exports all list the same component names
-  5. Test constants (EXPECTED_COMPONENTS, VALID_CONTENT_TYPES) match actual catalog entries
-**Plans**: 1 plan
-
-Plans:
-- [x] 08-01-PLAN.md -- StyleContext integration + TypeScript fixes + registry consistency
-
-### Phase 9: Polish
-**Goal**: The codebase is clean with no lint warnings, no dead imports, and documentation matches reality
-**Depends on**: Phase 8
-**Requirements**: CLN-01, CLN-02, CLN-03, DOC-01, DOC-02
-**Success Criteria** (what must be TRUE):
-  1. ESLint passes with zero warnings on src/
-  2. All 184+ existing tests continue to pass after cleanup
-  3. CLAUDE.md accurately describes current architecture (28+ components, pipeline, styles)
-  4. Component usage examples in CLAUDE.md match actual component APIs
-**Plans**: 1 plan
-
-Plans:
-- [x] 09-01-PLAN.md -- ESLint cleanup + documentation refresh
-
-### Phase 10: Verify
-**Goal**: Remotion Studio loads all compositions without errors, and the full pipeline produces a playable video from a single CLI command
-**Depends on**: Phase 9
-**Requirements**: STU-01, STU-02, STU-03, E2E-01, E2E-02
-**Success Criteria** (what must be TRUE):
-  1. `npm run dev` starts Remotion Studio without errors
-  2. All registered compositions appear in Studio sidebar and can be previewed without runtime errors
-  3. `npx tsx src/pipeline/run.ts --topic "test topic" --style apple-tech` completes all pipeline stages (with Ollama + Kokoro running)
-  4. Generated video file exists on disk and is a playable MP4
-**Plans**: 1 plan
-
-Plans:
-- [x] 10-01-PLAN.md -- Studio health + E2E pipeline verification (partial: stages 1-2 pass, whisper-cpp blocked by upstream bug)
+</details>
 
 ## Progress
-
-**Execution Order:**
-Phases execute in numeric order: 8 → 9 → 10
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
