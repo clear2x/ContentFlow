@@ -23,7 +23,8 @@ export type ContentType =
   | 'transition'
   | 'subtitle'
   | 'product'
-  | 'chart';
+  | 'chart'
+  | 'effect';
 
 // ---------------------------------------------------------------------------
 // ComponentCatalogEntry interface
@@ -380,6 +381,41 @@ const pieChartCatalogSchema = z.object({
   innerRadius: z.number().optional(),
   outerRadius: z.number().optional(),
   animationDuration: z.number().optional(),
+  startDelay: z.number().optional(),
+});
+
+// Visual effect schemas
+const threeSceneCatalogSchema = z.object({
+  width: z.number().optional(),
+  height: z.number().optional(),
+  rotationSpeed: z.number().optional(),
+  geometry: z.enum(['torusKnot', 'icosahedron', 'box']).optional(),
+  color: z.string().optional(),
+  metalness: z.number().optional(),
+  roughness: z.number().optional(),
+  backgroundColor: z.string().optional(),
+  ambientIntensity: z.number().optional(),
+  startDelay: z.number().optional(),
+});
+
+const motionBlurWrapperCatalogSchema = z.object({
+  shutterAngle: z.number().optional(),
+  samples: z.number().optional(),
+});
+
+const lightLeakOverlayCatalogSchema = z.object({
+  intensity: z.number().optional(),
+  seed: z.number().optional(),
+  hueShift: z.number().optional(),
+  startDelay: z.number().optional(),
+});
+
+const lottieAnimationCatalogSchema = z.object({
+  animationData: z.record(z.string(), z.unknown()),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  loop: z.boolean().optional(),
+  speed: z.number().optional(),
   startDelay: z.number().optional(),
 });
 
@@ -767,6 +803,63 @@ export const componentCatalog: ComponentCatalogEntry[] = [
         { name: 'Referral', value: 25 },
       ],
       title: 'Traffic Sources',
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'ThreeScene',
+    description:
+      '3D scene rendering with rotating geometry (torus knot, icosahedron, or box) using Three.js via @remotion/three. Features metallic material, spring entrance animation, and frame-driven rotation.',
+    contentTypes: ['effect'],
+    propsSchema: threeSceneCatalogSchema,
+    requiredProps: [],
+    optionalProps: { width: 1920, height: 1080, rotationSpeed: 0.5, geometry: 'torusKnot', color: '#007AFF', metalness: 0.8, roughness: 0.2, backgroundColor: '#000000', ambientIntensity: 0.4, startDelay: 0 },
+    example: {
+      geometry: 'torusKnot',
+      rotationSpeed: 0.5,
+      color: '#007AFF',
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'MotionBlurWrapper',
+    description:
+      'Motion blur effect wrapper that applies camera-based motion blur to animated children. Wraps any Remotion component to add natural blur trails during movement.',
+    contentTypes: ['effect'],
+    propsSchema: motionBlurWrapperCatalogSchema,
+    requiredProps: [],
+    optionalProps: { shutterAngle: 180, samples: 10 },
+    example: {
+      shutterAngle: 180,
+      samples: 10,
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'LightLeakOverlay',
+    description:
+      'Cinematic light leak overlay effect using WebGL rendering via @remotion/light-leaks. Adds organic light flares with adjustable intensity, seed, and hue shift. Overlay only (pointer-events none).',
+    contentTypes: ['effect'],
+    propsSchema: lightLeakOverlayCatalogSchema,
+    requiredProps: [],
+    optionalProps: { intensity: 0.5, seed: 1, hueShift: 0, startDelay: 0 },
+    example: {
+      intensity: 0.5,
+      seed: 1,
+    },
+    isFallback: false,
+  },
+  {
+    componentName: 'LottieAnimation',
+    description:
+      'Lottie animation player that renders Lottie JSON files frame-synchronized with Remotion. Supports playback rate control, loop mode, and spring entrance animation. Use for complex pre-built animations from After Effects.',
+    contentTypes: ['effect'],
+    propsSchema: lottieAnimationCatalogSchema,
+    requiredProps: ['animationData'],
+    optionalProps: { width: 400, height: 400, loop: false, speed: 1, startDelay: 0 },
+    example: {
+      animationData: { v: '5.7.4', fr: 30, ip: 0, op: 60, w: 200, h: 200, layers: [] },
+      speed: 1,
     },
     isFallback: false,
   },

@@ -24,6 +24,10 @@ import {
   BarChart,
   LineChart,
   PieChart,
+  ThreeScene,
+  MotionBlurWrapper,
+  LightLeakOverlay,
+  LottieAnimation,
 } from '../components/new';
 
 /**
@@ -58,6 +62,10 @@ export const componentMap = new Map<string, React.ComponentType<Record<string, u
   ['BarChart', BarChart as React.ComponentType<Record<string, unknown>>],
   ['LineChart', LineChart as React.ComponentType<Record<string, unknown>>],
   ['PieChart', PieChart as React.ComponentType<Record<string, unknown>>],
+  ['ThreeScene', ThreeScene as React.ComponentType<Record<string, unknown>>],
+  ['MotionBlurWrapper', MotionBlurWrapper as React.ComponentType<Record<string, unknown>>],
+  ['LightLeakOverlay', LightLeakOverlay as React.ComponentType<Record<string, unknown>>],
+  ['LottieAnimation', LottieAnimation as React.ComponentType<Record<string, unknown>>],
 ]);
 
 /**

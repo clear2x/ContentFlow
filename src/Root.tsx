@@ -41,6 +41,13 @@ import {
   RemotionBestPracticesHero,
 } from "./scenes/demo/RemotionBestPracticesIntro";
 import { SceneEngineComposition } from "./scenes/demo/SceneEngineDemo";
+import {
+  DemoThreeScene,
+  DemoMotionBlur,
+  DemoLightLeak,
+  DemoLottie,
+  DemoAllEffects,
+} from "./scenes/demo/VisualEffectsDemo";
 import { DynamicVideo } from "./compositions/DynamicVideo";
 import type { DynamicVideoProps } from "./compositions/DynamicVideo";
 
@@ -375,6 +382,49 @@ export const RemotionRoot: React.FC = () => {
             subtitleData: [[]],
             audioPaths: [],
           } satisfies DynamicVideoProps}
+        />
+      </Folder>
+
+      <Folder name="Visual Effects">
+        <Composition
+          id="DemoThreeScene"
+          component={DemoThreeScene}
+          durationInFrames={10 * FPS}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="DemoMotionBlur"
+          component={DemoMotionBlur}
+          durationInFrames={8 * FPS}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="DemoLightLeak"
+          component={DemoLightLeak}
+          durationInFrames={8 * FPS}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="DemoLottie"
+          component={DemoLottie}
+          durationInFrames={5 * FPS}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="DemoAllEffects"
+          component={DemoAllEffects}
+          durationInFrames={15 * FPS}
+          fps={FPS}
+          width={1920}
+          height={1080}
         />
       </Folder>
     </>

@@ -65,5 +65,21 @@ export type { LineChartProps } from "./LineChart";
 export { PieChart } from "./PieChart";
 export type { PieChartProps } from "./PieChart";
 
+// 3D 场景
+export { ThreeScene } from "./ThreeScene";
+export type { ThreeSceneProps } from "./ThreeScene";
+
+// 运动模糊
+export { MotionBlurWrapper } from "./MotionBlurWrapper";
+export type { MotionBlurWrapperProps } from "./MotionBlurWrapper";
+
+// 电影光效
+export { LightLeakOverlay } from "./LightLeakOverlay";
+export type { LightLeakOverlayProps } from "./LightLeakOverlay";
+
+// Lottie 动画
+export { LottieAnimation } from "./LottieAnimation";
+export type { LottieAnimationProps } from "./LottieAnimation";
+
 // 图标库
 export * from "./Icons";
