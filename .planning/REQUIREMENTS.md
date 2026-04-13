@@ -1,79 +1,65 @@
-# Requirements: v1.1 Polish & Gap Closure
+# Requirements: CreatorOS v1.2
 
-**Milestone:** v1.1
-**Status:** Active
-**Created:** 2026-04-12
+**Defined:** 2026-04-13
+**Core Value:** Remotion 能力的全面运用 — 让 AI 一键生成专业级视频
 
-## v1.1 Requirements
+## v1.2 Requirements
 
-### Style Integration
-- [ ] **STY-01**: All 21+ components consume StyleContext tokens instead of static imports from design-system/tokens.ts
-- [ ] **STY-02**: Switching --style apple-tech vs --style fast-code produces visually different video output (different colors, fonts, animation speeds)
-- [ ] **STY-03**: DynamicVideo background color reads from style context instead of hardcoded #000000
+### 音频管线修复 (AUDIO)
 
-### TypeScript Quality
-- [ ] **TS-01**: tsc --noEmit passes with zero errors across entire project
-- [ ] **TS-02**: DynamicVideo iris() transition call uses correct argument count
-- [ ] **TS-03**: SceneRenderer has no unused imports (useMemo, isPortrait)
-- [ ] **TS-04**: VideoPipeline renderGif return type is correctly typed
+- [ ] **AUDIO-01**: TimelineBuilder 使用绝对文件路径读取音频时长，而非在 CLI 上下文调用 staticFile()
+- [ ] **AUDIO-02**: AudioMixer 接入 VideoPipeline 管线，实现背景音乐混入和音量标准化
+- [ ] **AUDIO-03**: 每个 segment 的音频之间添加淡入淡出过渡，避免生硬切换
 
-### Studio Health
-- [ ] **STU-01**: npm run dev starts Remotion Studio without errors
-- [ ] **STU-02**: All registered compositions appear in Studio sidebar and can be previewed
-- [ ] **STU-03**: Demo scenes render without runtime errors (charts, 3D, effects, transitions)
+### 双人播客配音 (PODCAST)
 
-### Component Registry
-- [ ] **REG-01**: componentCatalog, componentMap, and barrel exports are consistent (same component names in all three)
-- [ ] **REG-02**: Test constants (EXPECTED_COMPONENTS, VALID_CONTENT_TYPES) match actual catalog entries
+- [ ] **PODCAST-01**: TtsService 支持多角色语音，每个 segment 根据说话人（host_male / host_female）选择不同声音合成
+- [ ] **PODCAST-02**: ScriptGenerator 生成播客风格脚本 — 对话式交替发言、观点碰撞、有互动感，而非单人旁白
+- [ ] **PODCAST-03**: 视频中显示当前说话人标识（头像/名字），视觉上区分两位主持人
 
-### E2E Pipeline
-- [ ] **E2E-01**: npx tsx src/pipeline/run.ts --topic "test topic" --style apple-tech completes all stages (with Ollama + Kokoro running)
-- [ ] **E2E-02**: Generated video file exists and is playable MP4
+### 内容深度提升 (CONTENT)
 
-### Code Cleanup
-- [ ] **CLN-01**: No unused imports across src/ files
-- [ ] **CLN-02**: ESLint passes with zero warnings on src/
-- [ ] **CLN-03**: All 184+ tests continue passing after cleanup
+- [ ] **CONTENT-01**: 脚本系统提示词支持 5-10 分钟视频，segment 数量增加到 20-40 个
+- [ ] **CONTENT-02**: 每个 segment 内容更深入，包含具体例子、代码演示、数据对比，而非表面介绍
+- [ ] **CONTENT-03**: 支持从文档/URL 提取内容作为脚本素材（已有 --source/--source-url 参数，需确保端到端可用）
 
-### Documentation
-- [ ] **DOC-01**: CLAUDE.md reflects current architecture (28+ components, pipeline, styles)
-- [ ] **DOC-02**: Component usage examples in CLAUDE.md match actual component APIs
+### 视觉质量优化 (VISUAL)
 
-## Future Requirements
-
-- HDR output support
-- Batch rendering queue
-- Cloud rendering integration
-- GLTF 3D model loading
-- Custom shader effects
+- [ ] **VISUAL-01**: ComponentSelector 的 props 生成 prompt 更精细，消除 fallback 场景（如 MetricCard value=0）
+- [ ] **VISUAL-02**: 脚本 schema 包含具体排版指令（标题内容、数据值、代码片段），驱动组件显示真实内容
+- [ ] **VISUAL-03**: 连续场景避免使用同一组件，增加组件组合和视觉变化
 
 ## Out of Scope
 
-- New features or components — this is polish only
-- Performance optimization beyond fixing obvious issues
-- Platform-specific templates (Bilibili, YouTube Shorts)
-- Mobile or responsive redesign
+| Feature | Reason |
+|---------|--------|
+| 云端 TTS 服务 | 项目约束要求本地优先，Kokoro 已满足需求 |
+| 实时语音合成 | 离线渲染管线，不需要实时 |
+| 自动配乐选择 | BGM 由用户指定，暂不做智能匹配 |
+| 视频字幕样式自定义 | SubtitleOverlay 已有基础功能，样式定制延后 |
 
 ## Traceability
 
-| Req ID | Phase | Status | Verified |
-|--------|-------|--------|----------|
-| STY-01 | Phase 8 | Pending | — |
-| STY-02 | Phase 8 | Pending | — |
-| STY-03 | Phase 8 | Pending | — |
-| TS-01 | Phase 8 | Pending | — |
-| TS-02 | Phase 8 | Pending | — |
-| TS-03 | Phase 8 | Pending | — |
-| TS-04 | Phase 8 | Pending | — |
-| STU-01 | Phase 10 | Pending | — |
-| STU-02 | Phase 10 | Pending | — |
-| STU-03 | Phase 10 | Pending | — |
-| REG-01 | Phase 8 | Pending | — |
-| REG-02 | Phase 8 | Pending | — |
-| E2E-01 | Phase 10 | Pending | — |
-| E2E-02 | Phase 10 | Pending | — |
-| CLN-01 | Phase 9 | Pending | — |
-| CLN-02 | Phase 9 | Pending | — |
-| CLN-03 | Phase 9 | Pending | — |
-| DOC-01 | Phase 9 | Pending | — |
-| DOC-02 | Phase 9 | Pending | — |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUDIO-01 | — | Pending |
+| AUDIO-02 | — | Pending |
+| AUDIO-03 | — | Pending |
+| PODCAST-01 | — | Pending |
+| PODCAST-02 | — | Pending |
+| PODCAST-03 | — | Pending |
+| CONTENT-01 | — | Pending |
+| CONTENT-02 | — | Pending |
+| CONTENT-03 | — | Pending |
+| VISUAL-01 | — | Pending |
+| VISUAL-02 | — | Pending |
+| VISUAL-03 | — | Pending |
+
+**Coverage:**
+- v1.2 requirements: 12 total
+- Mapped to phases: 0 (pending roadmap)
+- Unmapped: 12
+
+---
+*Requirements defined: 2026-04-13*
+*Last updated: 2026-04-13 after initial definition*
