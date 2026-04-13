@@ -74,7 +74,9 @@ def audio_to_wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
-        wf.writeframes(audio.astype(np.int16).tobytes())
+        # Scale float32 [-1, 1] to int16 [-32767, 32767] before casting
+        int16_audio = (audio * 32767).astype(np.int16)
+        wf.writeframes(int16_audio.tobytes())
     return buf.getvalue()
 
 
