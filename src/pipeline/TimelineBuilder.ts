@@ -1,5 +1,4 @@
 import { z } from "zod";
-import fs from "node:fs";
 
 // --- Zod Schemas ---
 
@@ -46,6 +45,13 @@ export type FrameAllocationResult = z.infer<typeof FrameAllocationResultSchema>;
 
 export class TimelineBuilder {
   /**
+   * Inject a WAV duration reader for Node.js environments.
+   * In browser/webpack context this stays null → readWavDuration returns 0.
+   * Set this in VideoPipeline (CLI) before calling build().
+   */
+  static readWavDurationFn: ((filePath: string) => number) | null = null;
+
+  /**
    * Build frame allocations for a list of scene configs.
    *
    * Uses pre-computed durationSeconds when available (from AudioMixer),
@@ -79,8 +85,8 @@ export class TimelineBuilder {
         }
 
         try {
-          const seconds = readWavDuration(config.audioPath);
-          return { ...config, audioSeconds: seconds };
+          const seconds = TimelineBuilder.readWavDurationFn?.(config.audioPath) ?? 0;
+          return { ...config, audioSeconds: seconds > 0 ? seconds : null };
         } catch {
           // Fallback to minDuration when audio file is unreadable (T-02-02)
           return { ...config, audioSeconds: null as number | null };
@@ -120,35 +126,4 @@ export class TimelineBuilder {
       totalDurationSeconds: totalFrames / fps,
     });
   }
-}
-
-/**
- * Read WAV duration by parsing RIFF/WAVE headers.
- * Searches for the "data" chunk to handle files with metadata chunks.
- * Works in Node.js (unlike @remotion/media-utils which is browser-only).
- */
-function readWavDuration(filePath: string): number {
-  const buf = fs.readFileSync(filePath);
-  if (buf.length < 44) return 0;
-
-  const sampleRate = buf.readUInt32LE(24);
-  const channels = buf.readUInt16LE(22);
-  const bitsPerSample = buf.readUInt16LE(34);
-  const bytesPerSample = bitsPerSample / 8;
-
-  if (sampleRate === 0 || channels === 0 || bytesPerSample === 0) return 0;
-
-  // Search for "data" chunk — FFmpeg may insert LIST/metadata chunks
-  let offset = 12;
-  while (offset < buf.length - 8) {
-    const chunkId = buf.toString("ascii", offset, offset + 4);
-    const chunkSize = buf.readUInt32LE(offset + 4);
-    if (chunkId === "data") {
-      return chunkSize / (sampleRate * channels * bytesPerSample);
-    }
-    offset += 8 + chunkSize;
-    if (offset % 2 !== 0) offset++;
-  }
-
-  return 0;
 }

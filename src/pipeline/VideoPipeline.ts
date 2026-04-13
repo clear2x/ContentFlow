@@ -17,6 +17,28 @@ import type { FrameAllocationResult, SceneConfig } from "./TimelineBuilder";
 import { StyleRegistry } from "../styles/registry";
 import { defaultStyleRegistry } from "../styles";
 
+// Inject Node.js-only WAV duration reader into TimelineBuilder (browser-safe)
+TimelineBuilder.readWavDurationFn = (filePath: string): number => {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length < 44) return 0;
+  const sampleRate = buf.readUInt32LE(24);
+  const channels = buf.readUInt16LE(22);
+  const bitsPerSample = buf.readUInt16LE(34);
+  const bytesPerSample = bitsPerSample / 8;
+  if (sampleRate === 0 || channels === 0 || bytesPerSample === 0) return 0;
+  let offset = 12;
+  while (offset < buf.length - 8) {
+    const chunkId = buf.toString("ascii", offset, offset + 4);
+    const chunkSize = buf.readUInt32LE(offset + 4);
+    if (chunkId === "data") {
+      return chunkSize / (sampleRate * channels * bytesPerSample);
+    }
+    offset += 8 + chunkSize;
+    if (offset % 2 !== 0) offset++;
+  }
+  return 0;
+};
+
 // Speaker-to-voice mapping for podcast-style dual-host scripts
 const SPEAKER_VOICE_MAP: Record<string, string> = {
   host_male: "zm_yunjian",

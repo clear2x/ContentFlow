@@ -5,25 +5,11 @@ import {
   type SceneConfig,
 } from "../TimelineBuilder";
 
-// Mock fs to avoid real file I/O in tests
-const { mockReadFileSync } = vi.hoisted(() => ({
-  mockReadFileSync: vi.fn(),
-}));
-vi.mock("node:fs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("node:fs")>();
-  return {
-    ...actual,
-    readFileSync: mockReadFileSync,
-  };
-});
-
 describe("TimelineBuilder", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    // Default: readFileSync throws (simulates missing file)
-    mockReadFileSync.mockImplementation(() => {
-      throw new Error("ENOENT");
-    });
+    vi.restoreAllMocks();
+    // Default: no WAV reader (simulates browser context)
+    TimelineBuilder.readWavDurationFn = null;
   });
 
   describe("build()", () => {
@@ -56,23 +42,8 @@ describe("TimelineBuilder", () => {
       expect(result.scenes[1].audioDurationSeconds).toBe(5.1);
     });
 
-    it("reads WAV header when durationSeconds not provided", async () => {
-      // Mock a WAV file: 44+ bytes with data chunk at offset 40
-      const wavBuf = Buffer.alloc(68);
-      wavBuf.write("RIFF", 0, "ascii");        // 0-3
-      wavBuf.writeUInt32LE(60, 4);               // 4-7: file size
-      wavBuf.write("WAVE", 8, "ascii");        // 8-11
-      wavBuf.write("fmt ", 12, "ascii");       // 12-15
-      wavBuf.writeUInt32LE(16, 16);             // 16-19: fmt chunk size
-      wavBuf.writeUInt16LE(1, 20);              // 20-21: PCM
-      wavBuf.writeUInt16LE(2, 22);              // 22-23: stereo
-      wavBuf.writeUInt32LE(48000, 24);          // 24-27: 48kHz
-      wavBuf.writeUInt32LE(57600, 28);           // 28-31: byte rate
-      wavBuf.writeUInt16LE(2, 32);              // 32-33: block align
-      wavBuf.writeUInt16LE(16, 34);             // 34-35: bits per sample
-      wavBuf.write("data", 36, "ascii");       // 36-39
-      wavBuf.writeUInt32LE(16, 40);              // 40-43: data chunk size (16 bytes = 0.5s at 48kHz stereo 16-bit)
-      mockReadFileSync.mockReturnValue(wavBuf);
+    it("uses injected readWavDurationFn when durationSeconds not provided", async () => {
+      TimelineBuilder.readWavDurationFn = vi.fn().mockReturnValue(3.5);
 
       const configs: SceneConfig[] = [
         { id: "test", audioPath: "test.wav", minDuration: 0.5, maxDuration: 10 },
@@ -80,8 +51,21 @@ describe("TimelineBuilder", () => {
 
       const result = await TimelineBuilder.build(configs, 30);
 
-      // 16 bytes / (48000 * 2 * 2) = 0.0000833s — clamped to minDuration 0.5
-      expect(result.scenes[0].durationInFrames).toBe(Math.ceil(0.5 * 30)); // 15
+      expect(TimelineBuilder.readWavDurationFn).toHaveBeenCalledWith("test.wav");
+      expect(result.scenes[0].durationInFrames).toBe(Math.ceil(3.5 * 30)); // 105
+      expect(result.scenes[0].audioDurationSeconds).toBe(3.5);
+    });
+
+    it("falls back to minDuration when readWavDurationFn is null", async () => {
+      const configs: SceneConfig[] = [
+        { id: "test", audioPath: "test.wav", minDuration: 2, maxDuration: 10 },
+      ];
+
+      const result = await TimelineBuilder.build(configs, 30);
+
+      // No reader → durationSeconds = 0 → falls back to minDuration
+      expect(result.scenes[0].durationInFrames).toBe(Math.ceil(2 * 30)); // 60
+      expect(result.scenes[0].audioDurationSeconds).toBeNull();
     });
 
     it("clamps audio duration to min/max bounds", async () => {
