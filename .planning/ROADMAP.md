@@ -88,8 +88,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 13-01-PLAN.md -- Add visualData schema + enhance ScriptGenerator prompts for depth and length (CONTENT-01, CONTENT-02, CONTENT-03, VISUAL-02)
-- [ ] 13-02-PLAN.md -- Integrate visualData into ComponentSelector for precise props generation (VISUAL-02)
+- [x] 13-01-PLAN.md -- Add visualData schema + enhance ScriptGenerator prompts for depth and length (CONTENT-01, CONTENT-02, CONTENT-03, VISUAL-02)
+- [x] 13-02-PLAN.md -- Integrate visualData into ComponentSelector for precise props generation (VISUAL-02)
 
 ### Phase 14: Visual Polish & Speaker UI
 **Goal**: Video visuals show who is speaking and display varied, high-quality component layouts with no fallback defaults
@@ -99,10 +99,11 @@ Plans:
   1. A speaker indicator (avatar/name) appears on screen and updates to reflect the current speaker at each segment
   2. No component in the final video displays obvious fallback values (e.g., MetricCard showing value=0, FeatureCard with empty description)
   3. No two consecutive scenes use the same component type, creating visual variety throughout the video
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD
+- [ ] 14-01-PLAN.md — SpeakerIndicator component + DynamicVideo integration (PODCAST-03)
+- [ ] 14-02-PLAN.md — Props quality checks + component diversity enforcement (VISUAL-01, VISUAL-03)
 
 ## Progress
 
@@ -120,5 +121,5 @@ Plans:
 | 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 11. Audio Pipeline Fix | v1.2 | 2/2 | Complete | 2026-04-13 |
 | 12. Podcast Voice System | v1.2 | 2/2 | Complete | 2026-04-13 |
-| 13. Content Depth & Script Enhancement | v1.2 | 0/2 | Planning complete | - |
+| 13. Content Depth & Script Enhancement | v1.2 | 2/2 | Complete | 2026-04-13 |
 | 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |
