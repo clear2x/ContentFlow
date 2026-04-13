@@ -81,7 +81,8 @@ export class ScriptGenerator {
         "Speakers should alternate — avoid 3+ consecutive segments from the same speaker.",
         "The top-level object MUST include a 'speakers' field: { \"male\": \"<male host name>\", \"female\": \"<female host name>\" }.",
         "Choose creative Chinese names for the two hosts.",
-        "For podcast mode, keep 1-3 sentences per segment for natural rhythm, but still include concrete examples and data in the narration.",
+        "CRITICAL: Generate 20-30 segments. Each segment narration MUST be 3-6 sentences with concrete examples, data, or code. durationHint should be 15-40 seconds per segment. Total video MUST be 300-600 seconds.",
+        "Do NOT write short 1-2 sentence segments. Each host turn should be a substantial point with evidence, examples, or analysis.",
       );
     }
 
