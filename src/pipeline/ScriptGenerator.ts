@@ -82,7 +82,8 @@ export class ScriptGenerator {
         "The top-level object MUST include a 'speakers' field: { \"male\": \"<male host name>\", \"female\": \"<female host name>\" }.",
         "Choose creative Chinese names for the two hosts.",
         "CRITICAL: Generate 20-30 segments. Each segment narration MUST be 3-6 sentences with concrete examples, data, or code. durationHint should be 15-40 seconds per segment. Total video MUST be 300-600 seconds.",
-        "Do NOT write short 1-2 sentence segments. Each host turn should be a substantial point with evidence, examples, or analysis.",
+        "MANDATORY: Every segment narration MUST be at least 80 characters long (after the speaker prefix). NEVER write short interjections like '对' or '没错'. If a host agrees or reacts, they must ALSO make a new substantive point with examples or data in the SAME segment.",
+        "Each host turn should be a substantial point with evidence, examples, or analysis. Combine reactions with new content in one segment.",
       );
     }
 
