@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig, spring } from "remotion";
+import { useCurrentFrame, useVideoConfig, spring, interpolate } from "remotion";
 import { User } from "./Icons";
 import { useStyleTokens } from "../../compositions/SceneRenderer";
 import { SPRING_PRESETS } from "../../design-system/animations";
