@@ -66,6 +66,8 @@ describe("LlmClient", () => {
       expect(body.think).toBe(false);
       expect(body.format).toEqual(format);
       expect(body.options.temperature).toBe(0.3);
+      expect(body.options.num_predict).toBe(8192);
+      expect(body.options.num_ctx).toBe(16384);
     });
 
     it("returns message.content string on success", async () => {
