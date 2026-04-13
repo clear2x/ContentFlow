@@ -1,7 +1,7 @@
-import React from 'react';
-import { AbsoluteFill } from 'remotion';
-import { FeatureGrid } from '../../../components/new';
-import { COLORS } from '../../../design-system/tokens';
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { FeatureGrid } from "../../../components/new";
+import { COLORS } from "../../../design-system/tokens";
 
 interface FeaturesSceneProps {
   features: Array<{ icon: string; title: string; description: string }>;

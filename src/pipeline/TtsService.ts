@@ -34,7 +34,7 @@ export type TtsBackendConfig = TTSConfig;
  */
 function parseWavDuration(
   buffer: ArrayBuffer,
-  fallbackSampleRate: number
+  fallbackSampleRate: number,
 ): number {
   const view = new DataView(buffer);
 
@@ -43,7 +43,7 @@ function parseWavDuration(
     view.getUint8(0),
     view.getUint8(1),
     view.getUint8(2),
-    view.getUint8(3)
+    view.getUint8(3),
   );
   if (riff !== "RIFF") {
     throw new Error("Invalid WAV file: missing RIFF header");
@@ -58,7 +58,7 @@ function parseWavDuration(
       view.getUint8(offset),
       view.getUint8(offset + 1),
       view.getUint8(offset + 2),
-      view.getUint8(offset + 3)
+      view.getUint8(offset + 3),
     );
     const chunkSize = view.getUint32(offset + 4, true);
 
@@ -80,7 +80,7 @@ function parseWavDuration(
           view.getUint8(dataOffset),
           view.getUint8(dataOffset + 1),
           view.getUint8(dataOffset + 2),
-          view.getUint8(dataOffset + 3)
+          view.getUint8(dataOffset + 3),
         );
         const dataChunkSize = view.getUint32(dataOffset + 4, true);
 
@@ -110,7 +110,7 @@ function validateOutputPath(outputPath: string): void {
   if (outputPath.includes("..")) {
     throw new Error(
       `Path traversal detected in output path: "${outputPath}". ` +
-        "Output paths must not contain '..' sequences."
+        "Output paths must not contain '..' sequences.",
     );
   }
 }
@@ -141,14 +141,14 @@ export class TtsService {
     if (this.config.backend === "ollama") {
       throw new Error(
         "Ollama does not support TTS audio output (GitHub issue #11021). " +
-          "Set tts.backend to 'kokoro' in your configuration."
+          "Set tts.backend to 'kokoro' in your configuration.",
       );
     }
 
     if (this.config.backend === "edge") {
       throw new Error(
         "Edge TTS is not supported as a local backend. " +
-          "Set tts.backend to 'kokoro' in your configuration."
+          "Set tts.backend to 'kokoro' in your configuration.",
       );
     }
 
@@ -180,13 +180,13 @@ export class TtsService {
       const message =
         error instanceof Error ? error.message : "Unknown network error";
       throw new Error(
-        `TTS service unavailable at ${this.config.kokoroBaseUrl}: ${message}`
+        `TTS service unavailable at ${this.config.kokoroBaseUrl}: ${message}`,
       );
     }
 
     if (!response.ok) {
       throw new Error(
-        `TTS synthesis failed: server returned ${response.status} ${response.statusText}`
+        `TTS synthesis failed: server returned ${response.status} ${response.statusText}`,
       );
     }
 
@@ -199,7 +199,7 @@ export class TtsService {
     // Calculate duration from WAV header
     const durationSeconds = parseWavDuration(
       arrayBuffer,
-      this.config.sampleRate
+      this.config.sampleRate,
     );
 
     return { audioPath: outputPath, durationSeconds };

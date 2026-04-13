@@ -61,6 +61,7 @@ const sampleScript: VideoScript = {
       visualDescription: "Large accuracy metric",
       durationHint: 5,
       segmentType: "metric",
+      visualData: { kind: "metric", label: "Accuracy", value: 99, suffix: "%" },
     },
   ],
 };
@@ -281,13 +282,15 @@ describe("ComponentSelector", () => {
 
     const result = await selector.select(sampleScript);
 
-    // All scenes should fall back to FeatureCard
+    // All scenes should fall back to FeatureCard or AnimatedList (diversity enforcement)
+    const validComponents = ["FeatureCard", "AnimatedList"];
     for (const scene of result.scenes) {
-      expect(scene.componentName).toBe("FeatureCard");
-      expect(scene.props).toHaveProperty("icon", "zap");
-      expect(scene.props).toHaveProperty("title");
-      expect(scene.props).toHaveProperty("description");
+      expect(validComponents).toContain(scene.componentName);
     }
+    // First scene is FeatureCard (no consecutive constraint for the first)
+    expect(result.scenes[0].componentName).toBe("FeatureCard");
+    expect(result.scenes[0].props).toHaveProperty("icon", "zap");
+    expect(result.scenes[0].props).toHaveProperty("title");
 
     // First scene's title should be from narration
     expect(result.scenes[0].props.title).toBe(
@@ -347,10 +350,16 @@ describe("ComponentSelector", () => {
 
     const result = await selector.select(sampleScript);
 
-    // First scene should have fallback example props
-    expect(result.scenes[0].props).toEqual(metricEntryWithStrictSchema.example);
-    // Second and third scenes keep their valid props
-    expect(result.scenes[1].props).toEqual({ value: 50, label: "Speed" });
+    // First scene should have fallback props from segment content (no visualData on segment 0)
+    expect(result.scenes[0].props).toEqual({
+      value: 0,
+      suffix: "",
+      label: sampleScript.segments[0].narration.slice(0, 30).replace(/[，。！？、；：""''【】（）、]/g, " ").trim(),
+    });
+    // Second scene: was MetricCard with valid props, but diversity enforcement
+    // converts it to MetricRow since consecutive MetricCards are not allowed
+    expect(result.scenes[1].componentName).toBe("MetricRow");
+    expect(result.scenes[1].props).toHaveProperty("metrics");
   });
 
   // -------------------------------------------------------------------------
@@ -383,5 +392,296 @@ describe("ComponentSelector", () => {
 
     // Third scene has no transition field
     expect(result.scenes[2].transition).toBeUndefined();
+  });
+
+  // -------------------------------------------------------------------------
+  // visualData-driven fallback props
+  // -------------------------------------------------------------------------
+
+  const sampleScriptWithAllVisualData: VideoScript = {
+    title: "Test",
+    topic: "Test topic",
+    segments: [
+      { narration: "A metric", visualDescription: "metric display", durationHint: 5, segmentType: "metric",
+        visualData: { kind: "metric", label: "Speed", value: 42, suffix: "ms" } },
+      { narration: "Some code", visualDescription: "code demo", durationHint: 8, segmentType: "code",
+        visualData: { kind: "code", language: "bash", code: "npm install -g ollama" } },
+      { narration: "A table", visualDescription: "comparison table", durationHint: 10, segmentType: "comparison",
+        visualData: { kind: "table", headers: ["Tool", "Speed"], rows: [["Ollama", "Fast"], ["Docker", "Slow"]] } },
+      { narration: "A heading", visualDescription: "section title", durationHint: 5, segmentType: "intro",
+        visualData: { kind: "heading", text: "Getting Started" } },
+    ],
+  };
+
+  describe("buildFallbackProps with visualData", () => {
+    it("uses metric visualData for MetricCard", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("MetricCard", sampleScriptWithAllVisualData.segments[0]);
+      expect(result).toEqual({ value: 42, suffix: "ms", label: "Speed" });
+    });
+
+    it("uses metric visualData for MetricRow", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("MetricRow", sampleScriptWithAllVisualData.segments[0]);
+      expect(result).toEqual({ metrics: [{ value: 42, label: "Speed", suffix: "ms" }] });
+    });
+
+    it("uses code visualData for CodeTerminal", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("CodeTerminal", sampleScriptWithAllVisualData.segments[1]);
+      expect(result).toEqual({ code: "npm install -g ollama", language: "bash", typingSpeed: 1 });
+    });
+
+    it("uses table visualData for DataTable", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("DataTable", sampleScriptWithAllVisualData.segments[2]);
+      expect(result.columns).toHaveLength(2);
+      expect(result.columns[0].key).toBe("col-0");
+      expect(result.columns[1].key).toBe("col-1");
+      expect(result.data).toHaveLength(2);
+      expect(result.data[0]).toEqual({ "col-0": "Ollama", "col-1": "Fast" });
+    });
+
+    it("uses heading visualData for SectionTitle", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("SectionTitle", sampleScriptWithAllVisualData.segments[3]);
+      expect(result).toEqual({ title: "Getting Started" });
+    });
+
+    it("uses heading visualData for HeroTitle", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("HeroTitle", sampleScriptWithAllVisualData.segments[3]);
+      expect(result.title).toBe("Getting Started");
+      expect(result.subtitle).toBe(sampleScriptWithAllVisualData.segments[3].visualDescription.slice(0, 40));
+    });
+
+    it("falls back to text when visualData kind mismatches component", () => {
+      // Metric visualData but requesting CodeTerminal
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("CodeTerminal", sampleScriptWithAllVisualData.segments[0]);
+      expect(result.code).toBe(sampleScriptWithAllVisualData.segments[0].narration);
+      expect(result.language).toBe("bash");
+    });
+
+    it("falls back to text when no visualData", () => {
+      // segment 0 of original sampleScript has no visualData
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).buildFallbackProps("MetricCard", sampleScript.segments[0]);
+      expect(result.value).toBe(0);
+      expect(result.label).toContain("欢迎来到");
+    });
+
+    it("system prompt includes visualData instruction", async () => {
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(validSceneListJson));
+      await selector.select(sampleScript);
+      const chatCall = mocks.chat.mock.calls[0];
+      const messages = chatCall[0].messages;
+      const systemMessage = messages.find((m: { role: string }) => m.role === "system");
+      expect(systemMessage.content).toContain("visualData");
+    });
+  });
+
+  describe("visualData-driven fallback in full select() flow", () => {
+    it("select uses visualData for fallback props when LLM props fail validation", async () => {
+      const sceneListWithBadMetricProps = {
+        scenes: [
+          {
+            segmentIndex: 0,
+            componentName: "MetricCard",
+            props: { value: "INVALID", label: "" },
+          },
+        ],
+      };
+
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(sceneListWithBadMetricProps));
+
+      const scriptWithMetric: VideoScript = {
+        title: "Test",
+        topic: "Test",
+        segments: [
+          {
+            narration: "Speed is 42ms",
+            visualDescription: "metric",
+            durationHint: 5,
+            segmentType: "metric",
+            visualData: { kind: "metric", label: "Speed", value: 42, suffix: "ms" },
+          },
+        ],
+      };
+
+      const strictMetricEntry = {
+        ...metricCardEntry,
+        propsSchema: {
+          parse: vi.fn(() => {
+            throw new Error("value must be number");
+          }),
+        },
+      };
+
+      mocks.getCatalogEntry.mockImplementation((name: string) => {
+        if (name === "MetricCard") return strictMetricEntry;
+        return undefined;
+      });
+
+      const result = await selector.select(scriptWithMetric);
+
+      expect(result.scenes[0].componentName).toBe("MetricCard");
+      expect(result.scenes[0].props).toEqual({
+        value: 42,
+        suffix: "ms",
+        label: "Speed",
+      });
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Props quality enforcement (VISUAL-01)
+  // -------------------------------------------------------------------------
+
+  describe("props quality enforcement", () => {
+    it("system prompt contains NEVER use default instruction", async () => {
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(validSceneListJson));
+      await selector.select(sampleScript);
+      const chatCall = mocks.chat.mock.calls[0];
+      const messages = chatCall[0].messages;
+      const systemMessage = messages.find((m: { role: string }) => m.role === "system");
+      expect(systemMessage.content).toContain("NEVER use default");
+    });
+
+    it("system prompt contains no consecutive same component instruction", async () => {
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(validSceneListJson));
+      await selector.select(sampleScript);
+      const chatCall = mocks.chat.mock.calls[0];
+      const messages = chatCall[0].messages;
+      const systemMessage = messages.find((m: { role: string }) => m.role === "system");
+      expect(systemMessage.content).toContain("consecutive");
+    });
+
+    it("hasLowQualityProps returns true for MetricCard value=0 without visualData", () => {
+      const segment = sampleScript.segments[0]; // no visualData
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).hasLowQualityProps("MetricCard", { value: 0, label: "Test" }, segment);
+      expect(result).toBe(true);
+    });
+
+    it("hasLowQualityProps returns false for MetricCard value=0 WITH metric visualData", () => {
+      const segment = { ...sampleScript.segments[2] }; // has metric visualData
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).hasLowQualityProps("MetricCard", { value: 0, label: "Test" }, segment);
+      expect(result).toBe(false);
+    });
+
+    it("hasLowQualityProps returns true for FeatureCard with empty description", () => {
+      const segment = sampleScript.segments[0];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).hasLowQualityProps("FeatureCard", { icon: "zap", title: "Test", description: "" }, segment);
+      expect(result).toBe(true);
+    });
+
+    it("select replaces low-quality props with fallback", async () => {
+      const sceneListWithZeroMetric = {
+        scenes: [
+          {
+            segmentIndex: 0,
+            componentName: "MetricCard",
+            props: { value: 0, label: "Test" },
+          },
+        ],
+      };
+
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(sceneListWithZeroMetric));
+
+      mocks.getCatalogEntry.mockImplementation((name: string) => {
+        if (name === "MetricCard") return metricCardEntry;
+        return undefined;
+      });
+
+      const result = await selector.select(sampleScript);
+
+      // Should replace value=0 with fallback props (text-based since no visualData on segment 0)
+      expect(result.scenes[0].props.label).not.toBe("Test");
+      expect(result.scenes[0].componentName).toBe("MetricCard");
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Component diversity enforcement (VISUAL-03)
+  // -------------------------------------------------------------------------
+
+  describe("component diversity enforcement", () => {
+    it("enforceDiversity replaces consecutive duplicates", () => {
+      const scenes = [
+        { segmentIndex: 0, componentName: "MetricCard", props: { value: 99 } },
+        { segmentIndex: 1, componentName: "MetricCard", props: { value: 50 } },
+        { segmentIndex: 2, componentName: "HeroTitle", props: { title: "Test" } },
+      ];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).enforceDiversity(scenes, sampleScript);
+      expect(result[0].componentName).toBe("MetricCard");
+      expect(result[1].componentName).toBe("MetricRow");
+      expect(result[2].componentName).toBe("HeroTitle");
+    });
+
+    it("enforceDiversity leaves non-duplicate scenes unchanged", () => {
+      const scenes = [
+        { segmentIndex: 0, componentName: "HeroTitle", props: {} },
+        { segmentIndex: 1, componentName: "CodeTerminal", props: {} },
+        { segmentIndex: 2, componentName: "MetricCard", props: {} },
+      ];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).enforceDiversity(scenes, sampleScript);
+      expect(result[0].componentName).toBe("HeroTitle");
+      expect(result[1].componentName).toBe("CodeTerminal");
+      expect(result[2].componentName).toBe("MetricCard");
+    });
+
+    it("enforceDiversity handles triple duplicates", () => {
+      const scenes = [
+        { segmentIndex: 0, componentName: "FeatureCard", props: {} },
+        { segmentIndex: 1, componentName: "FeatureCard", props: {} },
+        { segmentIndex: 2, componentName: "FeatureCard", props: {} },
+      ];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private method
+      const result = (selector as any).enforceDiversity(scenes, sampleScript);
+      // First stays, second becomes AnimatedList, third: AnimatedList != FeatureCard so stays
+      expect(result[0].componentName).toBe("FeatureCard");
+      expect(result[1].componentName).toBe("AnimatedList");
+      expect(result[2].componentName).toBe("FeatureCard");
+    });
+
+    it("ALTERNATIVE_COMPONENT_MAP has at least 16 entries", () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- testing private property
+      const map = (selector.constructor as any).ALTERNATIVE_COMPONENT_MAP;
+      expect(Object.keys(map).length).toBeGreaterThanOrEqual(16);
+    });
+
+    it("select produces no consecutive duplicate componentNames", async () => {
+      const sceneListWithDuplicates = {
+        scenes: [
+          { segmentIndex: 0, componentName: "HeroTitle", props: { title: "Intro" } },
+          { segmentIndex: 1, componentName: "CodeTerminal", props: { code: "test" } },
+          { segmentIndex: 2, componentName: "CodeTerminal", props: { code: "test2" } },
+        ],
+      };
+
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(sceneListWithDuplicates));
+
+      mocks.getCatalogEntry.mockImplementation((name: string) => {
+        if (name === "HeroTitle" || name === "CodeTerminal" || name === "TypewriterScene") {
+          return {
+            componentName: name,
+            propsSchema: { parse: vi.fn((p: unknown) => p) },
+            example: {},
+          };
+        }
+        return undefined;
+      });
+
+      const result = await selector.select(sampleScript);
+
+      for (let i = 1; i < result.scenes.length; i++) {
+        expect(result.scenes[i].componentName).not.toBe(result.scenes[i - 1].componentName);
+      }
+    });
   });
 });

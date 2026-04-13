@@ -16,7 +16,7 @@ import { linearTiming } from '@remotion/transitions';
 import { SceneRenderer } from './SceneRenderer';
 import { StyleContext, buildStyleContextValue } from './SceneRenderer';
 import type { StyleTokens, StyleContextValue } from './SceneRenderer';
-import { SubtitleOverlay } from '../components/new';
+import { SubtitleOverlay, SpeakerIndicator } from '../components/new';
 import type { SubtitleWord } from '../components/new';
 
 import type { SceneList } from '../pipeline/schemas/SceneListSchema';
@@ -101,6 +101,7 @@ export interface DynamicVideoProps {
  */
 export const DynamicVideo: React.FC<DynamicVideoProps> = ({
   sceneList,
+  videoScript,
   frameAllocations,
   subtitleData,
   audioPaths,
@@ -160,6 +161,20 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
               />
             )}
 
+            {/* Speaker indicator for podcast segments */}
+            {videoScript.segments[i]?.speaker && videoScript.speakers && (
+              <div style={{ position: 'absolute', bottom: 100, left: 40 }}>
+                <SpeakerIndicator
+                  speaker={videoScript.segments[i].speaker}
+                  speakerName={
+                    videoScript.segments[i].speaker === 'host_male'
+                      ? videoScript.speakers.male
+                      : videoScript.speakers.female
+                  }
+                />
+              </div>
+            )}
+
             {/* Per-scene audio synced to scene timing */}
             {audioPath && (
               <Audio src={staticFile(audioPath)} />
@@ -170,7 +185,7 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
     }
 
     return elements;
-  }, [sceneList, frameAllocations, subtitleData, audioPaths]);
+  }, [sceneList, videoScript, frameAllocations, subtitleData, audioPaths]);
 
   return (
     <StyleContext.Provider value={styleContextValue}>

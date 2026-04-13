@@ -1,6 +1,5 @@
-import { z } from 'zod';
-import { getAudioDurationInSeconds } from '@remotion/media-utils';
-import { staticFile } from 'remotion';
+import { z } from "zod";
+import fs from "node:fs";
 
 // --- Zod Schemas ---
 
@@ -8,18 +7,20 @@ export const SceneConfigSchema = z
   .object({
     id: z.string().min(1),
     audioPath: z.string().nullable(),
+    /** Pre-computed audio duration in seconds (from AudioMixer). Used when available to avoid redundant file reads. */
+    durationSeconds: z.number().optional(),
     minDuration: z.number().min(0.5),
     maxDuration: z.number().min(0.5),
   })
   .refine((config) => config.minDuration <= config.maxDuration, {
-    message: 'minDuration must be less than or equal to maxDuration',
-    path: ['minDuration'],
+    message: "minDuration must be less than or equal to maxDuration",
+    path: ["minDuration"],
   })
   .refine(
-    (config) => config.audioPath === null || !config.audioPath.includes('..'),
+    (config) => config.audioPath === null || !config.audioPath.includes(".."),
     {
       message: 'audioPath must not contain path traversal sequences ("..")',
-      path: ['audioPath'],
+      path: ["audioPath"],
     },
   );
 
@@ -47,8 +48,9 @@ export class TimelineBuilder {
   /**
    * Build frame allocations for a list of scene configs.
    *
-   * Reads audio durations via getAudioDurationInSeconds(), clamps to
-   * min/max bounds, and converts to frame counts using Math.ceil().
+   * Uses pre-computed durationSeconds when available (from AudioMixer),
+   * otherwise reads WAV headers directly. Clamps to min/max bounds
+   * and converts to frame counts using Math.ceil().
    * Falls back to minDuration when audio is null or unreadable.
    *
    * @param configs - Validated scene configurations
@@ -71,10 +73,13 @@ export class TimelineBuilder {
           return { ...config, audioSeconds: null as number | null };
         }
 
+        // Use pre-computed duration when available (from AudioMixer output)
+        if (config.durationSeconds !== undefined && config.durationSeconds > 0) {
+          return { ...config, audioSeconds: config.durationSeconds };
+        }
+
         try {
-          const seconds = await getAudioDurationInSeconds(
-            staticFile(config.audioPath),
-          );
+          const seconds = readWavDuration(config.audioPath);
           return { ...config, audioSeconds: seconds };
         } catch {
           // Fallback to minDuration when audio file is unreadable (T-02-02)
@@ -105,9 +110,7 @@ export class TimelineBuilder {
       0,
     );
     const transitionOverlap =
-      scenes.length > 1
-        ? (scenes.length - 1) * transitionDurationInFrames
-        : 0;
+      scenes.length > 1 ? (scenes.length - 1) * transitionDurationInFrames : 0;
     const totalFrames = Math.max(1, rawTotalFrames - transitionOverlap);
 
     // Step 6: Validate and return
@@ -117,4 +120,35 @@ export class TimelineBuilder {
       totalDurationSeconds: totalFrames / fps,
     });
   }
+}
+
+/**
+ * Read WAV duration by parsing RIFF/WAVE headers.
+ * Searches for the "data" chunk to handle files with metadata chunks.
+ * Works in Node.js (unlike @remotion/media-utils which is browser-only).
+ */
+function readWavDuration(filePath: string): number {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length < 44) return 0;
+
+  const sampleRate = buf.readUInt32LE(24);
+  const channels = buf.readUInt16LE(22);
+  const bitsPerSample = buf.readUInt16LE(34);
+  const bytesPerSample = bitsPerSample / 8;
+
+  if (sampleRate === 0 || channels === 0 || bytesPerSample === 0) return 0;
+
+  // Search for "data" chunk — FFmpeg may insert LIST/metadata chunks
+  let offset = 12;
+  while (offset < buf.length - 8) {
+    const chunkId = buf.toString("ascii", offset, offset + 4);
+    const chunkSize = buf.readUInt32LE(offset + 4);
+    if (chunkId === "data") {
+      return chunkSize / (sampleRate * channels * bytesPerSample);
+    }
+    offset += 8 + chunkSize;
+    if (offset % 2 !== 0) offset++;
+  }
+
+  return 0;
 }

@@ -67,6 +67,8 @@ describe("AudioMixer", () => {
       const result = await mixer.mix({
         voiceoverPath: "/tmp/voiceover.wav",
         outputPath: "/tmp/output.wav",
+        fadeInDuration: 0,
+        fadeOutDuration: 0,
       });
 
       // Should call execFile with ffmpeg
@@ -117,6 +119,8 @@ describe("AudioMixer", () => {
         voiceoverPath: "/tmp/voiceover.wav",
         bgmPath: "/tmp/bgm.mp3",
         outputPath: "/tmp/output.wav",
+        fadeInDuration: 0,
+        fadeOutDuration: 0,
       });
 
       const args: string[] = mockExecFile.mock.calls[0][1];
@@ -160,6 +164,8 @@ describe("AudioMixer", () => {
         bgmPath: "/tmp/bgm.mp3",
         sfxPaths: ["/tmp/whoosh.wav"],
         outputPath: "/tmp/output.wav",
+        fadeInDuration: 0,
+        fadeOutDuration: 0,
       });
 
       const args: string[] = mockExecFile.mock.calls[0][1];
@@ -258,6 +264,8 @@ describe("AudioMixer", () => {
         bgmPath: "/tmp/bgm.mp3",
         outputPath: "/tmp/output.wav",
         ducking: { bgmVolume: 0.2, threshold: "-30dB", ratio: 8 },
+        fadeInDuration: 0,
+        fadeOutDuration: 0,
       });
 
       const args: string[] = mockExecFile.mock.calls[0][1];
@@ -266,6 +274,119 @@ describe("AudioMixer", () => {
       expect(filterComplex).toContain("volume=0.2");
       expect(filterComplex).toContain("threshold=-30dB");
       expect(filterComplex).toContain("ratio=8");
+    });
+  });
+
+  describe("fade-in/fade-out transitions", () => {
+    function setupFakeWav(durationSeconds = 2) {
+      // 2 seconds of 48kHz mono 16-bit audio
+      const dataSize = 48000 * durationSeconds * 2;
+      const fakeWav = Buffer.alloc(44 + dataSize);
+      fakeWav.write("RIFF", 0);
+      fakeWav.write("WAVE", 8);
+      fakeWav.write("fmt ", 12);
+      fakeWav.writeUInt32LE(16, 16);
+      fakeWav.writeUInt16LE(1, 20); // PCM
+      fakeWav.writeUInt16LE(1, 22); // mono
+      fakeWav.writeUInt32LE(48000, 24); // sample rate
+      fakeWav.writeUInt16LE(2, 32); // block align
+      fakeWav.writeUInt16LE(16, 34); // bits per sample
+      fakeWav.write("data", 36);
+      fakeWav.writeUInt32LE(dataSize, 40);
+      mockReadFileSync.mockReturnValue(fakeWav);
+    }
+
+    function setupExecFileSuccess() {
+      mockExecFile.mockImplementationOnce(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          callback: (err: null | Error) => void,
+        ) => {
+          callback(null);
+        },
+      );
+    }
+
+    function getFilterComplex(): string {
+      const args: string[] = mockExecFile.mock.calls[0][1];
+      return args[args.indexOf("-filter_complex") + 1];
+    }
+
+    it("applies afade filter for fade-in and fade-out by default (0.3s each)", async () => {
+      setupFakeWav();
+      setupExecFileSuccess();
+
+      await mixer.mix({
+        voiceoverPath: "/tmp/voiceover.wav",
+        outputPath: "/tmp/output.wav",
+      });
+
+      const filter = getFilterComplex();
+      expect(filter).toContain("afade=t=in:st=0:d=0.3");
+      expect(filter).toContain("afade=t=out");
+    });
+
+    it("skips fade-in when fadeInDuration is 0", async () => {
+      setupFakeWav();
+      setupExecFileSuccess();
+
+      await mixer.mix({
+        voiceoverPath: "/tmp/voiceover.wav",
+        outputPath: "/tmp/output.wav",
+        fadeInDuration: 0,
+      });
+
+      const filter = getFilterComplex();
+      expect(filter).not.toContain("afade=t=in");
+      expect(filter).toContain("afade=t=out");
+    });
+
+    it("skips fade-out when fadeOutDuration is 0", async () => {
+      setupFakeWav();
+      setupExecFileSuccess();
+
+      await mixer.mix({
+        voiceoverPath: "/tmp/voiceover.wav",
+        outputPath: "/tmp/output.wav",
+        fadeOutDuration: 0,
+      });
+
+      const filter = getFilterComplex();
+      expect(filter).toContain("afade=t=in");
+      expect(filter).not.toContain("afade=t=out");
+    });
+
+    it("skips all fade when both durations are 0", async () => {
+      setupFakeWav();
+      setupExecFileSuccess();
+
+      await mixer.mix({
+        voiceoverPath: "/tmp/voiceover.wav",
+        outputPath: "/tmp/output.wav",
+        fadeInDuration: 0,
+        fadeOutDuration: 0,
+      });
+
+      const filter = getFilterComplex();
+      expect(filter).not.toContain("afade");
+    });
+
+    it("uses custom fade durations when specified", async () => {
+      setupFakeWav();
+      setupExecFileSuccess();
+
+      await mixer.mix({
+        voiceoverPath: "/tmp/voiceover.wav",
+        outputPath: "/tmp/output.wav",
+        fadeInDuration: 0.5,
+        fadeOutDuration: 1.0,
+      });
+
+      const filter = getFilterComplex();
+      expect(filter).toContain("d=0.5");
+      expect(filter).toContain("d=1");
     });
   });
 });

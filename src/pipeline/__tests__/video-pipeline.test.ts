@@ -323,7 +323,7 @@ describe("VideoPipeline", () => {
     // Should have at least one progress message per stage
     expect(progressMessages.length).toBeGreaterThan(0);
     // First message should mention Stage 1
-    expect(progressMessages[0]).toContain("[1/7]");
+    expect(progressMessages[0]).toContain("[1/8]");
   });
 
   // -------------------------------------------------------------------------
@@ -469,6 +469,126 @@ describe("VideoPipeline", () => {
       });
 
       expect(result.outputPath).toMatch(/\.mp4$/);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Audio Mixing stage tests
+  // -------------------------------------------------------------------------
+
+  it("Audio Mix stage is called when bgmPath is provided", async () => {
+    const config = createTestConfig({
+      pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+    });
+
+    const pipeline = new VideoPipeline(config);
+
+    await pipeline.run({
+      topic: "bgm-test",
+      projectDir: path.join(tmpDir, "bgm-project"),
+      bgmPath: "/tmp/bgm.mp3",
+    });
+
+    // Verify the Audio Mix stage completed
+    const audioMixStage = (await pipeline.run({
+      topic: "bgm-test-2",
+      projectDir: path.join(tmpDir, "bgm-project-2"),
+      bgmPath: "/tmp/bgm.mp3",
+    })).stages[3];
+
+    expect(audioMixStage.name).toBe("Audio Mixing");
+    expect(audioMixStage.status).toBe("completed");
+  });
+
+  it("Audio Mix stage produces mixed.json artifact", async () => {
+    const config = createTestConfig({
+      pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+    });
+
+    const pipeline = new VideoPipeline(config);
+
+    const result = await pipeline.run({
+      topic: "mix-artifact-test",
+      projectDir: path.join(tmpDir, "mix-artifact-project"),
+    });
+
+    // Audio Mix stage should have completed and produced mixed.json
+    const audioMixStage = result.stages[3];
+    expect(audioMixStage.name).toBe("Audio Mixing");
+    expect(audioMixStage.status).toBe("completed");
+    expect(audioMixStage.artifactPath).toContain("mixed.json");
+
+    // mixed.json should exist on disk
+    expect(fs.existsSync(audioMixStage.artifactPath!)).toBe(true);
+  });
+
+  // -------------------------------------------------------------------------
+  // Speaker-based voice routing tests
+  // -------------------------------------------------------------------------
+
+  describe("speaker-based voice routing", () => {
+    it("handles script with host_male speaker without errors", async () => {
+      const projectDir = path.join(tmpDir, "male-speaker-test");
+      fs.mkdirSync(path.join(projectDir, "audio"), { recursive: true });
+      fs.writeFileSync(path.join(projectDir, "script.json"), JSON.stringify({
+        title: "Male Speaker Test",
+        topic: "male-speaker-test",
+        segments: [
+          { narration: "Hello from male host", visualDescription: "Scene", durationHint: 5, segmentType: "intro", speaker: "host_male" },
+          { narration: "More from male", visualDescription: "Scene 2", durationHint: 5, segmentType: "code", speaker: "host_male" },
+        ],
+      }), "utf-8");
+
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+      const pipeline = new VideoPipeline(config);
+      const result = await pipeline.run({ topic: "male-speaker-test", projectDir });
+
+      expect(result.stages[1].name).toBe("TTS Synthesis");
+      expect(result.stages[1].status).toBe("completed");
+    });
+
+    it("handles script with alternating speakers without errors", async () => {
+      const projectDir = path.join(tmpDir, "alt-speaker-test");
+      fs.mkdirSync(path.join(projectDir, "audio"), { recursive: true });
+      fs.writeFileSync(path.join(projectDir, "script.json"), JSON.stringify({
+        title: "Alternating Speaker Test",
+        topic: "alt-speaker-test",
+        segments: [
+          { narration: "Male opening", visualDescription: "Scene", durationHint: 5, segmentType: "intro", speaker: "host_male" },
+          { narration: "Female response", visualDescription: "Scene 2", durationHint: 5, segmentType: "code", speaker: "host_female" },
+          { narration: "Male closing", visualDescription: "Scene 3", durationHint: 5, segmentType: "summary", speaker: "host_male" },
+        ],
+      }), "utf-8");
+
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+      const pipeline = new VideoPipeline(config);
+      const result = await pipeline.run({ topic: "alt-speaker-test", projectDir });
+
+      expect(result.stages[1].status).toBe("completed");
+    });
+
+    it("handles script without speaker field (backward compatibility)", async () => {
+      const projectDir = path.join(tmpDir, "no-speaker-test");
+      fs.mkdirSync(path.join(projectDir, "audio"), { recursive: true });
+      fs.writeFileSync(path.join(projectDir, "script.json"), JSON.stringify({
+        title: "No Speaker Test",
+        topic: "no-speaker-test",
+        segments: [
+          { narration: "Standard narration", visualDescription: "Scene", durationHint: 5, segmentType: "intro" },
+        ],
+      }), "utf-8");
+
+      const config = createTestConfig({
+        pipeline: { outputDir: tmpDir, audioDir: path.join(tmpDir, "audio"), videoDir: tmpDir },
+      });
+      const pipeline = new VideoPipeline(config);
+      const result = await pipeline.run({ topic: "no-speaker-test", projectDir });
+
+      expect(result.stages[1].status).toBe("completed");
     });
   });
 });

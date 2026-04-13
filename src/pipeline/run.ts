@@ -7,6 +7,9 @@
  *   npx tsx src/pipeline/run.ts --topic "TypeScript generics" --output ./my-project
  *   npx tsx src/pipeline/run.ts --topic "Short clip" --profile 1080p-portrait
  *   npx tsx src/pipeline/run.ts --topic "WebM export" --format webm
+ *   npx tsx src/pipeline/run.ts --topic "Hermes Agent" --source ./hermes-report.md
+ *   npx tsx src/pipeline/run.ts --topic "Hermes Agent" --source-url https://example.com/doc
+ *   npx tsx src/pipeline/run.ts --topic "Guide" --bgm ./assets/bgm.mp3
  *   npx tsx src/pipeline/run.ts --list-profiles
  *   npx tsx src/pipeline/run.ts --benchmark --profile 1080p-landscape
  *   npx tsx src/pipeline/run.ts --benchmark --benchmark-output report.md
@@ -19,6 +22,8 @@
  *   --segments           (optional) Target number of script segments
  *   --profile            (optional) Render profile name (e.g. "1080p-portrait", "4k-landscape")
  *   --format             (optional) Output format shorthand: mp4, webm, gif
+ *   --source             (optional) Path to a source document file to base the script on
+ *   --source-url         (optional) URL to fetch source document content from
  *   --list-profiles      (optional) List all available render profiles and exit
  *   --benchmark          (optional) Run render performance benchmark
  *   --benchmark-output   (optional) Write benchmark report to file (default: stdout)
@@ -48,6 +53,10 @@ interface ParsedArgs {
   listProfiles?: boolean;
   benchmark?: boolean;
   benchmarkOutput?: string;
+  source?: string;
+  sourceUrl?: string;
+  bgm?: string;
+  podcast?: boolean;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -77,6 +86,18 @@ function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--format":
         args.format = argv[++i];
+        break;
+      case "--source":
+        args.source = argv[++i];
+        break;
+      case "--source-url":
+        args.sourceUrl = argv[++i];
+        break;
+      case "--bgm":
+        args.bgm = argv[++i];
+        break;
+      case "--podcast":
+        args.podcast = true;
         break;
       case "--list-profiles":
         args.listProfiles = true;
@@ -116,6 +137,10 @@ function printUsage(): void {
       "  --segments <number>    Target number of script segments",
       "  --profile <name>       Render profile (e.g. 1080p-portrait, 4k-landscape)",
       "  --format <format>      Output format shorthand: mp4, webm, gif",
+      "  --source <path>        Path to source document for script generation",
+      "  --source-url <url>     URL to fetch source document from",
+      "  --bgm <path>           Path to background music file (MP3/WAV)",
+      "  --podcast              Generate podcast-style dual-host conversation script",
       "  --list-profiles        List all available render profiles",
       "  --benchmark            Run render performance benchmark",
       "  --benchmark-output <path> Write benchmark report to file (default: stdout)",
@@ -271,7 +296,36 @@ async function main(): Promise<void> {
     forceRestart: args.force,
     segmentCount: args.segments,
     renderProfile,
+    bgmPath: args.bgm,
+    podcastMode: args.podcast,
   };
+
+  // Load source content from file or URL
+  if (args.source) {
+    const fs = await import("node:fs");
+    const srcPath = args.source;
+    if (!fs.existsSync(srcPath)) {
+      process.stderr.write(`Error: Source file not found: ${srcPath}\n`);
+      process.exit(1);
+    }
+    config.sourceContent = fs.readFileSync(srcPath, "utf-8");
+    process.stderr.write(`Source document loaded from: ${srcPath} (${config.sourceContent.length} chars)\n`);
+  } else if (args.sourceUrl) {
+    process.stderr.write(`Fetching source document from: ${args.sourceUrl}\n`);
+    try {
+      const resp = await fetch(args.sourceUrl);
+      if (!resp.ok) {
+        process.stderr.write(`Error: Failed to fetch source URL: ${resp.status} ${resp.statusText}\n`);
+        process.exit(1);
+      }
+      config.sourceContent = await resp.text();
+      process.stderr.write(`Source document fetched (${config.sourceContent.length} chars)\n`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      process.stderr.write(`Error fetching source URL: ${msg}\n`);
+      process.exit(1);
+    }
+  }
 
   process.stderr.write(`ContentFlow Pipeline: "${config.topic}"\n`);
   process.stderr.write(`Style: ${config.style ?? "apple-tech"}\n`);

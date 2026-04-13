@@ -32,6 +32,10 @@ export interface MixConfig {
   outputPath: string;
   /** Optional ducking configuration overrides */
   ducking?: Partial<DuckingConfig>;
+  /** Fade-in duration in seconds (0 = no fade, default 0.3) */
+  fadeInDuration?: number;
+  /** Fade-out duration in seconds (0 = no fade, default 0.3) */
+  fadeOutDuration?: number;
 }
 
 /**
@@ -76,9 +80,7 @@ export class AudioMixer {
   async mix(config: MixConfig): Promise<MixResult> {
     // Validate inputs
     if (!fs.existsSync(config.voiceoverPath)) {
-      throw new Error(
-        `Voiceover file not found: ${config.voiceoverPath}`,
-      );
+      throw new Error(`Voiceover file not found: ${config.voiceoverPath}`);
     }
 
     if (config.outputPath.includes("..")) {
@@ -106,9 +108,7 @@ export class AudioMixer {
       inputs.push(config.bgmPath);
 
       // [1:a]volume=bgmVolume[bgm]
-      filterParts.push(
-        `[1:a]volume=${duck.bgmVolume}[bgm]`,
-      );
+      filterParts.push(`[1:a]volume=${duck.bgmVolume}[bgm]`);
 
       // [0:a][bgm]sidechaincompress=threshold:ratio:attack:release[mixed]
       filterParts.push(
@@ -128,14 +128,29 @@ export class AudioMixer {
         .map((_, i) => `[${1 + bgmOffset + i}:a]`)
         .join("");
 
-      const totalInputs =
-        (config.bgmPath ? 2 : 1) + config.sfxPaths.length;
+      const totalInputs = (config.bgmPath ? 2 : 1) + config.sfxPaths.length;
 
       filterParts.push(
         `[${currentLabel}]${sfxLabels}amix=inputs=${totalInputs}:duration=first[out]`,
       );
 
       currentLabel = "out";
+    }
+
+    // Apply fade-in/fade-out transitions
+    const fadeIn = config.fadeInDuration ?? 0.3;
+    const fadeOut = config.fadeOutDuration ?? 0.3;
+
+    if (fadeIn > 0) {
+      filterParts.push(`[${currentLabel}]afade=t=in:st=0:d=${fadeIn}[faded_in]`);
+      currentLabel = "faded_in";
+    }
+
+    if (fadeOut > 0) {
+      const voiceDuration = this.estimateWavDuration(config.voiceoverPath);
+      const fadeOutStart = Math.max(0, voiceDuration - fadeOut);
+      filterParts.push(`[${currentLabel}]afade=t=out:st=${fadeOutStart}:d=${fadeOut}[faded_out]`);
+      currentLabel = "faded_out";
     }
 
     // Build FFmpeg command arguments
@@ -184,7 +199,6 @@ export class AudioMixer {
     const buf = fs.readFileSync(filePath);
     if (buf.length < 44) return 0;
 
-    const dataSize = buf.readUInt32LE(40);
     const sampleRate = buf.readUInt32LE(24);
     const channels = buf.readUInt16LE(22);
     const bitsPerSample = buf.readUInt16LE(34);
@@ -192,6 +206,20 @@ export class AudioMixer {
 
     if (sampleRate === 0 || channels === 0 || bytesPerSample === 0) return 0;
 
-    return dataSize / (sampleRate * channels * bytesPerSample);
+    // Search for "data" chunk — FFmpeg may insert LIST/metadata chunks
+    // between fmt and data, so data is not always at offset 40
+    let offset = 12; // skip RIFF header
+    while (offset < buf.length - 8) {
+      const chunkId = buf.toString("ascii", offset, offset + 4);
+      const chunkSize = buf.readUInt32LE(offset + 4);
+      if (chunkId === "data") {
+        return chunkSize / (sampleRate * channels * bytesPerSample);
+      }
+      // Move to next chunk (chunks are word-aligned)
+      offset += 8 + chunkSize;
+      if (offset % 2 !== 0) offset++;
+    }
+
+    return 0;
   }
 }

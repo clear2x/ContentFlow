@@ -81,5 +81,8 @@ export type { LightLeakOverlayProps } from "./LightLeakOverlay";
 export { LottieAnimation } from "./LottieAnimation";
 export type { LottieAnimationProps } from "./LottieAnimation";
 
+// 说话人指示器
+export { SpeakerIndicator } from "./SpeakerIndicator";
+
 // 图标库
 export * from "./Icons";

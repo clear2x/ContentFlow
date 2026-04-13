@@ -42,10 +42,11 @@ describe("ScriptGenerator", () => {
         segmentType: "code",
       },
       {
-        narration: "\u603B\u7ED3\u4E00\u4E0B Ollama \u7684\u6838\u5FC3\u4F18\u52BF\u3002",
-        visualDescription: "Feature list with check animations",
-        durationHint: 8,
-        segmentType: "summary",
+        narration: "Ollama 支持 99% 的准确率",
+        visualDescription: "Large accuracy metric",
+        durationHint: 10,
+        segmentType: "metric",
+        visualData: { kind: "metric", label: "Accuracy", value: 99, suffix: "%" },
       },
     ],
   };
@@ -166,6 +167,84 @@ describe("ScriptGenerator", () => {
         (m: { role: string }) => m.role === "system"
       );
       expect(systemMessage.content).toContain("5 segments");
+    });
+  });
+
+  describe("visualData schema", () => {
+    it("accepts valid script with visualData fields", () => {
+      const script = {
+        title: "Test",
+        topic: "Test",
+        segments: [
+          { narration: "A metric", visualDescription: "metric display", durationHint: 5, segmentType: "metric",
+            visualData: { kind: "metric", label: "Accuracy", value: 99, suffix: "%" } },
+        ],
+      };
+      const result = VideoScriptSchema.parse(script);
+      expect(result.segments[0].visualData?.kind).toBe("metric");
+      expect((result.segments[0].visualData as { kind: "metric"; label: string; value: number; suffix?: string }).value).toBe(99);
+    });
+
+    it("accepts valid script without visualData fields", () => {
+      const script = {
+        title: "Test",
+        topic: "Test",
+        segments: [
+          { narration: "Hello", visualDescription: "intro", durationHint: 5, segmentType: "intro" },
+        ],
+      };
+      const result = VideoScriptSchema.parse(script);
+      expect(result.segments[0].visualData).toBeUndefined();
+    });
+  });
+
+  describe("system prompt content", () => {
+    it("contains 300-600 seconds target for non-podcast mode", () => {
+      const prompt = generator.buildSystemPrompt({});
+      expect(prompt).toContain("300-600");
+    });
+
+    it("contains visualData instruction", () => {
+      const prompt = generator.buildSystemPrompt({});
+      expect(prompt).toContain("visualData");
+      expect(prompt).toContain("metric");
+    });
+
+    it("contains depth instruction", () => {
+      const prompt = generator.buildSystemPrompt({});
+      expect(prompt).toContain("concrete examples");
+    });
+  });
+
+  describe("buildUserPrompt source content", () => {
+    it("includes source content with document markers", () => {
+      const prompt = generator.buildUserPrompt("React Hooks", "# React Hooks Guide\n\nHooks are functions...");
+      expect(prompt).toContain("BEGIN SOURCE DOCUMENT");
+      expect(prompt).toContain("React Hooks Guide");
+      expect(prompt).toContain("Hooks are functions");
+      expect(prompt).toContain("END SOURCE DOCUMENT");
+      expect(prompt).toContain("Do NOT invent or fabricate");
+    });
+
+    it("without source content returns simple topic prompt", () => {
+      const prompt = generator.buildUserPrompt("Ollama Guide");
+      expect(prompt).not.toContain("BEGIN SOURCE DOCUMENT");
+      expect(prompt).toContain("Ollama Guide");
+    });
+
+    it("generate passes sourceContent to LLM in user message", async () => {
+      mocks.chat.mockResolvedValueOnce(JSON.stringify(validScriptJson));
+      await generator.generate("React Hooks", { sourceContent: "# Guide\n\nContent here" });
+      const chatCall = mocks.chat.mock.calls[0];
+      const messages = chatCall[0].messages;
+      const userMessage = messages.find((m: { role: string }) => m.role === "user");
+      expect(userMessage.content).toContain("BEGIN SOURCE DOCUMENT");
+      expect(userMessage.content).toContain("Content here");
+    });
+
+    it("sourceContent with empty string is treated as no source", () => {
+      const prompt = generator.buildUserPrompt("Topic", "  ");
+      expect(prompt).not.toContain("BEGIN SOURCE DOCUMENT");
     });
   });
 });

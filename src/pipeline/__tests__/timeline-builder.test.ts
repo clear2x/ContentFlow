@@ -1,26 +1,29 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   TimelineBuilder,
   SceneConfigSchema,
   type SceneConfig,
 } from "../TimelineBuilder";
 
-// Mock getAudioDurationInSeconds to avoid real file I/O in unit tests
-vi.mock("@remotion/media-utils", () => ({
-  getAudioDurationInSeconds: vi.fn(),
+// Mock fs to avoid real file I/O in tests
+const { mockReadFileSync } = vi.hoisted(() => ({
+  mockReadFileSync: vi.fn(),
 }));
-
-vi.mock("remotion", () => ({
-  staticFile: (path: string) => path,
-}));
-
-import { getAudioDurationInSeconds } from "@remotion/media-utils";
-
-const mockedGetAudioDuration = vi.mocked(getAudioDurationInSeconds);
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...actual,
+    readFileSync: mockReadFileSync,
+  };
+});
 
 describe("TimelineBuilder", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Default: readFileSync throws (simulates missing file)
+    mockReadFileSync.mockImplementation(() => {
+      throw new Error("ENOENT");
+    });
   });
 
   describe("build()", () => {
@@ -39,18 +42,10 @@ describe("TimelineBuilder", () => {
       expect(result.scenes[1].audioDurationSeconds).toBeNull();
     });
 
-    it("reads audio duration and allocates proportional frames using Math.ceil", async () => {
-      mockedGetAudioDuration.mockResolvedValueOnce(2.5); // hero: 2.5s
-      mockedGetAudioDuration.mockResolvedValueOnce(5.1); // features: 5.1s
-
+    it("uses pre-computed durationSeconds when provided", async () => {
       const configs: SceneConfig[] = [
-        { id: "hero", audioPath: "hero.wav", minDuration: 1, maxDuration: 10 },
-        {
-          id: "features",
-          audioPath: "features.wav",
-          minDuration: 1,
-          maxDuration: 15,
-        },
+        { id: "hero", audioPath: "hero.wav", durationSeconds: 2.5, minDuration: 1, maxDuration: 10 },
+        { id: "features", audioPath: "features.wav", durationSeconds: 5.1, minDuration: 1, maxDuration: 15 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30);
@@ -61,20 +56,38 @@ describe("TimelineBuilder", () => {
       expect(result.scenes[1].audioDurationSeconds).toBe(5.1);
     });
 
-    it("clamps audio duration to min/max bounds", async () => {
-      // Audio shorter than minDuration -> uses minDuration
-      mockedGetAudioDuration.mockResolvedValueOnce(0.3); // below min 2
-      // Audio longer than maxDuration -> uses maxDuration
-      mockedGetAudioDuration.mockResolvedValueOnce(20); // above max 10
+    it("reads WAV header when durationSeconds not provided", async () => {
+      // Mock a WAV file: 44+ bytes with data chunk at offset 40
+      const wavBuf = Buffer.alloc(68);
+      wavBuf.write("RIFF", 0, "ascii");        // 0-3
+      wavBuf.writeUInt32LE(60, 4);               // 4-7: file size
+      wavBuf.write("WAVE", 8, "ascii");        // 8-11
+      wavBuf.write("fmt ", 12, "ascii");       // 12-15
+      wavBuf.writeUInt32LE(16, 16);             // 16-19: fmt chunk size
+      wavBuf.writeUInt16LE(1, 20);              // 20-21: PCM
+      wavBuf.writeUInt16LE(2, 22);              // 22-23: stereo
+      wavBuf.writeUInt32LE(48000, 24);          // 24-27: 48kHz
+      wavBuf.writeUInt32LE(57600, 28);           // 28-31: byte rate
+      wavBuf.writeUInt16LE(2, 32);              // 32-33: block align
+      wavBuf.writeUInt16LE(16, 34);             // 34-35: bits per sample
+      wavBuf.write("data", 36, "ascii");       // 36-39
+      wavBuf.writeUInt32LE(16, 40);              // 40-43: data chunk size (16 bytes = 0.5s at 48kHz stereo 16-bit)
+      mockReadFileSync.mockReturnValue(wavBuf);
 
       const configs: SceneConfig[] = [
-        {
-          id: "short",
-          audioPath: "short.wav",
-          minDuration: 2,
-          maxDuration: 10,
-        },
-        { id: "long", audioPath: "long.wav", minDuration: 2, maxDuration: 10 },
+        { id: "test", audioPath: "test.wav", minDuration: 0.5, maxDuration: 10 },
+      ];
+
+      const result = await TimelineBuilder.build(configs, 30);
+
+      // 16 bytes / (48000 * 2 * 2) = 0.0000833s — clamped to minDuration 0.5
+      expect(result.scenes[0].durationInFrames).toBe(Math.ceil(0.5 * 30)); // 15
+    });
+
+    it("clamps audio duration to min/max bounds", async () => {
+      const configs: SceneConfig[] = [
+        { id: "short", audioPath: "short.wav", durationSeconds: 0.3, minDuration: 2, maxDuration: 10 },
+        { id: "long", audioPath: "long.wav", durationSeconds: 20, minDuration: 2, maxDuration: 10 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30);
@@ -83,19 +96,17 @@ describe("TimelineBuilder", () => {
       expect(result.scenes[1].durationInFrames).toBe(Math.ceil(10 * 30)); // 300 (max)
     });
 
-    it("falls back to minDuration when audio file is missing (no throw)", async () => {
-      mockedGetAudioDuration.mockRejectedValueOnce(new Error("ENOENT"));
-
+    it("falls back to minDuration when durationSeconds is 0 and audio file missing", async () => {
       const configs: SceneConfig[] = [
         {
           id: "missing",
           audioPath: "nonexistent.wav",
+          durationSeconds: 0,
           minDuration: 3,
           maxDuration: 10,
         },
       ];
 
-      // Should NOT throw
       const result = await TimelineBuilder.build(configs, 30);
 
       expect(result.scenes).toHaveLength(1);
@@ -122,12 +133,9 @@ describe("TimelineBuilder", () => {
 
   describe("totalFrames consistency", () => {
     it("totalFrames equals sum of all scene durationInFrames minus transition overlap", async () => {
-      mockedGetAudioDuration.mockResolvedValueOnce(4);
-      mockedGetAudioDuration.mockResolvedValueOnce(5);
-
       const configs: SceneConfig[] = [
-        { id: "a", audioPath: "a.wav", minDuration: 1, maxDuration: 10 },
-        { id: "b", audioPath: "b.wav", minDuration: 1, maxDuration: 10 },
+        { id: "a", audioPath: "a.wav", durationSeconds: 4, minDuration: 1, maxDuration: 10 },
+        { id: "b", audioPath: "b.wav", durationSeconds: 5, minDuration: 1, maxDuration: 10 },
       ];
 
       const result = await TimelineBuilder.build(configs, 30, 0);
@@ -198,6 +206,16 @@ describe("TimelineBuilder", () => {
         SceneConfigSchema.safeParse({
           id: "ok",
           audioPath: null,
+          minDuration: 3,
+          maxDuration: 10,
+        }).success,
+      ).toBe(true);
+      // config with durationSeconds passes
+      expect(
+        SceneConfigSchema.safeParse({
+          id: "ok",
+          audioPath: null,
+          durationSeconds: 5,
           minDuration: 3,
           maxDuration: 10,
         }).success,

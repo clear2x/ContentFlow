@@ -16,6 +16,10 @@ export interface ScriptGeneratorOptions {
   language?: string;
   /** Restrict segment types to this subset */
   segmentTypes?: SegmentType[];
+  /** Source document content to base the script on (instead of free-form LLM generation) */
+  sourceContent?: string;
+  /** Generate podcast-style script with two alternating speakers */
+  podcastMode?: boolean;
 }
 
 /**
@@ -45,8 +49,14 @@ export class ScriptGenerator {
       "You are a professional tech video script writer.",
       "Always respond with valid JSON matching the VideoScript schema.",
       "Write narration in Chinese (Mandarin). Use English for code-related terms, library names, command names, and technical jargon.",
-      "Each segment durationHint should be 3-15 seconds. Total video should be 60-180 seconds.",
-      "narration should be conversational and engaging, suitable for voiceover. visualDescription should describe what to show on screen.",
+      "Each segment durationHint should be 5-30 seconds. Total video should be 300-600 seconds (5-10 minutes).",
+      "narration should be in-depth and informative. Each segment must contain 3-8 sentences with concrete examples, code snippets, data comparisons, or real-world scenarios. Do NOT write surface-level introductions — show, don't tell. visualDescription should describe what to show on screen.",
+      "When a segment contains structured data, include a 'visualData' field with one of these kinds:",
+      '- { kind: "metric", label: "<label>", value: <number>, suffix: "<unit>" } — for data points, statistics, percentages',
+      '- { kind: "code", language: "<bash|json|javascript|typescript>", code: "<code string>" } — for code demonstrations',
+      '- { kind: "table", headers: ["col1", "col2"], rows: [["val1", "val2"]] } — for comparisons and tabular data',
+      '- { kind: "heading", text: "<heading text>" } — for section titles or key takeaways',
+      "Only include visualData when the segment has actual structured data. Do not force it on every segment.",
     ];
 
     if (options?.targetSegmentCount) {
@@ -61,16 +71,45 @@ export class ScriptGenerator {
       );
     }
 
+    if (options?.podcastMode) {
+      parts.push(
+        "FORMAT: Podcast-style dual-host conversation.",
+        "Two hosts alternate speaking: host_male (男) and host_female (女).",
+        "Each segment's narration MUST start with speaker prefix: 男： for host_male, 女： for host_female.",
+        "Include opinion clashes, follow-up questions, humor, and natural interaction between hosts.",
+        "Each segment MUST have a 'speaker' field set to either 'host_male' or 'host_female'.",
+        "Speakers should alternate — avoid 3+ consecutive segments from the same speaker.",
+        "The top-level object MUST include a 'speakers' field: { \"male\": \"<male host name>\", \"female\": \"<female host name>\" }.",
+        "Choose creative Chinese names for the two hosts.",
+        "For podcast mode, keep 1-3 sentences per segment for natural rhythm, but still include concrete examples and data in the narration.",
+      );
+    }
+
     return parts.join(" ");
   }
 
   /**
-   * Build the user prompt from a topic string.
+   * Build the user prompt from a topic string and optional source content.
    *
+   * When sourceContent is provided, the script is based on that content
+   * rather than letting the LLM freely invent facts.
    * Validates the topic to prevent prompt injection (T-04-01).
    */
-  buildUserPrompt(topic: string): string {
+  buildUserPrompt(topic: string, sourceContent?: string): string {
     this.validateTopic(topic);
+
+    if (sourceContent && sourceContent.trim().length > 0) {
+      return [
+        `Write a tech tutorial video script based on the following document about "${topic}".`,
+        `The script MUST accurately reflect the facts, data, and details from the document below.`,
+        `Do NOT invent or fabricate any information. Only use what is in the document.`,
+        ``,
+        `--- BEGIN SOURCE DOCUMENT ---`,
+        sourceContent,
+        `--- END SOURCE DOCUMENT ---`,
+      ].join("\n");
+    }
+
     return `Write a tech tutorial video script about: ${topic}`;
   }
 
@@ -90,7 +129,7 @@ export class ScriptGenerator {
     options?: ScriptGeneratorOptions
   ): Promise<VideoScript> {
     const systemPrompt = this.buildSystemPrompt(options);
-    const userPrompt = this.buildUserPrompt(topic);
+    const userPrompt = this.buildUserPrompt(topic, options?.sourceContent);
     const format = toJSONSchema(VideoScriptSchema);
 
     // Build initial messages (immutable base)

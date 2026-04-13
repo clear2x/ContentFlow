@@ -77,7 +77,7 @@ describe("TtsService", () => {
         expect.objectContaining({
           method: "POST",
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
 
       // Verify request body contains text, voice, speed
@@ -120,13 +120,10 @@ describe("TtsService", () => {
       });
 
       // Assert
-      expect(mockMkdirSync).toHaveBeenCalledWith(
-        "projects",
-        expect.anything()
-      );
+      expect(mockMkdirSync).toHaveBeenCalledWith("projects", expect.anything());
       expect(mockWriteFileSync).toHaveBeenCalledWith(
         "projects/scene01_voiceover.wav",
-        expect.any(Buffer)
+        expect.any(Buffer),
       );
       expect(result.audioPath).toBe("projects/scene01_voiceover.wav");
     });
@@ -140,7 +137,7 @@ describe("TtsService", () => {
 
       // Act & Assert
       await expect(ollamaService.synthesize("test")).rejects.toThrow(
-        "Ollama does not support TTS audio output"
+        "Ollama does not support TTS audio output",
       );
     });
 
@@ -153,18 +150,18 @@ describe("TtsService", () => {
 
       // Act & Assert
       await expect(edgeService.synthesize("test")).rejects.toThrow(
-        "Edge TTS is not supported"
+        "Edge TTS is not supported",
       );
     });
 
     it("throws error when outputPath contains path traversal", async () => {
       // Act & Assert
       await expect(
-        service.synthesize("test", { outputPath: "../../etc/passwd" })
+        service.synthesize("test", { outputPath: "../../etc/passwd" }),
       ).rejects.toThrow("Path traversal detected");
 
       await expect(
-        service.synthesize("test", { outputPath: "projects/../secret.wav" })
+        service.synthesize("test", { outputPath: "projects/../secret.wav" }),
       ).rejects.toThrow("Path traversal detected");
     });
 
@@ -176,10 +173,10 @@ describe("TtsService", () => {
 
       // Act & Assert
       await expect(service.synthesize("test")).rejects.toThrow(
-        "TTS service unavailable"
+        "TTS service unavailable",
       );
       await expect(service.synthesize("test")).rejects.toThrow(
-        "http://localhost:8000"
+        "http://localhost:8000",
       );
     });
 
@@ -193,7 +190,7 @@ describe("TtsService", () => {
 
       // Act & Assert
       await expect(service.synthesize("test")).rejects.toThrow(
-        "TTS synthesis failed"
+        "TTS synthesis failed",
       );
     });
 
@@ -257,11 +254,11 @@ describe("TtsService", () => {
 function createFakeWavBuffer(
   sampleRate: number,
   channels: number,
-  durationSeconds: number
+  durationSeconds: number,
 ): ArrayBuffer {
   const bytesPerSample = 2; // 16-bit PCM
   const dataSize = Math.floor(
-    sampleRate * channels * bytesPerSample * durationSeconds
+    sampleRate * channels * bytesPerSample * durationSeconds,
   );
   const buffer = new ArrayBuffer(44 + dataSize);
   const view = new DataView(buffer);

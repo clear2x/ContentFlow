@@ -24,7 +24,15 @@ function mockTranscriptionResult(
 ) {
   return {
     systeminfo: "test",
-    model: { type: "test", multilingual: true, vocab: 51864, audio: { ctx: 0, state: 0, head: 0, layer: 0 }, text: { ctx: 0, state: 0, head: 0, layer: 0 }, mels: 0, ftype: 0 },
+    model: {
+      type: "test",
+      multilingual: true,
+      vocab: 51864,
+      audio: { ctx: 0, state: 0, head: 0, layer: 0 },
+      text: { ctx: 0, state: 0, head: 0, layer: 0 },
+      mels: 0,
+      ftype: 0,
+    },
     params: { model: "base", language: "zh", translate: false },
     result: { language: "zh" },
     transcription: items,
@@ -64,7 +72,9 @@ describe("WhisperTranscriber", () => {
         mockTranscriptionResult([
           {
             text: "test",
-            tokens: [{ text: "test", timestamps: { from: "0.50", to: "1.00" } }],
+            tokens: [
+              { text: "test", timestamps: { from: "0.50", to: "1.00" } },
+            ],
           },
         ]),
       );
@@ -101,9 +111,9 @@ describe("WhisperTranscriber", () => {
     it("rejects path traversal in audioPath", async () => {
       const transcriber = new WhisperTranscriber();
 
-      await expect(
-        transcriber.transcribe("../../etc/passwd"),
-      ).rejects.toThrow("Path traversal detected");
+      await expect(transcriber.transcribe("../../etc/passwd")).rejects.toThrow(
+        "Path traversal detected",
+      );
 
       await expect(
         transcriber.transcribe("/tmp/../secret.wav"),
@@ -136,11 +146,15 @@ describe("WhisperTranscriber", () => {
         mockTranscriptionResult([
           {
             text: "first",
-            tokens: [{ text: "first", timestamps: { from: "0.00", to: "0.50" } }],
+            tokens: [
+              { text: "first", timestamps: { from: "0.00", to: "0.50" } },
+            ],
           },
           {
             text: "second",
-            tokens: [{ text: "second", timestamps: { from: "0.60", to: "1.00" } }],
+            tokens: [
+              { text: "second", timestamps: { from: "0.60", to: "1.00" } },
+            ],
           },
         ]),
       );
@@ -159,7 +173,9 @@ describe("WhisperTranscriber", () => {
           { text: "unclear", tokens: undefined as unknown as [] },
           {
             text: "clear",
-            tokens: [{ text: "clear", timestamps: { from: "0.00", to: "0.30" } }],
+            tokens: [
+              { text: "clear", timestamps: { from: "0.00", to: "0.30" } },
+            ],
           },
         ]),
       );

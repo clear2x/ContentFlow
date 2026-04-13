@@ -1,7 +1,7 @@
-import React from 'react';
-import { AbsoluteFill } from 'remotion';
-import { MetricRow } from '../../../components/new';
-import { COLORS } from '../../../design-system/tokens';
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { MetricRow } from "../../../components/new";
+import { COLORS } from "../../../design-system/tokens";
 
 interface MetricsSceneProps {
   metrics: Array<{
