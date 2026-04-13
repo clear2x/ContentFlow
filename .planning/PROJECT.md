@@ -10,18 +10,15 @@ CreatorOS 是一个基于 Remotion 的 AI 内容生产操作系统。输入一�
 
 Remotion 能力的全面运用 — 把 Remotion 的动画、转场、3D、字幕、图表、文字特效、音频同步等全部能力拉满，封装成可组合的 Skills，建立多风格模板库，让 AI 一键生成专业级视频。
 
-## Current Milestone: v1.1 Polish & Gap Closure
+## Current Milestone: v1.2 Pipeline Audio & Quality Overhaul
 
-**Goal:** Fix all known gaps from v1.0, polish the codebase, and verify the full pipeline works end-to-end.
+**Goal:** 修复管线核心问题，让生成的视频有声音、有深度、有视觉冲击力。
 
 **Target features:**
-- StyleContext integration — connect style tokens to all components so --style produces visually different output
-- TypeScript fixes — resolve DynamicVideo iris() call, transition types, unused imports
-- Studio health check — all compositions load, all demo scenes render without errors
-- Component registry cleanup — consistent catalog, map, and barrel exports
-- E2E pipeline test — full run with Ollama + Kokoro, verify video output
-- Code cleanup — dead code, unused packages, lint warnings
-- Documentation refresh — CLAUDE.md, architecture docs current
+- 音频管线修复 — 修复 TimelineBuilder 的 staticFile 上下文问题，让音频正确同步到视频
+- 双人播客配音 — 实现一男一女交替播报的播客风格 TTS，支持多角色语音分配
+- 内容深度提升 — 扩展脚本生成（更长更详细的脚本），增加总时长到 3-5 分钟
+- 视觉质量优化 — 改善 ComponentSelector 的 props 生成质量，减少 fallback，提升排版效果
 
 ## Requirements
 
@@ -116,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 after v1.0 milestone — starting v1.1 Polish & Gap Closure*
+*Last updated: 2026-04-13 after v1.1 milestone — starting v1.2 Pipeline Audio & Quality Overhaul*
