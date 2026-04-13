@@ -40,7 +40,7 @@
 
 **Milestone Goal:** Fix pipeline core issues so generated videos have correct audio, depth, and visual impact.
 
-- [ ] **Phase 11: Audio Pipeline Fix** - Fix TimelineBuilder staticFile bug, wire AudioMixer, add segment audio transitions
+- [x] **Phase 11: Audio Pipeline Fix** - Fix TimelineBuilder staticFile bug, wire AudioMixer, add segment audio transitions (completed 2026-04-13)
 - [ ] **Phase 12: Podcast Voice System** - Multi-voice TTS with speaker-based voice selection, podcast-style script generation
 - [ ] **Phase 13: Content Depth & Script Enhancement** - Longer scripts (5-10 min), deeper content, source material support, visual data in script schema
 - [ ] **Phase 14: Visual Polish & Speaker UI** - Speaker visual indicator, props quality improvement, component diversity
@@ -59,8 +59,8 @@
 **Plans**: 2 plans
 
 Plans:
-- [ ] 11-01-PLAN.md -- Fix TimelineBuilder staticFile bug + wire AudioMixer into pipeline (AUDIO-01, AUDIO-02)
-- [ ] 11-02-PLAN.md -- Add per-segment fade-in/fade-out transitions via FFmpeg afade (AUDIO-03)
+- [x] 11-01-PLAN.md -- Fix TimelineBuilder staticFile bug + wire AudioMixer into pipeline (AUDIO-01, AUDIO-02)
+- [x] 11-02-PLAN.md -- Add per-segment fade-in/fade-out transitions via FFmpeg afade (AUDIO-03)
 
 ### Phase 12: Podcast Voice System
 **Goal**: Videos feature two alternating speakers with distinct voices in a conversational podcast format
@@ -70,10 +70,11 @@ Plans:
   1. Generated script alternates between two speakers (host_male and host_female) with conversational tone and opinion clashes
   2. TTS audio uses different voices for each speaker (e.g., zf_xiaobei for female, zm_yunjian for male)
   3. Final video has audibly distinct voices between segments, making it clear two people are speaking
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD
+- [ ] 12-01-PLAN.md -- Add speaker field to Segment schema + wire voice routing in pipeline TTS stage (PODCAST-01)
+- [ ] 12-02-PLAN.md -- Add podcast mode to ScriptGenerator + CLI --podcast flag (PODCAST-02)
 
 ### Phase 13: Content Depth & Script Enhancement
 **Goal**: Generated videos run 5-10 minutes with rich, detailed content including examples, code demos, and data comparisons
@@ -116,7 +117,7 @@ Plans:
 | 8. Fix Gaps | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
-| 11. Audio Pipeline Fix | v1.2 | 0/2 | Not started | - |
-| 12. Podcast Voice System | v1.2 | 0/? | Not started | - |
+| 11. Audio Pipeline Fix | v1.2 | 2/2 | Complete | 2026-04-13 |
+| 12. Podcast Voice System | v1.2 | 0/2 | Not started | - |
 | 13. Content Depth & Script Enhancement | v1.2 | 0/? | Not started | - |
 | 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |
