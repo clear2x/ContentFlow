@@ -56,10 +56,11 @@
   2. Background music is mixed into the final video output, with volume ducking during narration
   3. Adjacent audio segments have smooth fade-in/fade-out transitions with no audible clicks or pops
   4. AudioMixer is called as part of the standard pipeline flow (not bypassed)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD
+- [ ] 11-01-PLAN.md -- Fix TimelineBuilder staticFile bug + wire AudioMixer into pipeline (AUDIO-01, AUDIO-02)
+- [ ] 11-02-PLAN.md -- Add per-segment fade-in/fade-out transitions via FFmpeg afade (AUDIO-03)
 
 ### Phase 12: Podcast Voice System
 **Goal**: Videos feature two alternating speakers with distinct voices in a conversational podcast format
@@ -115,7 +116,7 @@ Plans:
 | 8. Fix Gaps | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
-| 11. Audio Pipeline Fix | v1.2 | 0/? | Not started | - |
+| 11. Audio Pipeline Fix | v1.2 | 0/2 | Not started | - |
 | 12. Podcast Voice System | v1.2 | 0/? | Not started | - |
 | 13. Content Depth & Script Enhancement | v1.2 | 0/? | Not started | - |
 | 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |
