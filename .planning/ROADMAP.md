@@ -41,7 +41,7 @@
 **Milestone Goal:** Fix pipeline core issues so generated videos have correct audio, depth, and visual impact.
 
 - [x] **Phase 11: Audio Pipeline Fix** - Fix TimelineBuilder staticFile bug, wire AudioMixer, add segment audio transitions (completed 2026-04-13)
-- [ ] **Phase 12: Podcast Voice System** - Multi-voice TTS with speaker-based voice selection, podcast-style script generation
+- [x] **Phase 12: Podcast Voice System** - Multi-voice TTS with speaker-based voice selection, podcast-style script generation (completed 2026-04-13)
 - [ ] **Phase 13: Content Depth & Script Enhancement** - Longer scripts (5-10 min), deeper content, source material support, visual data in script schema
 - [ ] **Phase 14: Visual Polish & Speaker UI** - Speaker visual indicator, props quality improvement, component diversity
 
@@ -73,8 +73,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 12-01-PLAN.md -- Add speaker field to Segment schema + wire voice routing in pipeline TTS stage (PODCAST-01)
-- [ ] 12-02-PLAN.md -- Add podcast mode to ScriptGenerator + CLI --podcast flag (PODCAST-02)
+- [x] 12-01-PLAN.md -- Add speaker field to Segment schema + wire voice routing in pipeline TTS stage (PODCAST-01)
+- [x] 12-02-PLAN.md -- Add podcast mode to ScriptGenerator + CLI --podcast flag (PODCAST-02)
 
 ### Phase 13: Content Depth & Script Enhancement
 **Goal**: Generated videos run 5-10 minutes with rich, detailed content including examples, code demos, and data comparisons
@@ -85,10 +85,11 @@ Plans:
   2. Script segments contain concrete examples, code snippets, and data points (not just surface-level introductions)
   3. Using --source or --source-url flags successfully pulls external content into the generated script
   4. Script schema includes structured visual data (titles, metric values, code blocks) that downstream components can render directly
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD
+- [ ] 13-01-PLAN.md -- Add visualData schema + enhance ScriptGenerator prompts for depth and length (CONTENT-01, CONTENT-02, CONTENT-03, VISUAL-02)
+- [ ] 13-02-PLAN.md -- Integrate visualData into ComponentSelector for precise props generation (VISUAL-02)
 
 ### Phase 14: Visual Polish & Speaker UI
 **Goal**: Video visuals show who is speaking and display varied, high-quality component layouts with no fallback defaults
@@ -118,6 +119,6 @@ Plans:
 | 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 11. Audio Pipeline Fix | v1.2 | 2/2 | Complete | 2026-04-13 |
-| 12. Podcast Voice System | v1.2 | 0/2 | Not started | - |
-| 13. Content Depth & Script Enhancement | v1.2 | 0/? | Not started | - |
+| 12. Podcast Voice System | v1.2 | 2/2 | Complete | 2026-04-13 |
+| 13. Content Depth & Script Enhancement | v1.2 | 0/2 | Planning complete | - |
 | 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |
