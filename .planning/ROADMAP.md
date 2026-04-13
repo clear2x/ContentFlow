@@ -2,30 +2,31 @@
 
 ## Milestones
 
-- **v1.0 CreatorOS** — Phases 1-7 (shipped 2026-04-12)
-- **v1.1 Polish & Gap Closure** — Phases 8-10 (shipped 2026-04-12)
+- **v1.0 CreatorOS** -- Phases 1-7 (shipped 2026-04-12)
+- **v1.1 Polish & Gap Closure** -- Phases 8-10 (shipped 2026-04-12)
+- **v1.2 Pipeline Audio & Quality Overhaul** -- Phases 11-14 (in progress)
 
 ## Phases
 
 <details>
-<summary>v1.0 CreatorOS (Phases 1-7) — SHIPPED 2026-04-12</summary>
+<summary>v1.0 CreatorOS (Phases 1-7) -- SHIPPED 2026-04-12</summary>
 
-- [x] Phase 1: Foundation (3/3 plans) — completed 2026-04-11
-- [x] Phase 2: Scene Engine (2/2 plans) — completed 2026-04-11
-- [x] Phase 3: Audio Pipeline (4/4 plans) — completed 2026-04-11
-- [x] Phase 4: Intelligence (3/3 plans) — completed 2026-04-12
-- [x] Phase 5: One-Click Pipeline (3/3 plans) — completed 2026-04-12
-- [x] Phase 6: Visual Effects (2/2 plans) — completed 2026-04-12
-- [x] Phase 7: Output (2/2 plans) — completed 2026-04-12
+- [x] Phase 1: Foundation (3/3 plans) -- completed 2026-04-11
+- [x] Phase 2: Scene Engine (2/2 plans) -- completed 2026-04-11
+- [x] Phase 3: Audio Pipeline (4/4 plans) -- completed 2026-04-11
+- [x] Phase 4: Intelligence (3/3 plans) -- completed 2026-04-12
+- [x] Phase 5: One-Click Pipeline (3/3 plans) -- completed 2026-04-12
+- [x] Phase 6: Visual Effects (2/2 plans) -- completed 2026-04-12
+- [x] Phase 7: Output (2/2 plans) -- completed 2026-04-12
 
 </details>
 
 <details>
-<summary>v1.1 Polish & Gap Closure (Phases 8-10) — SHIPPED 2026-04-12</summary>
+<summary>v1.1 Polish & Gap Closure (Phases 8-10) -- SHIPPED 2026-04-12</summary>
 
-- [x] Phase 8: Fix Gaps (1/1 plan) — StyleContext integration, TypeScript fixes, registry consistency
-- [x] Phase 9: Polish (1/1 plan) — ESLint cleanup, documentation refresh
-- [x] Phase 10: Verify (1/1 plan) — Studio health check, E2E pipeline verification
+- [x] Phase 8: Fix Gaps (1/1 plan) -- StyleContext integration, TypeScript fixes, registry consistency
+- [x] Phase 9: Polish (1/1 plan) -- ESLint cleanup, documentation refresh
+- [x] Phase 10: Verify (1/1 plan) -- Studio health check, E2E pipeline verification
 
 **Results:**
 - 21 components migrated to dynamic style tokens (useStyleTokens)
@@ -34,6 +35,71 @@
 - Known issue: @remotion/install-whisper-cpp upstream bug blocks Stage 3
 
 </details>
+
+### v1.2 Pipeline Audio & Quality Overhaul (In Progress)
+
+**Milestone Goal:** Fix pipeline core issues so generated videos have correct audio, depth, and visual impact.
+
+- [ ] **Phase 11: Audio Pipeline Fix** - Fix TimelineBuilder staticFile bug, wire AudioMixer, add segment audio transitions
+- [ ] **Phase 12: Podcast Voice System** - Multi-voice TTS with speaker-based voice selection, podcast-style script generation
+- [ ] **Phase 13: Content Depth & Script Enhancement** - Longer scripts (5-10 min), deeper content, source material support, visual data in script schema
+- [ ] **Phase 14: Visual Polish & Speaker UI** - Speaker visual indicator, props quality improvement, component diversity
+
+## Phase Details
+
+### Phase 11: Audio Pipeline Fix
+**Goal**: Pipeline correctly reads audio file durations and mixes audio into the final video
+**Depends on**: Phases 1-10 (shipped)
+**Requirements**: AUDIO-01, AUDIO-02, AUDIO-03
+**Success Criteria** (what must be TRUE):
+  1. Running the CLI with a topic produces a video where scene durations match the actual TTS audio lengths (not falling back to minDuration)
+  2. Background music is mixed into the final video output, with volume ducking during narration
+  3. Adjacent audio segments have smooth fade-in/fade-out transitions with no audible clicks or pops
+  4. AudioMixer is called as part of the standard pipeline flow (not bypassed)
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 12: Podcast Voice System
+**Goal**: Videos feature two alternating speakers with distinct voices in a conversational podcast format
+**Depends on**: Phase 11
+**Requirements**: PODCAST-01, PODCAST-02
+**Success Criteria** (what must be TRUE):
+  1. Generated script alternates between two speakers (host_male and host_female) with conversational tone and opinion clashes
+  2. TTS audio uses different voices for each speaker (e.g., zf_xiaobei for female, zm_yunjian for male)
+  3. Final video has audibly distinct voices between segments, making it clear two people are speaking
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 13: Content Depth & Script Enhancement
+**Goal**: Generated videos run 5-10 minutes with rich, detailed content including examples, code demos, and data comparisons
+**Depends on**: Phase 11
+**Requirements**: CONTENT-01, CONTENT-02, CONTENT-03, VISUAL-02
+**Success Criteria** (what must be TRUE):
+  1. Running the CLI produces scripts with 20-40 segments targeting 300-600 seconds of content
+  2. Script segments contain concrete examples, code snippets, and data points (not just surface-level introductions)
+  3. Using --source or --source-url flags successfully pulls external content into the generated script
+  4. Script schema includes structured visual data (titles, metric values, code blocks) that downstream components can render directly
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 14: Visual Polish & Speaker UI
+**Goal**: Video visuals show who is speaking and display varied, high-quality component layouts with no fallback defaults
+**Depends on**: Phase 12, Phase 13
+**Requirements**: PODCAST-03, VISUAL-01, VISUAL-03
+**Success Criteria** (what must be TRUE):
+  1. A speaker indicator (avatar/name) appears on screen and updates to reflect the current speaker at each segment
+  2. No component in the final video displays obvious fallback values (e.g., MetricCard showing value=0, FeatureCard with empty description)
+  3. No two consecutive scenes use the same component type, creating visual variety throughout the video
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
 
 ## Progress
 
@@ -49,3 +115,7 @@
 | 8. Fix Gaps | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 9. Polish | v1.1 | 1/1 | Complete | 2026-04-12 |
 | 10. Verify | v1.1 | 1/1 | Complete | 2026-04-12 |
+| 11. Audio Pipeline Fix | v1.2 | 0/? | Not started | - |
+| 12. Podcast Voice System | v1.2 | 0/? | Not started | - |
+| 13. Content Depth & Script Enhancement | v1.2 | 0/? | Not started | - |
+| 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |

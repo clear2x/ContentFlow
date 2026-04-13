@@ -42,24 +42,24 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUDIO-01 | — | Pending |
-| AUDIO-02 | — | Pending |
-| AUDIO-03 | — | Pending |
-| PODCAST-01 | — | Pending |
-| PODCAST-02 | — | Pending |
-| PODCAST-03 | — | Pending |
-| CONTENT-01 | — | Pending |
-| CONTENT-02 | — | Pending |
-| CONTENT-03 | — | Pending |
-| VISUAL-01 | — | Pending |
-| VISUAL-02 | — | Pending |
-| VISUAL-03 | — | Pending |
+| AUDIO-01 | Phase 11 | Pending |
+| AUDIO-02 | Phase 11 | Pending |
+| AUDIO-03 | Phase 11 | Pending |
+| PODCAST-01 | Phase 12 | Pending |
+| PODCAST-02 | Phase 12 | Pending |
+| PODCAST-03 | Phase 14 | Pending |
+| CONTENT-01 | Phase 13 | Pending |
+| CONTENT-02 | Phase 13 | Pending |
+| CONTENT-03 | Phase 13 | Pending |
+| VISUAL-01 | Phase 14 | Pending |
+| VISUAL-02 | Phase 13 | Pending |
+| VISUAL-03 | Phase 14 | Pending |
 
 **Coverage:**
 - v1.2 requirements: 12 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 12
+- Mapped to phases: 12/12
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-13*
-*Last updated: 2026-04-13 after initial definition*
+*Last updated: 2026-04-13 after roadmap creation*
