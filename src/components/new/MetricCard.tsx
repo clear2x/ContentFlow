@@ -162,7 +162,7 @@ interface MetricRowProps {
   }>;
 }
 
-export const MetricRow: React.FC<MetricRowProps> = ({ metrics }) => {
+export const MetricRow: React.FC<MetricRowProps> = ({ metrics = [] }) => {
   const { colors, sizes } = useStyleTokens();
   return (
     <div

@@ -349,7 +349,7 @@ const ProgressIndicator: React.FC<{
 export const ProcessFlow: React.FC<ProcessFlowProps> = ({
   title,
   subtitle,
-  steps,
+  steps = [],
   direction = 'horizontal',
   showProgress = true,
   startDelay = 0,

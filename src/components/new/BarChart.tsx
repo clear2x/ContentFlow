@@ -77,7 +77,7 @@ const NoAnim = { isAnimationActive: false } as Record<string, unknown>;
 // ---------------------------------------------------------------------------
 
 export const BarChart: React.FC<BarChartProps> = ({
-  data,
+  data = [],
   width = 800,
   height = 500,
   title,
@@ -86,6 +86,14 @@ export const BarChart: React.FC<BarChartProps> = ({
   animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
+  // Guard: if no data, show placeholder
+  if (!data || data.length === 0) {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#111" }}>
+        <span style={{ color: "#666", fontSize: 24 }}>{title ?? "Bar Chart"}</span>
+      </div>
+    );
+  }
   const frame = useCurrentFrame();
   const { colors: styleColors, fonts, sizes, durations } = useStyleTokens();
   const chartColors = propColors ?? buildDefaultBarColors(styleColors);

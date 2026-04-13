@@ -29,7 +29,7 @@ interface AnimatedListProps {
 }
 
 export const AnimatedList: React.FC<AnimatedListProps> = ({
-  items,
+  items = [],
   variant = 'card',
   showCheck = false,
   startDelay = 10,

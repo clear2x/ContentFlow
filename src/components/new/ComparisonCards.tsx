@@ -522,7 +522,7 @@ const Footer: React.FC<{
 export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
   title,
   subtitle,
-  items,
+  items = [],
   footer,
   highlightWords,
   layout = "horizontal",

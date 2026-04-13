@@ -27,8 +27,8 @@ interface DataTableProps {
 }
 
 export const DataTable: React.FC<DataTableProps> = ({
-  columns,
-  data,
+  columns = [],
+  data = [],
   highlightColumn,
   highlightRow,
   title,
