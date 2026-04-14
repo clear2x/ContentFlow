@@ -102,8 +102,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 14-01-PLAN.md — SpeakerIndicator component + DynamicVideo integration (PODCAST-03)
-- [ ] 14-02-PLAN.md — Props quality checks + component diversity enforcement (VISUAL-01, VISUAL-03)
+- [x] 14-01-PLAN.md — SpeakerIndicator component + DynamicVideo integration (PODCAST-03)
+- [x] 14-02-PLAN.md — Props quality checks + component diversity enforcement (VISUAL-01, VISUAL-03)
 
 ## Progress
 
@@ -122,4 +122,4 @@ Plans:
 | 11. Audio Pipeline Fix | v1.2 | 2/2 | Complete | 2026-04-13 |
 | 12. Podcast Voice System | v1.2 | 2/2 | Complete | 2026-04-13 |
 | 13. Content Depth & Script Enhancement | v1.2 | 2/2 | Complete | 2026-04-13 |
-| 14. Visual Polish & Speaker UI | v1.2 | 0/? | Not started | - |
+| 14. Visual Polish & Speaker UI | v1.2 | 2/2 | Complete | 2026-04-13 |
