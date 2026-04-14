@@ -303,13 +303,23 @@ async function main(): Promise<void> {
   // Load source content from file or URL
   if (args.source) {
     const fs = await import("node:fs");
+    const path = await import("node:path");
     const srcPath = args.source;
     if (!fs.existsSync(srcPath)) {
       process.stderr.write(`Error: Source file not found: ${srcPath}\n`);
       process.exit(1);
     }
-    config.sourceContent = fs.readFileSync(srcPath, "utf-8");
-    process.stderr.write(`Source document loaded from: ${srcPath} (${config.sourceContent.length} chars)\n`);
+    const ext = path.extname(srcPath).toLowerCase();
+    if (ext === ".pdf") {
+      const pdfParse = (await import("pdf-parse")).default;
+      const dataBuffer = fs.readFileSync(srcPath);
+      const pdfData = await pdfParse(dataBuffer);
+      config.sourceContent = pdfData.text;
+      process.stderr.write(`PDF loaded from: ${srcPath} (${pdfData.numpages} pages, ${config.sourceContent.length} chars)\n`);
+    } else {
+      config.sourceContent = fs.readFileSync(srcPath, "utf-8");
+      process.stderr.write(`Source document loaded from: ${srcPath} (${config.sourceContent.length} chars)\n`);
+    }
   } else if (args.sourceUrl) {
     process.stderr.write(`Fetching source document from: ${args.sourceUrl}\n`);
     try {

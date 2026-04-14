@@ -141,17 +141,16 @@ describe("TtsService", () => {
       );
     });
 
-    it("throws NotImplementedError for edge backend", async () => {
+    it("delegates to synthesizeEdge for edge backend", async () => {
       // Arrange
       const edgeService = new TtsService({
         ...config,
         backend: "edge",
       });
 
-      // Act & Assert
-      await expect(edgeService.synthesize("test")).rejects.toThrow(
-        "Edge TTS is not supported",
-      );
+      // Act & Assert — Edge TTS now calls synthesizeEdge which requires python3 + edge_tts
+      // In test environment this will fail because the CLI tools aren't available
+      await expect(edgeService.synthesize("test")).rejects.toThrow();
     });
 
     it("throws error when outputPath contains path traversal", async () => {

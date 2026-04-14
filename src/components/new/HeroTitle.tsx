@@ -24,6 +24,7 @@ interface HeroTitleProps {
 // 有机的缓动函数（去除机械感）
 const organicEasing = Easing.bezier(0.25, 0.46, 0.45, 0.94);
 const smoothEasing = Easing.bezier(0.4, 0, 0.2, 1);
+const bouncyEasing = Easing.out(Easing.back(1.4));
 
 export const HeroTitle: React.FC<HeroTitleProps> = ({
   title,
@@ -36,6 +37,12 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   const { colors, fonts, sizes } = useStyleTokens();
+
+  // Derive dynamic glow color from style tokens
+  const glowHex = colors.primary ?? "#007AFF";
+  const glowR = parseInt(glowHex.slice(1, 3), 16);
+  const glowG = parseInt(glowHex.slice(3, 5), 16);
+  const glowB = parseInt(glowHex.slice(5, 7), 16);
 
   // 标题整体入场（更自然的弹性）
   const titleSpring = spring({
@@ -81,24 +88,44 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
     easing: Easing.out(Easing.quad),
   });
 
-  // 标签入场（错开+有机延迟）
-  const getTagAnimation = (index: number) => {
-    const baseDelay = tagsDelay + index * 10; // 10帧间隔，更自然
-    const tagProgress = interpolate(frame - baseDelay, [0, 18], [0, 1], {
+  // 微粒子装饰效果
+  const particles = Array.from({ length: 12 }, (_, i) => {
+    const seed = i * 137.5;
+    const baseX = ((seed * 7.3) % width);
+    const baseY = ((seed * 3.7) % 1080);
+    const speed = 0.3 + (i % 3) * 0.2;
+    const drift = interpolate(frame, [0, 300], [0, -120 * speed], {
+      extrapolateRight: "clamp",
+    });
+    const wobble = Math.sin((frame + seed) * 0.04) * 20;
+    const size = 3 + (i % 4) * 2;
+    const opacity = interpolate(frame - tagsDelay - i * 3, [0, 20, 280, 300], [0, 0.5, 0.5, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
-      easing: organicEasing,
+    });
+    return { x: baseX + wobble, y: baseY + drift, size, opacity };
+  });
+
+  // 标签入场（错开+弹性动画）
+  const getTagAnimation = (index: number) => {
+    const baseDelay = tagsDelay + index * 10;
+    const tagProgress = interpolate(frame - baseDelay, [0, 20], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: bouncyEasing,
     });
     return {
-      opacity: tagProgress,
-      y: interpolate(frame - baseDelay, [0, 18], [20, 0], {
+      opacity: interpolate(frame - baseDelay, [0, 12], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       }),
-      scale: interpolate(frame - baseDelay, [0, 18], [0.9, 1], {
+      y: interpolate(frame - baseDelay, [0, 20], [25, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
-        easing: Easing.out(Easing.back(1.2)),
+      }),
+      scale: interpolate(frame - baseDelay, [0, 10, 20], [0.85, 1.06, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
       }),
     };
   };
@@ -132,7 +159,7 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
         }}
       />
 
-      {/* 光晕效果（高性能径向渐变替代 blur） */}
+      {/* 光晕效果（使用 style tokens 动态颜色） */}
       <div
         style={{
           position: "absolute",
@@ -140,14 +167,14 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
           left: glowX,
           width: 800,
           height: 600,
-          background: `radial-gradient(ellipse 60% 50% at 50% 50%, ${colors.primary}${Math.floor(
+          background: `radial-gradient(ellipse 60% 50% at 50% 50%, rgba(${glowR}, ${glowG}, ${glowB}, ${Math.floor(
             glowBreath * 20,
           )
             .toString(16)
             .padStart(
               2,
               "0",
-            )} 0%, rgba(0, 122, 255, ${glowBreath * 0.08}) 30%, transparent 70%)`,
+            )}) 0%, rgba(${glowR}, ${glowG}, ${glowB}, ${glowBreath * 0.08}) 30%, transparent 70%)`,
           transform: "translateX(-50%)",
           pointerEvents: "none",
         }}
@@ -180,7 +207,7 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
           fontFamily: fonts.display,
           opacity: titleOpacity,
           transform: `scale(${0.92 + titleSpring * 0.08}) translateY(${(1 - titleSpring) * 30}px)`,
-          textShadow: "0 0 80px rgba(0, 122, 255, 0.15)",
+          textShadow: `0 0 80px rgba(${glowR}, ${glowG}, ${glowB}, 0.15)`,
         }}
       >
         {title}
@@ -254,6 +281,24 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
           })}
         </div>
       )}
+
+      {/* 微粒子装饰 */}
+      {particles.map((p, i) => (
+        <div
+          key={`particle-${i}`}
+          style={{
+            position: "absolute",
+            left: p.x,
+            top: p.y,
+            width: p.size,
+            height: p.size,
+            borderRadius: "50%",
+            backgroundColor: colors.primaryLight ?? colors.primary,
+            opacity: p.opacity,
+            pointerEvents: "none",
+          }}
+        />
+      ))}
 
       {/* 底部装饰 */}
       <div

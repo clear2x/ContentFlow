@@ -40,11 +40,21 @@ TimelineBuilder.readWavDurationFn = (filePath: string): number => {
 };
 
 // Speaker-to-voice mapping for podcast-style dual-host scripts
-// Edge TTS voices produce broadcast-quality standard Mandarin
+// Uses anime/cartoon Edge TTS voices for lively, engaging tone
 const SPEAKER_VOICE_MAP: Record<string, string> = {
-  host_male: "zh-CN-YunyangNeural",   // 云扬 — 专业男声，新闻播报/知识讲解风格
-  host_female: "zh-CN-XiaoxiaoNeural", // 晓晓 — 自然女声，主持/播报风格
+  host_male: "zh-CN-YunxiaNeural",   // 云夏 — Cartoon/Cute，可爱阳光男声
+  host_female: "zh-CN-XiaoyiNeural", // 小伊 — Cartoon/Lively，活泼灵动女声
 };
+
+// Professional voice map for non-anime styles (newsreader, documentary)
+const SPEAKER_VOICE_MAP_PRO: Record<string, string> = {
+  host_male: "zh-CN-YunyangNeural",   // 云扬 — 专业男声
+  host_female: "zh-CN-XiaoxiaoNeural", // 晓晓 — 自然女声
+};
+
+function getSpeakerVoiceMap(style?: string): Record<string, string> {
+  return style === 'anime-cozy' ? SPEAKER_VOICE_MAP : SPEAKER_VOICE_MAP_PRO;
+}
 
 // Regex to strip speaker prefixes (男：/女：) from narration text
 // These prefixes are prompt markers for LLM output formatting only —
@@ -185,6 +195,7 @@ export class VideoPipeline {
   private readonly componentSelector: ComponentSelector;
   private readonly audioMixer: AudioMixer;
   private readonly styleRegistry: StyleRegistry;
+  private currentStyle?: string;
 
   constructor(
     config: ProjectConfig,
@@ -214,6 +225,7 @@ export class VideoPipeline {
     const stages: StageResult[] = [];
     const projectId = generateProjectId(runConfig.topic);
     const projectDir = runConfig.projectDir ?? path.join(this.config.pipeline.outputDir, projectId);
+    this.currentStyle = runConfig.style;
     const audioDir = path.join(projectDir, "audio");
 
     // Ensure project directory exists
@@ -281,8 +293,9 @@ export class VideoPipeline {
             continue;
           }
 
+          const voiceMap = getSpeakerVoiceMap(this.currentStyle);
           const voice = segment.speaker
-            ? SPEAKER_VOICE_MAP[segment.speaker]
+            ? voiceMap[segment.speaker]
             : undefined;
           // Strip speaker prefix so TTS doesn't read "男：" / "女：" literally
           const cleanNarration = stripSpeakerPrefix(segment.narration);
