@@ -316,6 +316,27 @@ async function main(): Promise<void> {
       const pdfData = await pdfParse(dataBuffer);
       config.sourceContent = pdfData.text;
       process.stderr.write(`PDF loaded from: ${srcPath} (${pdfData.numpages} pages, ${config.sourceContent.length} chars)\n`);
+    } else if (ext === ".docx" || ext === ".doc") {
+      const mammoth = (await import("mammoth")).default;
+      const dataBuffer = fs.readFileSync(srcPath);
+      const result = await mammoth.convertToHtml({ buffer: dataBuffer });
+      // Convert HTML to readable text preserving table structure
+      const html = result.value;
+      const text = html
+        .replace(/<\/tr>/gi, '\n')
+        .replace(/<\/td>|<\/th>/gi, ' | ')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>|<\/h[1-6]>/gi, '\n\n')
+        .replace(/<\/li>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+      config.sourceContent = text;
+      process.stderr.write(`DOCX loaded from: ${srcPath} (${config.sourceContent.length} chars)\n`);
     } else {
       config.sourceContent = fs.readFileSync(srcPath, "utf-8");
       process.stderr.write(`Source document loaded from: ${srcPath} (${config.sourceContent.length} chars)\n`);
