@@ -16,7 +16,7 @@ import { linearTiming } from '@remotion/transitions';
 import { SceneRenderer } from './SceneRenderer';
 import { StyleContext, buildStyleContextValue } from './SceneRenderer';
 import type { StyleTokens, StyleContextValue } from './SceneRenderer';
-import { SubtitleOverlay } from '../components/new';
+import { SubtitleOverlay, AnimeDecorOverlay } from '../components/new';
 import type { SubtitleWord } from '../components/new';
 
 import type { SceneList } from '../pipeline/schemas/SceneListSchema';
@@ -80,6 +80,8 @@ export interface DynamicVideoProps {
   audioPaths: string[];
   /** Optional style token overrides from StyleRegistry (Plan 01) */
   styleTokens?: StyleTokens;
+  /** Style preset name for style-aware rendering */
+  styleName?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +108,7 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
   subtitleData,
   audioPaths,
   styleTokens,
+  styleName,
 }) => {
   // Build resolved style context value (memoized for render performance)
   const styleContextValue: StyleContextValue = useMemo(
@@ -176,6 +179,9 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
   return (
     <StyleContext.Provider value={styleContextValue}>
       <AbsoluteFill style={{ backgroundColor: styleContextValue.colors.background }}>
+        {/* Anime-style decorative overlay for anime-cozy style */}
+        {styleName === 'anime-cozy' && <AnimeDecorOverlay />}
+
         <TransitionSeries>
           {transitionSeriesChildren}
         </TransitionSeries>

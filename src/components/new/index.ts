@@ -56,6 +56,7 @@ export { ProductIntro } from "./ProductIntro";
 // 字幕覆盖层
 export { SubtitleOverlay } from "./SubtitleOverlay";
 export type { SubtitleWord, SubtitleOverlayProps } from "./SubtitleOverlay";
+export { AnimeDecorOverlay } from "./AnimeDecorOverlay";
 
 // 数据可视化图表
 export { BarChart } from "./BarChart";

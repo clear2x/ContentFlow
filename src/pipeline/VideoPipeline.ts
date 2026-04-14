@@ -426,6 +426,20 @@ export class VideoPipeline {
           })),
         };
         sceneList = await this.componentSelector.select(cleanScript);
+
+        // Fix scene 0: ensure HeroTitle uses the script title, not narration text
+        if (sceneList.scenes.length > 0 && sceneList.scenes[0].componentName === "HeroTitle") {
+          const firstScene = sceneList.scenes[0];
+          const topic = cleanScript.title || runConfig.topic;
+          if (!firstScene.props || firstScene.props.title !== topic) {
+            firstScene.props = {
+              title: topic,
+              subtitle: cleanScript.topic || topic,
+              tags: firstScene.props?.tags || [],
+            };
+          }
+        }
+
         fs.writeFileSync(scenesPath, JSON.stringify(sceneList, null, 2), "utf-8");
         stages.push({
           name: STAGE_NAMES[4],
@@ -601,6 +615,7 @@ export class VideoPipeline {
       subtitleData: params.subtitleData,
       audioPaths: params.audioPaths,
       styleTokens: params.styleTokens,
+      styleName: this.currentStyle,
     };
 
     // GIF export: render as image sequence, then convert with FFmpeg

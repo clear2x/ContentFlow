@@ -60,11 +60,19 @@ export class ComponentSelector {
    */
   private static extractTitle(text: string): string {
     // Remove speaker prefix
-    const clean = text.replace(/^[男女]：\s*/, "");
-    // Try first clause (split by comma/period)
+    let clean = text.replace(/^[男女]：\s*/, "");
+    // Skip common dialogue fillers that make bad titles
+    const fillers = [
+      /^(没错|对|是的|好的|哇|哦|嗯|你知道吗|说起来|说到这个|那|其实|所以|接下来|那么)[，,！!？?。…\s]*/,
+      /^(我之前|我最近|我上次|我觉得|我认为|在我看来|说实话|老实说)[，,]*\s*/,
+    ];
+    for (const filler of fillers) {
+      clean = clean.replace(filler, "");
+    }
+    // Try first meaningful clause
     const firstClause = clean.split(/[，。、！？；]/)[0]?.trim() ?? clean;
-    // Limit to 20 chars — enough for a meaningful Chinese title
-    return firstClause.slice(0, 20);
+    // Limit to 20 chars
+    return firstClause.slice(0, 20) || "技术解析";
   }
 
   /**
@@ -123,14 +131,14 @@ export class ComponentSelector {
       "5. Props must match the component's schema. Use the example as a guide.",
       "",
       "## Component-Specific Requirements",
-      "### HeroTitle: title = concise topic (≤15 chars), subtitle = one-sentence summary (≤30 chars), tags = 2-3 keyword phrases (each ≤10 chars).",
-      "### ComparisonCards: 2-3 items with DISTINCT labels (e.g. '脚本自动化' vs 'AI Agent'), each with a 10-25 char description. NEVER use identical label and description.",
+      "### HeroTitle: title = concise topic (≤15 chars), subtitle = one-sentence summary (≤30 chars), tags = 2-3 keyword phrases (each ≤10 chars). NEVER use narration text as title — use the video's topic/title instead.",
+      "### ComparisonCards: MUST extract MEANINGFUL contrast dimensions from the narration. Each item.label = a concept/tool name (≤8 chars), each item.description = concrete characteristics of THAT specific item (15-40 chars). Example: if narration compares 'Superpowers vs GSD', items should be [{label:'Superpowers', description:'强制工作流，TDD驱动', color:'primary'}, {label:'GSD', description:'上下文工程，规格驱动', color:'success'}]. NEVER put the same text in both label and description.",
       "### CodeTerminal: code must be ACTUAL programming code (Python/JS/bash), NOT narration text. Generate realistic code that illustrates the concept discussed. language must match code content.",
-      "### FeatureGrid: 3-6 features with concise titles (≤10 chars) and descriptive text (15-40 chars each).",
-      "### ProcessFlow: 3-5 steps with COMPLETE step labels (8-20 chars each, not truncated). Use status: complete/active/pending to show progress.",
+      "### FeatureGrid: 3-6 features with concise titles (≤10 chars) that are NOUN PHRASES (e.g., '强制工作流', '上下文管理'), NOT sentence fragments (e.g., '那 ECC 呢'). descriptions should explain the feature (15-40 chars each).",
+      "### ProcessFlow: 3-5 steps with COMPLETE step labels that are ACTION VERBS or NOUN PHRASES (8-20 chars each, e.g., '创建任务', '优先级排序'). Use status: complete/active/pending to show progress.",
       "### MetricCard: value = realistic number, label = concise metric name (≤10 chars).",
       "### MetricRow: 3-4 metrics with distinct labels and varied values.",
-      "### BarChart/LineChart: 3-6 data points with SHORT labels (2-6 chars, e.g. 'React', '响应速度') and realistic values. Title = concise chart title.",
+      "### BarChart/LineChart: 3-6 data points with SHORT labels (2-6 chars, e.g. 'React', '响应速度') and realistic values. Title = concise chart title. Labels MUST be concept names or metric names, NOT narration fragments.",
       "### DataTable: 3-4 columns with meaningful headers, 3-5 rows with ALL cells filled with real content (no empty strings).",
       "### CausalGraph: 3-5 nodes with short labels (2-6 chars) and 2-4 edges showing relationships. NEVER output just 1 node.",
       "### ProductIntro: product.name = product/concept name, subtitle = one-line description, tags = keyword objects with 'text' field.",
@@ -406,27 +414,39 @@ export class ComponentSelector {
     narration: string,
     sentences: string[],
   ): Array<{ label: string; description: string; color: string }> {
-    // Try to find contrasting ideas from first two sentences
-    const s1 = sentences[0]?.split(/[，,]/)[0]?.trim() ?? "方案A";
-    const s2 = sentences[1]?.split(/[，,]/)[0]?.trim() ?? "方案B";
+    const clean = narration.replace(/^[男女]：\s*/, "");
 
-    // Ensure labels are different
-    const label1 = s1.slice(0, 12);
-    const label2 = s2.slice(0, 12) === label1
-      ? (s2.length > 12 ? s2.slice(12, 24) : "对比方案")
-      : s2.slice(0, 12);
+    // Try to find named entities / tech terms for comparison labels
+    // Look for patterns like "A ... B ..." or "A vs B" or "A和/与/跟B"
+    const vsMatch = clean.match(/([^，。！？]{2,10})\s*(?:vs|对比|比较|和|与|跟|还是|或者)\s*([^，。！？]{2,10})/);
+
+    if (vsMatch) {
+      const label1 = vsMatch[1].trim().slice(0, 10);
+      const label2 = vsMatch[2].trim().slice(0, 10);
+      // Find descriptions from sentences mentioning each label
+      const desc1 = sentences.find(s => s.includes(label1))?.slice(0, 40) ?? `${label1}方案`;
+      const desc2 = sentences.find(s => s.includes(label2))?.slice(0, 40) ?? `${label2}方案`;
+      return [
+        { label: label1, description: desc1, color: "primary" },
+        { label: label2, description: desc2, color: "success" },
+      ];
+    }
+
+    // Fallback: use first two sentences as contrasting ideas
+    // Extract meaningful sub-clauses instead of raw sentence fragments
+    const extractLabel = (s: string): string => {
+      const sub = s.split(/[，,；;]/).map(p => p.trim()).find(p => p.length >= 2 && p.length <= 10);
+      return sub ?? s.slice(0, 10);
+    };
+
+    const s1 = sentences[0] ?? "方案A";
+    const s2 = sentences[1] ?? "方案B";
+    const label1 = extractLabel(s1);
+    const label2 = extractLabel(s2) === label1 ? "对比方案" : extractLabel(s2);
 
     return [
-      {
-        label: label1 || "传统方案",
-        description: (sentences[0] ?? narration).slice(0, 50),
-        color: "primary",
-      },
-      {
-        label: label2 || "AI方案",
-        description: (sentences[1] ?? "更智能的处理方式").slice(0, 50),
-        color: "success",
-      },
+      { label: label1 || "传统方案", description: s1.slice(0, 50), color: "primary" },
+      { label: label2 || "AI方案", description: s2.slice(0, 50), color: "success" },
     ];
   }
 
