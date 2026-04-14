@@ -1,10 +1,13 @@
 {
-  "name": "my-video",
+  "name": "contentflow",
   "version": "1.0.0",
-  "description": "My Remotion video",
-  "repository": {},
-  "license": "UNLICENSED",
-  "private": true,
+  "description": "🎬 AI 驱动的视频生成引擎 | 基于 Remotion 的技术教程视频组件库",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/clear2x/ContentFlow.git"
+  },
+  "license": "MIT",
+  "private": false,
   "dependencies": {
     "@remotion/bundler": "4.0.448",
     "@remotion/captions": "4.0.448",

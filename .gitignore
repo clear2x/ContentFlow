@@ -2,6 +2,8 @@ node_modules
 dist
 .DS_Store
 .env
+*.mp4
+*.webm
 
 # Ignore the output video from Git but not videos you import into src/.
 out
@@ -10,3 +12,17 @@ out
 projects/
 output/
 public/assets/audio/
+
+# Build artifacts
+build/
+
+# Whisper models
+.whisper/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db

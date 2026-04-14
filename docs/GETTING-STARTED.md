@@ -1,0 +1,77 @@
+# 🚀 快速开始
+
+## 环境要求
+
+- **Node.js** >= 18（推荐 v22 LTS）
+- **npm** >= 10
+- **Git**
+- **Ollama**（AI 管道需要，可选）
+
+完整 AI 管道还需要：
+- [Ollama](https://ollama.com/) 已安装并拉取模型（如 `ollama pull qwen3:8b`）
+- **FFmpeg** 已安装并在 PATH 中
+
+## 安装
+
+```bash
+git clone https://github.com/clear2x/ContentFlow.git
+cd ContentFlow
+npm install
+```
+
+验证安装：
+
+```bash
+npm run lint
+```
+
+输出无错误即表示环境就绪。
+
+## 首次运行
+
+启动 Remotion Studio：
+
+```bash
+npm run dev
+```
+
+打开 `http://localhost:3000`，浏览所有组件 Demo，交互式预览和逐帧拖动。
+
+渲染单个组合为 MP4：
+
+```bash
+npx remotion render src/index.ts DemoHeroTitle out/video.mp4
+```
+
+## 生成 AI 视频
+
+```bash
+# 1. 安装 Ollama 并拉取模型
+ollama pull qwen3:8b
+
+# 2. 生成视频
+npx tsx src/pipeline/run.ts \
+  --topic "Ollama 本地部署指南" \
+  --style apple-tech
+
+# 3. 从文档生成
+npx tsx src/pipeline/run.ts \
+  --topic "AI Agent 调研" \
+  --source "./report.pdf" \
+  --style anime-cozy
+```
+
+## 常见问题
+
+| 问题 | 解决方案 |
+|------|---------|
+| 端口 3000 被占用 | `npx remotion studio --port=3001` |
+| TypeScript 报错 | 确认 Node.js >= 18，删除 `node_modules` 重新 `npm install` |
+| Ollama 未运行 | 启动 Ollama 应用或运行 `ollama serve` |
+| `tsx` 未找到 | `npm install -g tsx` |
+
+## 下一步
+
+- [架构文档](ARCHITECTURE.md) — 系统架构、组件图、数据流
+- [配置文档](CONFIGURATION.md) — 环境变量、配置文件、风格预设
+- [开发指南](DEVELOPMENT.md) — 本地开发、代码规范、测试
