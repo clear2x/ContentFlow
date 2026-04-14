@@ -7,9 +7,9 @@ import {
   Pie,
   Tooltip,
   Cell,
-  ResponsiveContainer,
+  Legend,
 } from "recharts";
-import { useCurrentFrame, useVideoConfig, interpolate, spring } from "remotion";
+import { useCurrentFrame, useVideoConfig, interpolate, spring, AbsoluteFill } from "remotion";
 import { z } from "zod";
 import { useStyleTokens } from "../../compositions/StyleContext";
 
@@ -70,18 +70,21 @@ const buildDefaultPieColors = (c: Record<string, unknown>): string[] => {
   ];
 };
 
+// Suppress Recharts v3 isAnimationActive type gap
+const NoAnim = { isAnimationActive: false } as Record<string, unknown>;
+
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export const PieChart: React.FC<PieChartProps> = ({
   data,
-  width = 800,
-  height = 500,
+  width: propWidth,
+  height: propHeight,
   title,
   colors: propColors,
   innerRadius = 0,
-  outerRadius = 180,
+  outerRadius = 250,
   animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
@@ -90,6 +93,10 @@ export const PieChart: React.FC<PieChartProps> = ({
   const { colors: styleColors, fonts, sizes, durations } = useStyleTokens();
   const chartColors = propColors ?? buildDefaultPieColors(styleColors);
   const animationDuration = propAnimationDuration ?? durations.slow;
+
+  const chartWidth = propWidth ?? 1400;
+  const chartHeight = propHeight ?? 700;
+  const titleHeight = title ? 80 : 0;
 
   // Use spring for organic expanding feel on outer radius
   const springProgress = spring({
@@ -125,64 +132,77 @@ export const PieChart: React.FC<PieChartProps> = ({
   );
 
   return (
-    <div
+    <AbsoluteFill
       style={{
-        width,
-        height,
+        backgroundColor: styleColors.background,
         opacity: containerOpacity,
-        background: "transparent",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        padding: sizes.spacing.xxl,
       }}
     >
       {title && (
         <div
           style={{
             fontFamily: fonts.display,
-            fontSize: sizes.h3,
+            fontSize: sizes.h2,
+            fontWeight: 700,
             color: styleColors.text,
-            marginBottom: 16,
+            marginBottom: sizes.spacing.xl,
             textAlign: "center",
+            letterSpacing: "-0.02em",
           }}
         >
           {title}
         </div>
       )}
-      <ResponsiveContainer width="100%" height={title ? height - 56 : height}>
-        <RechartsPieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            innerRadius={animatedInnerRadius}
-            outerRadius={animatedOuterRadius}
-            dataKey="value"
-            isAnimationActive={false}
-            stroke="none"
-          >
-            {data.map((_entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={chartColors[index % chartColors.length]}
-                opacity={sliceOpacity}
-              />
-            ))}
-          </Pie>
-          <Tooltip
-            contentStyle={{
-              background: styleColors.backgroundElevated,
-              border: "none",
-              borderRadius: 8,
-              color: styleColors.text,
-              fontSize: 14,
-            }}
-            isAnimationActive={false}
-          />
-        </RechartsPieChart>
-      </ResponsiveContainer>
-    </div>
+      <RechartsPieChart
+        width={chartWidth}
+        height={chartHeight - titleHeight}
+      >
+        <Pie
+          data={data}
+          cx="50%"
+          cy="50%"
+          innerRadius={animatedInnerRadius}
+          outerRadius={animatedOuterRadius}
+          dataKey="value"
+          isAnimationActive={false}
+          stroke="none"
+          label={({ name, percent }: { name: string; percent: number }) =>
+            `${name} ${(percent * 100).toFixed(0)}%`
+          }
+        >
+          {data.map((_entry, index) => (
+            <Cell
+              key={`cell-${index}`}
+              fill={chartColors[index % chartColors.length]}
+              opacity={sliceOpacity}
+            />
+          ))}
+        </Pie>
+        <Tooltip
+          contentStyle={{
+            background: styleColors.backgroundElevated,
+            border: "none",
+            borderRadius: 8,
+            color: styleColors.text,
+            fontSize: 14,
+          }}
+          isAnimationActive={false}
+        />
+        <Legend
+          {...NoAnim}
+          wrapperStyle={{
+            color: styleColors.text,
+            fontSize: 16,
+            fontFamily: fonts.body,
+          }}
+        />
+      </RechartsPieChart>
+    </AbsoluteFill>
   );
 };
 

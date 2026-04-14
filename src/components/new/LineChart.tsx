@@ -9,9 +9,8 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  ResponsiveContainer,
 } from "recharts";
-import { useCurrentFrame, interpolate } from "remotion";
+import { useCurrentFrame, interpolate, AbsoluteFill } from "remotion";
 import { z } from "zod";
 import { useStyleTokens } from "../../compositions/StyleContext";
 
@@ -65,13 +64,12 @@ const NoAnim = { isAnimationActive: false } as Record<string, unknown>;
 
 export const LineChart: React.FC<LineChartProps> = ({
   data,
-  width = 800,
-  height = 500,
+  width: propWidth,
+  height: propHeight,
   title,
   color: propColor,
   lineWidth = 3,
   showDots = true,
-  showArea: _showArea = false, // eslint-disable-line @typescript-eslint/no-unused-vars -- reserved for future area fill
   animationDuration: propAnimationDuration,
   startDelay = 0,
 }) => {
@@ -79,6 +77,19 @@ export const LineChart: React.FC<LineChartProps> = ({
   const { colors, fonts, sizes, durations } = useStyleTokens();
   const color = propColor ?? colors.primary;
   const animationDuration = propAnimationDuration ?? durations.slow;
+
+  const chartWidth = propWidth ?? 1400;
+  const chartHeight = propHeight ?? 600;
+  const titleHeight = title ? 80 : 0;
+
+  // Guard: if no data, show placeholder
+  if (!data || data.length === 0) {
+    return (
+      <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
+        <span style={{ color: colors.textSecondary, fontSize: 24 }}>{title ?? "Line Chart"}</span>
+      </AbsoluteFill>
+    );
+  }
 
   // Calculate animation progress (clamped 0..1)
   const progress = interpolate(
@@ -117,83 +128,84 @@ export const LineChart: React.FC<LineChartProps> = ({
   );
 
   // Calculate strokeDasharray for line drawing effect
-  const estimatedPathLength = width * 0.8;
+  const estimatedPathLength = chartWidth * 0.8;
   const strokeDasharray = estimatedPathLength;
   const strokeDashoffset = estimatedPathLength * (1 - progress);
 
   return (
-    <div
+    <AbsoluteFill
       style={{
-        width,
-        height,
+        backgroundColor: colors.background,
         opacity: containerOpacity,
-        background: "transparent",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        padding: sizes.spacing.xxl,
       }}
     >
       {title && (
         <div
           style={{
             fontFamily: fonts.display,
-            fontSize: sizes.h3,
+            fontSize: sizes.h2,
+            fontWeight: 700,
             color: colors.text,
-            marginBottom: 16,
+            marginBottom: sizes.spacing.xl,
             textAlign: "center",
+            letterSpacing: "-0.02em",
           }}
         >
           {title}
         </div>
       )}
-      <ResponsiveContainer width="100%" height={title ? height - 56 : height}>
-        <RechartsLineChart
-          data={animatedData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-        >
-          <CartesianGrid
-            {...NoAnim}
-            strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.1)"
-          />
-          <XAxis
-            {...NoAnim}
-            dataKey="name"
-            tick={{ fill: colors.textSecondary, fontSize: 14 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
-            tickLine={false}
-          />
-          <YAxis
-            {...NoAnim}
-            tick={{ fill: colors.textSecondary, fontSize: 14 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
-            tickLine={false}
-          />
-          <Tooltip
-            contentStyle={{
-              background: colors.backgroundElevated,
-              border: "none",
-              borderRadius: 8,
-              color: colors.text,
-              fontSize: 14,
-            }}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="value"
-            stroke={color}
-            strokeWidth={lineWidth}
-            dot={showDots ? { fill: color, r: 4 } : false}
-            activeDot={{ fill: color, r: 6 }}
-            strokeDasharray={strokeDasharray}
-            strokeDashoffset={strokeDashoffset}
-            isAnimationActive={false}
-          />
-        </RechartsLineChart>
-      </ResponsiveContainer>
-    </div>
+      <RechartsLineChart
+        width={chartWidth}
+        height={chartHeight - titleHeight}
+        data={animatedData}
+        margin={{ top: 20, right: 60, left: 60, bottom: 40 }}
+      >
+        <CartesianGrid
+          {...NoAnim}
+          strokeDasharray="3 3"
+          stroke="rgba(128, 128, 128, 0.15)"
+        />
+        <XAxis
+          {...NoAnim}
+          dataKey="name"
+          tick={{ fill: colors.textSecondary, fontSize: 18 }}
+          axisLine={{ stroke: "rgba(128, 128, 128, 0.2)" }}
+          tickLine={false}
+        />
+        <YAxis
+          {...NoAnim}
+          tick={{ fill: colors.textSecondary, fontSize: 16 }}
+          axisLine={{ stroke: "rgba(128, 128, 128, 0.2)" }}
+          tickLine={false}
+        />
+        <Tooltip
+          contentStyle={{
+            background: colors.backgroundElevated,
+            border: "none",
+            borderRadius: 8,
+            color: colors.text,
+            fontSize: 14,
+          }}
+          isAnimationActive={false}
+        />
+        <Line
+          type="monotone"
+          dataKey="value"
+          stroke={color}
+          strokeWidth={lineWidth}
+          dot={showDots ? { fill: color, r: 5 } : false}
+          activeDot={{ fill: color, r: 7 }}
+          strokeDasharray={strokeDasharray}
+          strokeDashoffset={strokeDashoffset}
+          isAnimationActive={false}
+        />
+      </RechartsLineChart>
+    </AbsoluteFill>
   );
 };
 

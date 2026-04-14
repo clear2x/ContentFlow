@@ -156,8 +156,8 @@ export const DynamicVideo: React.FC<DynamicVideoProps> = ({
               componentProps={scene.props}
             />
 
-            {/* Subtitle overlay with word-level timestamps */}
-            {subtitles.length > 0 && (
+            {/* Subtitle overlay — skip on HeroTitle scenes to keep title cards clean */}
+            {subtitles.length > 0 && scene.componentName !== 'HeroTitle' && (
               <SubtitleOverlay
                 captions={subtitles}
                 mode="standard"
