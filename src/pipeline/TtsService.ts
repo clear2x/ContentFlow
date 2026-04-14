@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import type { TTSConfig } from "../config";
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Result of a TTS synthesis operation.
@@ -146,10 +150,7 @@ export class TtsService {
     }
 
     if (this.config.backend === "edge") {
-      throw new Error(
-        "Edge TTS is not supported as a local backend. " +
-          "Set tts.backend to 'kokoro' in your configuration.",
-      );
+      return this.synthesizeEdge(text, options);
     }
 
     const outputPath =
@@ -199,6 +200,55 @@ export class TtsService {
     // Calculate duration from WAV header
     const durationSeconds = parseWavDuration(
       arrayBuffer,
+      this.config.sampleRate,
+    );
+
+    return { audioPath: outputPath, durationSeconds };
+  }
+
+  /**
+   * Synthesize using Edge TTS (Microsoft online neural voices).
+   * Produces broadcast-quality standard Mandarin Chinese.
+   */
+  private async synthesizeEdge(
+    text: string,
+    options?: TtsOptions,
+  ): Promise<TtsResult> {
+    const outputPath =
+      options?.outputPath ?? `projects/${Date.now()}_voiceover.wav`;
+
+    validateOutputPath(outputPath);
+
+    const parentDir = path.dirname(outputPath);
+    fs.mkdirSync(parentDir, { recursive: true });
+
+    // Edge TTS outputs mp3, then we convert to WAV via ffmpeg
+    const mp3Path = outputPath.replace(/\.wav$/, ".mp3");
+    const voice = options?.voice ?? this.config.voice;
+
+    await execFileAsync("python3", [
+      "-m", "edge_tts",
+      "--text", text,
+      "--voice", voice,
+      "--write-media", mp3Path,
+    ], { timeout: 60_000 });
+
+    // Convert mp3 to wav using ffmpeg
+    await execFileAsync("ffmpeg", [
+      "-y", "-i", mp3Path,
+      "-ar", String(this.config.sampleRate),
+      "-ac", "1",
+      "-acodec", "pcm_s16le",
+      outputPath,
+    ], { timeout: 30_000 });
+
+    // Clean up mp3
+    try { fs.unlinkSync(mp3Path); } catch { /* ignore */ }
+
+    // Parse WAV duration
+    const buffer = fs.readFileSync(outputPath);
+    const durationSeconds = parseWavDuration(
+      buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
       this.config.sampleRate,
     );
 

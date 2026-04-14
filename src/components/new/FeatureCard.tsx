@@ -11,6 +11,7 @@ interface FeatureCardProps {
   title: string;
   description: string;
   delay?: number;
+  cardWidth?: number; // 外部指定的卡片宽度
 }
 
 // 图标映射
@@ -25,8 +26,9 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
   title,
   description,
   delay = 0,
+  cardWidth,
 }) => {
-  const { fps } = useVideoConfig();
+  const { fps, width: canvasWidth } = useVideoConfig();
   const frame = useCurrentFrame();
   const { colors, fonts, sizes } = useStyleTokens();
 
@@ -70,7 +72,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
   return (
     <div
       style={{
-        width: 380,
+        width: cardWidth ?? Math.min(400, Math.floor((canvasWidth - 200) / 3)),
         padding: sizes.spacing.xl,
         backgroundColor: `${colors.backgroundElevated}60`,
         borderRadius: sizes.radius.lg,
@@ -173,6 +175,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
   columns = 3,
 }) => {
   const { colors, sizes } = useStyleTokens();
+  const { width: canvasWidth } = useVideoConfig();
 
   const getColumnGap = () => {
     switch (columns) {
@@ -184,6 +187,12 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
   };
 
   const getRowGap = () => 40;
+  const gap = getColumnGap();
+
+  // Calculate responsive card width to fill the canvas
+  const cardWidth = Math.floor(
+    (canvasWidth - 160 - gap * (columns - 1)) / columns, // 160px for side padding
+  );
 
   return (
     <div
@@ -202,8 +211,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
-          gap: `${getRowGap()}px ${getColumnGap()}px`,
-          maxWidth: columns === 2 ? 900 : columns === 3 ? 1300 : 1700,
+          gap: `${getRowGap()}px ${gap}px`,
         }}
       >
         {features.map((feature, index) => (
@@ -213,6 +221,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
             title={feature.title}
             description={feature.description}
             delay={15 + index * 12}
+            cardWidth={cardWidth}
           />
         ))}
       </div>

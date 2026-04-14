@@ -147,7 +147,8 @@ const StepNode: React.FC<{
   fps: number;
   startDelay: number;
   stepDelay: number;
-}> = ({ step, index, isLast, direction, frame, fps, startDelay, stepDelay }) => {
+  totalSteps: number;
+}> = ({ step, index, isLast, direction, frame, fps, startDelay, stepDelay, totalSteps }) => {
   const { colors, fonts, sizes } = useStyleTokens();
   const COLOR_MAP = buildColorMap(colors);
   const color = getStatusColor(step.status, step.color as string | undefined, COLOR_MAP, colors);
@@ -185,8 +186,11 @@ const StepNode: React.FC<{
     : 1;
 
   const isHorizontal = direction === 'horizontal';
-  const size = 64;
-  const lineLength = isHorizontal ? 120 : 100;
+  const nodeSize = 56;
+  // 连接线长度根据步骤数量动态调整，避免过密
+  const lineLength = isHorizontal
+    ? Math.min(160, Math.max(60, (1400 - totalSteps * 160) / (totalSteps - 1)))
+    : 80;
 
   return (
     <div
@@ -204,13 +208,14 @@ const StepNode: React.FC<{
           flexDirection: 'column',
           alignItems: 'center',
           gap: sizes.spacing.md,
+          minWidth: isHorizontal ? 160 : 200,
         }}
       >
         {/* 图标圆圈 */}
         <div
           style={{
-            width: size,
-            height: size,
+            width: nodeSize,
+            height: nodeSize,
             borderRadius: '50%',
             backgroundColor: step.status === 'pending' ? 'transparent' : `${color}20`,
             border: `3px solid ${color}`,
@@ -221,6 +226,7 @@ const StepNode: React.FC<{
             boxShadow: step.status === 'active' ? `0 0 30px ${color}60` : 'none',
             // eslint-disable-next-line @remotion/non-pure-animation -- false positive: CSS property
             transition: 'none',
+            flexShrink: 0,
           }}
         >
           <span
@@ -239,7 +245,7 @@ const StepNode: React.FC<{
         <div
           style={{
             textAlign: 'center',
-            maxWidth: isHorizontal ? 140 : 200,
+            maxWidth: isHorizontal ? 180 : 240,
           }}
         >
           <div
@@ -249,6 +255,7 @@ const StepNode: React.FC<{
               fontWeight: 600,
               color: step.status === 'pending' ? colors.textSecondary : colors.text,
               marginBottom: sizes.spacing.xs,
+              whiteSpace: 'nowrap',
             }}
           >
             {step.label}
@@ -259,7 +266,12 @@ const StepNode: React.FC<{
                 fontSize: sizes.caption,
                 fontFamily: fonts.text,
                 color: colors.textSecondary,
-                lineHeight: 1.5,
+                lineHeight: 1.4,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               {step.description}
@@ -274,10 +286,11 @@ const StepNode: React.FC<{
           style={{
             width: isHorizontal ? lineLength : 3,
             height: isHorizontal ? 3 : lineLength,
-            margin: isHorizontal ? `${sizes.spacing.lg}px 0` : `0 ${sizes.spacing.lg}px`,
+            margin: isHorizontal ? `${sizes.spacing.md}px ${sizes.spacing.xs}px` : `${sizes.spacing.xs}px 0`,
             backgroundColor: colors.backgroundSecondary,
             position: 'relative',
             overflow: 'hidden',
+            flexShrink: 0,
           }}
         >
           <div
@@ -403,6 +416,7 @@ export const ProcessFlow: React.FC<ProcessFlowProps> = ({
             fps={fps}
             startDelay={startDelay + 20}
             stepDelay={stepDelay}
+            totalSteps={steps.length}
           />
         ))}
       </div>

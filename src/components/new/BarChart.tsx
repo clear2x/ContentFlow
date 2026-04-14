@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { useCurrentFrame, interpolate } from "remotion";
+import { useCurrentFrame, interpolate, AbsoluteFill } from "remotion";
 import { z } from "zod";
 import { useStyleTokens } from "../../compositions/StyleContext";
 
@@ -78,8 +78,8 @@ const NoAnim = { isAnimationActive: false } as Record<string, unknown>;
 
 export const BarChart: React.FC<BarChartProps> = ({
   data = [],
-  width = 800,
-  height = 500,
+  width,
+  height,
   title,
   styleColors: propColors,
   barRadius = 6,
@@ -89,9 +89,9 @@ export const BarChart: React.FC<BarChartProps> = ({
   // Guard: if no data, show placeholder
   if (!data || data.length === 0) {
     return (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#111" }}>
+      <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#000" }}>
         <span style={{ color: "#666", fontSize: 24 }}>{title ?? "Bar Chart"}</span>
-      </div>
+      </AbsoluteFill>
     );
   }
   const frame = useCurrentFrame();
@@ -121,77 +121,85 @@ export const BarChart: React.FC<BarChartProps> = ({
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
+  const chartWidth = width ?? 1200;
+  const chartHeight = height ?? 650;
+  const titleHeight = title ? 70 : 0;
+
   return (
-    <div
+    <AbsoluteFill
       style={{
-        width,
-        height,
+        backgroundColor: styleColors.background,
         opacity: containerOpacity,
-        background: "transparent",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        padding: sizes.spacing.xxl,
       }}
     >
       {title && (
         <div
           style={{
             fontFamily: fonts.display,
-            fontSize: sizes.h3,
+            fontSize: sizes.h2,
+            fontWeight: 700,
             color: styleColors.text,
-            marginBottom: 16,
+            marginBottom: sizes.spacing.xl,
             textAlign: "center",
+            letterSpacing: "-0.02em",
           }}
         >
           {title}
         </div>
       )}
-      <ResponsiveContainer width="100%" height={title ? height - 56 : height}>
-        <RechartsBarChart
-          data={animatedData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-        >
-          <CartesianGrid
-            {...NoAnim}
-            strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.1)"
-          />
-          <XAxis
-            {...NoAnim}
-            dataKey="name"
-            tick={{ fill: styleColors.textSecondary, fontSize: 14 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
-            tickLine={false}
-          />
-          <YAxis
-            {...NoAnim}
-            tick={{ fill: styleColors.textSecondary, fontSize: 14 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.2)" }}
-            tickLine={false}
-          />
-          <Tooltip
-            contentStyle={{
-              background: styleColors.backgroundElevated,
-              border: "none",
-              borderRadius: 8,
-              color: styleColors.text,
-              fontSize: 14,
-            }}
-            isAnimationActive={false}
-          />
-          <Bar
-            dataKey="value"
-            radius={[barRadius, barRadius, 0, 0]}
-            isAnimationActive={false}
+      <div style={{ width: chartWidth, height: chartHeight }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <RechartsBarChart
+            data={animatedData}
+            margin={{ top: 20, right: 60, left: 60, bottom: 40 }}
           >
-            {animatedData.map((_entry, index) => (
-              <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
-            ))}
-          </Bar>
-        </RechartsBarChart>
-      </ResponsiveContainer>
-    </div>
+            <CartesianGrid
+              {...NoAnim}
+              strokeDasharray="3 3"
+              stroke="rgba(255, 255, 255, 0.08)"
+            />
+            <XAxis
+              {...NoAnim}
+              dataKey="name"
+              tick={{ fill: styleColors.textSecondary, fontSize: 16 }}
+              axisLine={{ stroke: "rgba(255, 255, 255, 0.15)" }}
+              tickLine={false}
+            />
+            <YAxis
+              {...NoAnim}
+              tick={{ fill: styleColors.textSecondary, fontSize: 14 }}
+              axisLine={{ stroke: "rgba(255, 255, 255, 0.15)" }}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={{
+                background: styleColors.backgroundElevated,
+                border: "none",
+                borderRadius: 8,
+                color: styleColors.text,
+                fontSize: 14,
+              }}
+              isAnimationActive={false}
+            />
+            <Bar
+              dataKey="value"
+              radius={[barRadius, barRadius, 0, 0]}
+              isAnimationActive={false}
+              barSize={60}
+            >
+              {animatedData.map((_entry, index) => (
+                <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
+              ))}
+            </Bar>
+          </RechartsBarChart>
+        </ResponsiveContainer>
+      </div>
+    </AbsoluteFill>
   );
 };
 

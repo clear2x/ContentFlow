@@ -174,11 +174,11 @@ const Node: React.FC<{
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
-  // 计算位置
-  const centerX = 960;
-  const centerY = 720;
-  const nodeX = centerX + (node.x || 0.5) * 700 - 350;
-  const nodeY = centerY + (node.y || 0.5) * 300 - 150;
+  // 计算位置 — 使用共享的位置计算函数
+  const { width: canvasWidth, height: canvasHeight } = useVideoConfig();
+  const pos = getNodePosition(node, canvasWidth, canvasHeight);
+  const nodeX = pos.x;
+  const nodeY = pos.y;
 
   return (
     <div
@@ -231,6 +231,22 @@ const Node: React.FC<{
   );
 };
 
+// 共享的节点位置计算逻辑，确保 Node 和 Edge 使用完全相同的坐标
+const getNodePosition = (
+  node: CausalNode,
+  canvasWidth: number,
+  canvasHeight: number,
+): { x: number; y: number } => {
+  const centerX = canvasWidth / 2;
+  const centerY = canvasHeight * 0.55;
+  const spreadX = canvasWidth * 0.35;
+  const spreadY = canvasHeight * 0.25;
+  return {
+    x: centerX + (node.x || 0.5) * spreadX * 2 - spreadX,
+    y: centerY + (node.y || 0.5) * spreadY * 2 - spreadY,
+  };
+};
+
 // 连接线和箭头组件
 const Edge: React.FC<{
   edge: CausalEdge;
@@ -240,17 +256,18 @@ const Edge: React.FC<{
   startDelay: number;
 }> = ({ edge, nodes, index, frame, startDelay }) => {
   const { colors, fonts, sizes } = useStyleTokens();
+  const { width: canvasWidth, height: canvasHeight } = useVideoConfig();
   const fromNode = nodes.find((n) => n.id === edge.from);
   const toNode = nodes.find((n) => n.id === edge.to);
 
   if (!fromNode || !toNode) return null;
 
-  const centerX = 960;
-  const centerY = 720;
-  const fromX = centerX + (fromNode.x || 0.5) * 700 - 350;
-  const fromY = centerY + (fromNode.y || 0.5) * 300 - 150;
-  const toX = centerX + (toNode.x || 0.5) * 700 - 350;
-  const toY = centerY + (toNode.y || 0.5) * 300 - 150;
+  const from = getNodePosition(fromNode, canvasWidth, canvasHeight);
+  const to = getNodePosition(toNode, canvasWidth, canvasHeight);
+  const fromX = from.x;
+  const fromY = from.y;
+  const toX = to.x;
+  const toY = to.y;
 
   // 连线动画
   const lineFrame = Math.max(0, frame - startDelay - 30 - index * 8);

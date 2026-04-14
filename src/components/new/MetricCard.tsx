@@ -12,6 +12,7 @@ interface MetricCardProps {
   label: string;
   description?: string;
   delay?: number;
+  cardWidth?: number;     // 外部指定的卡片宽度
 }
 
 // 数字滚动动画
@@ -44,10 +45,12 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   label,
   description,
   delay = 0,
+  cardWidth,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width: canvasWidth } = useVideoConfig();
   const { colors, fonts, sizes } = useStyleTokens();
+  const effectiveWidth = cardWidth ?? Math.min(400, Math.floor((canvasWidth - 160) / 3));
 
   const itemFrame = Math.max(0, frame - delay);
 
@@ -76,6 +79,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     <div
       style={{
         minWidth: 280,
+        width: effectiveWidth,
         padding: `${sizes.spacing.xl}px ${sizes.spacing.xxl}px`,
         backgroundColor: `${colors.backgroundElevated}40`,
         borderRadius: sizes.radius.lg,
@@ -164,6 +168,9 @@ interface MetricRowProps {
 
 export const MetricRow: React.FC<MetricRowProps> = ({ metrics = [] }) => {
   const { colors, sizes } = useStyleTokens();
+  const { width: canvasWidth } = useVideoConfig();
+  // Calculate card width to fill canvas minus padding
+  const cardWidth = Math.max(280, Math.floor((canvasWidth - 160 - (metrics.length - 1) * 40) / metrics.length));
   return (
     <div
       style={{
@@ -193,6 +200,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({ metrics = [] }) => {
             label={metric.label}
             description={metric.description}
             delay={index * 15}
+            cardWidth={cardWidth}
           />
         ))}
       </div>

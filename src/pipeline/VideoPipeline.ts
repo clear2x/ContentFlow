@@ -40,10 +40,24 @@ TimelineBuilder.readWavDurationFn = (filePath: string): number => {
 };
 
 // Speaker-to-voice mapping for podcast-style dual-host scripts
+// Edge TTS voices produce broadcast-quality standard Mandarin
 const SPEAKER_VOICE_MAP: Record<string, string> = {
-  host_male: "zm_yunjian",
-  host_female: "zf_xiaobei",
+  host_male: "zh-CN-YunyangNeural",   // 云扬 — 专业男声，新闻播报/知识讲解风格
+  host_female: "zh-CN-XiaoxiaoNeural", // 晓晓 — 自然女声，主持/播报风格
 };
+
+// Regex to strip speaker prefixes (男：/女：) from narration text
+// These prefixes are prompt markers for LLM output formatting only —
+// they should NOT be spoken by TTS or displayed in visual components.
+const SPEAKER_PREFIX_RE = /^[男女]：\s*/;
+
+/**
+ * Strip speaker prefix (男：/女：) from narration text.
+ * Returns clean text safe for TTS and visual display.
+ */
+function stripSpeakerPrefix(text: string): string {
+  return text.replace(SPEAKER_PREFIX_RE, "");
+}
 
 // ---------------------------------------------------------------------------
 // Types
@@ -270,7 +284,9 @@ export class VideoPipeline {
           const voice = segment.speaker
             ? SPEAKER_VOICE_MAP[segment.speaker]
             : undefined;
-          const result: TtsResult = await this.ttsService.synthesize(segment.narration, {
+          // Strip speaker prefix so TTS doesn't read "男：" / "女：" literally
+          const cleanNarration = stripSpeakerPrefix(segment.narration);
+          const result: TtsResult = await this.ttsService.synthesize(cleanNarration, {
             outputPath: wavPath,
             ...(voice ? { voice } : {}),
           });
@@ -387,7 +403,16 @@ export class VideoPipeline {
       } else {
         const start = Date.now();
         emit(5, STAGE_NAMES[4], "Selecting components...");
-        sceneList = await this.componentSelector.select(script);
+        // Strip speaker prefixes from narration before passing to ComponentSelector
+        // so visual props (titles, text, code) don't contain 男：/女：
+        const cleanScript: VideoScript = {
+          ...script,
+          segments: script.segments.map((seg) => ({
+            ...seg,
+            narration: stripSpeakerPrefix(seg.narration),
+          })),
+        };
+        sceneList = await this.componentSelector.select(cleanScript);
         fs.writeFileSync(scenesPath, JSON.stringify(sceneList, null, 2), "utf-8");
         stages.push({
           name: STAGE_NAMES[4],

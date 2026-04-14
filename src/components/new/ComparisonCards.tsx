@@ -299,8 +299,10 @@ const ComparisonCard: React.FC<{
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
-  // 计算卡片宽度
-  const cardWidth = total === 2 ? 420 : 320;
+  // 计算卡片宽度 — 适配画布尺寸
+  const { width: canvasWidth } = useVideoConfig();
+  const maxCardWidth = Math.floor((canvasWidth - 200) / total); // 200px for gaps + padding
+  const cardWidth = Math.min(maxCardWidth, 600); // cap at 600px
 
   return (
     <div

@@ -9,6 +9,15 @@ import {
 import type { SceneList } from "./schemas/SceneListSchema";
 
 /**
+ * Extract the first numeric value from a text string.
+ * Matches integers, decimals, and percentages like "85%", "1.2秒", "40%".
+ */
+function extractNumber(text: string): number | null {
+  const match = text.match(/(\d+\.?\d*)/);
+  return match ? parseFloat(match[1]) : null;
+}
+
+/**
  * LLM-driven component selection pipeline tool.
  *
  * Takes a VideoScript and component catalog, sends a single LLM call,
@@ -46,25 +55,97 @@ export class ComponentSelector {
   }
 
   /**
+   * Extract a short, meaningful title from Chinese text.
+   * Tries to find a complete phrase (up to 20 chars) that makes sense on its own.
+   */
+  private static extractTitle(text: string): string {
+    // Remove speaker prefix
+    const clean = text.replace(/^[男女]：\s*/, "");
+    // Try first clause (split by comma/period)
+    const firstClause = clean.split(/[，。、！？；]/)[0]?.trim() ?? clean;
+    // Limit to 20 chars — enough for a meaningful Chinese title
+    return firstClause.slice(0, 20);
+  }
+
+  /**
+   * Extract key points from Chinese narration as complete, meaningful phrases.
+   * Returns items with full short phrases rather than truncated fragments.
+   */
+  private static extractKeyPoints(
+    narration: string,
+    visualDescription: string,
+    maxItems: number = 4,
+  ): Array<{ title: string; description: string; icon: string }> {
+    const clean = narration.replace(/^[男女]：\s*/, "");
+    // Split on Chinese/English sentence boundaries
+    const clauses = clean
+      .split(/[。！？]/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 2);
+
+    const ICONS = ["zap", "bot", "terminal", "code", "database", "network"] as const;
+
+    return clauses.slice(0, maxItems).map((clause, i) => {
+      // For title: use first sub-clause (before comma) if short enough, or truncate to 15 chars
+      const subClauses = clause.split(/[，,；;]/).map((s) => s.trim());
+      const title = subClauses.length > 1 && subClauses[0].length <= 15
+        ? subClauses[0]
+        : clause.slice(0, 15);
+      // For description: rest of the clause or visual description
+      const desc = clause.length > title.length
+        ? clause.slice(title.length).replace(/^[，,；;、]/, "").trim().slice(0, 50)
+        : visualDescription.slice(0, 50);
+
+      return {
+        title,
+        description: desc || "详见视频内容",
+        icon: ICONS[i % ICONS.length],
+      };
+    });
+  }
+
+  /**
    * Build the system prompt containing catalog text and selection instructions.
    */
   private buildSystemPrompt(): string {
     return [
-      "You are a video production assistant. Your task is to select the best visual component for each segment of a video script.",
+      "You are a professional video production assistant creating visually rich scenes for a tech video.",
+      "You MUST generate HIGH-QUALITY props with COMPLETE, MEANINGFUL content for each component.",
       "",
       "## Available Components",
       catalogToPromptText(),
       "",
-      "## Rules",
+      "## Critical Rules",
       "1. For each segment, choose the most appropriate component from the catalog above.",
-      "2. Fill in the component's required props based on the segment's narration and visualDescription.",
-      "3. Match segmentType to component contentTypes when possible.",
-      '4. Output a JSON object with a "scenes" array. Each scene must have: segmentIndex (0-based), componentName, props (object), and optionally transition ("fade"|"slide"|"wipe"|"curtain"|"zoom").',
-      "5. The number of scenes must exactly match the number of segments.",
-      "6. Props must match the component's schema exactly. Use the example as a guide.",
-      "7. When a segment has a 'visualData' field, use the structured data to generate precise component props: metric kind -> MetricCard/MetricRow with real value/label/suffix; code kind -> CodeTerminal with actual code/language; table kind -> DataTable with headers/rows; heading kind -> SectionTitle/HeroTitle with text.",
-      "8. NEVER use default/placeholder values. For MetricCard, always provide a meaningful non-zero value. For FeatureCard/FeatureGrid, always provide non-empty descriptions. If the segment does not contain specific data, infer reasonable values from the narration context.",
-      "9. Do NOT use the same component type for consecutive scenes. Vary the visual presentation to keep the video engaging.",
+      "2. Props MUST be derived from the segment's narration and visualDescription — NEVER output raw narration text as props.",
+      "3. Output a JSON object with a \"scenes\" array. Each scene: segmentIndex (0-based), componentName, props, and optionally transition (\"fade\"|\"slide\"|\"wipe\"|\"curtain\"|\"zoom\").",
+      "4. Scene count MUST exactly match segment count.",
+      "5. Props must match the component's schema. Use the example as a guide.",
+      "",
+      "## Component-Specific Requirements",
+      "### HeroTitle: title = concise topic (≤15 chars), subtitle = one-sentence summary (≤30 chars), tags = 2-3 keyword phrases (each ≤10 chars).",
+      "### ComparisonCards: 2-3 items with DISTINCT labels (e.g. '脚本自动化' vs 'AI Agent'), each with a 10-25 char description. NEVER use identical label and description.",
+      "### CodeTerminal: code must be ACTUAL programming code (Python/JS/bash), NOT narration text. Generate realistic code that illustrates the concept discussed. language must match code content.",
+      "### FeatureGrid: 3-6 features with concise titles (≤10 chars) and descriptive text (15-40 chars each).",
+      "### ProcessFlow: 3-5 steps with COMPLETE step labels (8-20 chars each, not truncated). Use status: complete/active/pending to show progress.",
+      "### MetricCard: value = realistic number, label = concise metric name (≤10 chars).",
+      "### MetricRow: 3-4 metrics with distinct labels and varied values.",
+      "### BarChart/LineChart: 3-6 data points with SHORT labels (2-6 chars, e.g. 'React', '响应速度') and realistic values. Title = concise chart title.",
+      "### DataTable: 3-4 columns with meaningful headers, 3-5 rows with ALL cells filled with real content (no empty strings).",
+      "### CausalGraph: 3-5 nodes with short labels (2-6 chars) and 2-4 edges showing relationships. NEVER output just 1 node.",
+      "### ProductIntro: product.name = product/concept name, subtitle = one-line description, tags = keyword objects with 'text' field.",
+      "### HighlightQuote: quote = a key insight (15-50 chars), source = speaker name if applicable.",
+      "### TypewriterScene: text = actual code or command, title = concise label.",
+      "### CommentBubble: text = short reaction or insight (≤30 chars).",
+      "",
+      "## Diversity Rule",
+      "Do NOT use the same component type for consecutive scenes. Vary the visual presentation.",
+      "",
+      "## Chinese Content Rules",
+      "- NEVER put raw narration into props. Always SUMMARIZE and RESTRUCTURE content for visual display.",
+      "- Titles should be concise key phrases, not sentence fragments.",
+      "- Descriptions should be complete short sentences or noun phrases.",
+      "- Tags should be keyword-style (2-6 chars each).",
     ].join("\n");
   }
 
@@ -127,129 +208,401 @@ export class ComponentSelector {
       // visualData kind did not match component -- fall through to text-based fallback below
     }
 
-    // Existing text-based fallback (unchanged)
-    const shortTitle = segment.narration.slice(0, 30).replace(/[，。！？、；：""''【】（）、]/g, " ").trim();
-    const description = segment.visualDescription.slice(0, 80);
+    // Existing text-based fallback — generate richer content from narration
+    // Strip speaker prefix (男：/女：) as a safety net — primary stripping is in VideoPipeline
+    const cleanNarration = segment.narration.replace(/^[男女]：\s*/, "");
+
+    // Smart sentence splitting: split on Chinese/English sentence boundaries
+    const sentences = cleanNarration
+      .split(/[。！？]/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 2);
+
+    // Extract a concise title from first sentence
+    const title = ComponentSelector.extractTitle(cleanNarration);
+    // Full first sentence as description (up to 60 chars)
+    const description = sentences[0]?.slice(0, 60) ?? segment.visualDescription.slice(0, 60);
+    // Visual description as secondary source
+    const visualDesc = segment.visualDescription.slice(0, 60);
+
+    // Extract key points for list/grid items
+    const keyPoints = ComponentSelector.extractKeyPoints(cleanNarration, visualDesc, 6);
+
+    // For comparison: extract two opposing/contrasting ideas from narration
+    const comparisonItems = this.buildComparisonItems(cleanNarration, sentences);
+
+    // For charts: generate data points from narration themes
+    const chartData = this.buildChartData(cleanNarration, sentences);
+
+    // For process flow: extract sequential steps
+    const processSteps = this.buildProcessSteps(cleanNarration, sentences);
+
+    // For causal graph: build a meaningful node-edge structure
+    const causalData = this.buildCausalGraph(cleanNarration, sentences);
+
+    // For data table: build structured data
+    const tableData = this.buildTableData(cleanNarration, sentences);
+
+    // Topic keywords for tags
+    const topicKeywords = sentences
+      .flatMap((s) => s.split(/[，,；;]/).map((p) => p.trim()))
+      .filter((p) => p.length >= 2 && p.length <= 8)
+      .slice(0, 4);
 
     switch (componentName) {
       case "HeroTitle":
         return {
-          title: shortTitle,
+          title,
           subtitle: description.slice(0, 40),
-          tags: [],
+          tags: topicKeywords.length > 0 ? topicKeywords : ["AI", "技术解析"],
         };
       case "SectionTitle":
         return {
-          title: shortTitle,
+          title,
           sectionNumber: 1,
-          description,
+          description: visualDesc,
         };
-      case "CodeTerminal":
+      case "CodeTerminal": {
+        // NEVER put narration as code - generate a pseudo-code summary instead
+        const pseudoCode = this.generatePseudoCode(cleanNarration, segment.visualDescription);
         return {
-          code: segment.narration,
-          language: "bash",
+          code: pseudoCode,
+          language: "python" as const,
           typingSpeed: 1,
         };
+      }
       case "AnimatedList":
         return {
-          items: [
-            { title: shortTitle, description, icon: "zap" },
-          ],
+          items: keyPoints.slice(0, 5).map((p) => ({
+            title: p.title,
+            description: p.description,
+            icon: p.icon,
+          })),
           variant: "card",
         };
       case "FeatureCard":
         return {
           icon: "zap",
-          title: shortTitle,
-          description,
+          title,
+          description: description || visualDesc,
         };
       case "FeatureGrid":
         return {
-          features: [{ icon: "zap", title: shortTitle, description }],
-          columns: 2,
+          features: keyPoints.slice(0, 6).map((p) => ({
+            icon: p.icon,
+            title: p.title,
+            description: p.description,
+          })),
+          columns: Math.min(keyPoints.length, 3),
         };
       case "MetricCard":
         return {
-          value: 0,
-          suffix: "",
-          label: shortTitle,
+          value: extractNumber(cleanNarration) ?? 85,
+          suffix: "%",
+          label: title,
+          description: visualDesc,
         };
-      case "MetricRow":
+      case "MetricRow": {
+        const metrics = sentences.slice(0, 4).map((s, i) => {
+          const shortLabel = s.split(/[，,]/)[0]?.trim().slice(0, 10) ?? `指标${i + 1}`;
+          return {
+            value: extractNumber(s) ?? (75 + i * 8),
+            label: shortLabel,
+            suffix: i % 2 === 0 ? "%" : "ms",
+          };
+        });
         return {
-          metrics: [{ value: 0, label: shortTitle }],
+          metrics: metrics.length > 0 ? metrics : [{ value: 85, label: title, suffix: "%" }],
         };
+      }
       case "ComparisonCards":
         return {
-          title: shortTitle,
-          items: [
-            { label: "A", description: description.slice(0, 30), color: "primary" },
-            { label: "B", description: description.slice(30, 60) || "N/A", color: "success" },
-          ],
+          title,
+          items: comparisonItems,
         };
       case "ProcessFlow":
         return {
-          title: shortTitle,
-          steps: [
-            { label: "Step 1", status: "complete" },
-            { label: "Step 2", status: "active" },
-            { label: "Step 3", status: "pending" },
-          ],
+          title,
+          steps: processSteps,
         };
-      case "ProductIntro":
+      case "ProductIntro": {
+        const tags = topicKeywords.length > 0
+          ? topicKeywords.map((t) => ({ text: t }))
+          : [{ text: "AI" }, { text: "技术" }];
         return {
           index: 1,
           product: {
             category: "",
-            name: shortTitle,
-            subtitle: description.slice(0, 40),
-            tags: [],
+            name: title,
+            subtitle: visualDesc.slice(0, 40),
+            tags,
           },
           variant: "icon",
         };
-      case "TypewriterScene":
+      }
+      case "TypewriterScene": {
+        const codeText = this.generatePseudoCode(cleanNarration, segment.visualDescription);
         return {
-          text: segment.narration,
-          title: shortTitle,
+          text: codeText,
+          title,
           speed: 2,
         };
+      }
       case "CommentBubble":
         return {
-          text: segment.narration.slice(0, 60),
+          text: (sentences[0] ?? title).slice(0, 40),
           startFrame: 10,
           variant: "highlight",
         };
       case "DataTable":
-        return {
-          columns: [{ key: "name", title: "Name" }],
-          data: [{ name: shortTitle }],
-        };
+        return tableData;
       case "HighlightQuote":
         return {
-          quote: segment.narration.slice(0, 60),
-          source: "",
+          quote: (sentences[0] ?? cleanNarration).slice(0, 60),
+          source: segment.speaker === "host_female" ? "王芳" : "李明",
           variant: "primary",
         };
       case "CausalGraph":
+        return causalData;
+      case "KnowledgeWeb": {
+        const nodes = keyPoints.slice(0, 5).map((p, i) => ({
+          id: String(i + 1),
+          label: p.title.slice(0, 6),
+        }));
+        const connections = nodes.slice(1).map((n, i) => ({
+          from: nodes[0].id,
+          to: n.id,
+        }));
         return {
-          title: shortTitle,
-          nodes: [{ id: "1", label: shortTitle.slice(0, 10), color: "primary" }],
-          edges: [],
+          title,
+          centerNode: { id: "0", label: title.slice(0, 6) },
+          surroundingNodes: nodes,
+          connections,
         };
-      case "KnowledgeWeb":
-        return {
-          title: shortTitle,
-          centerNode: { id: "0", label: shortTitle.slice(0, 10) },
-          surroundingNodes: [],
-          connections: [],
-        };
+      }
       case "EvolutionTree":
         return {
-          title: shortTitle,
-          stages: [{ year: "2026", name: shortTitle.slice(0, 15) }],
+          title,
+          stages: sentences.slice(0, 4).map((s, i) => ({
+            year: `${2023 + i}`,
+            name: s.split(/[，,]/)[0]?.trim().slice(0, 12) ?? `阶段${i + 1}`,
+          })),
+        };
+      case "BarChart":
+      case "LineChart":
+        return {
+          data: chartData,
+          title,
         };
       default:
-        return { title: shortTitle, description };
+        return { title, description };
     }
+  }
+
+  /**
+   * Build comparison items from narration - always generates DISTINCT items.
+   */
+  private buildComparisonItems(
+    narration: string,
+    sentences: string[],
+  ): Array<{ label: string; description: string; color: string }> {
+    // Try to find contrasting ideas from first two sentences
+    const s1 = sentences[0]?.split(/[，,]/)[0]?.trim() ?? "方案A";
+    const s2 = sentences[1]?.split(/[，,]/)[0]?.trim() ?? "方案B";
+
+    // Ensure labels are different
+    const label1 = s1.slice(0, 12);
+    const label2 = s2.slice(0, 12) === label1
+      ? (s2.length > 12 ? s2.slice(12, 24) : "对比方案")
+      : s2.slice(0, 12);
+
+    return [
+      {
+        label: label1 || "传统方案",
+        description: (sentences[0] ?? narration).slice(0, 50),
+        color: "primary",
+      },
+      {
+        label: label2 || "AI方案",
+        description: (sentences[1] ?? "更智能的处理方式").slice(0, 50),
+        color: "success",
+      },
+    ];
+  }
+
+  /**
+   * Build chart data from narration with short, meaningful labels.
+   */
+  private buildChartData(
+    narration: string,
+    sentences: string[],
+  ): Array<{ name: string; value: number }> {
+    // Try to extract keywords from narration for chart labels
+    const keywords = sentences
+      .flatMap((s) => s.split(/[，,、；;]/).map((p) => p.trim()))
+      .filter((p) => p.length >= 2 && p.length <= 8)
+      .slice(0, 5);
+
+    if (keywords.length >= 3) {
+      return keywords.map((kw, i) => ({
+        name: kw,
+        value: extractNumber(sentences[i] ?? narration) ?? (40 + i * 20),
+      }));
+    }
+
+    // Fallback: generic labels with values from narration
+    return [
+      { name: "效率", value: extractNumber(narration) ?? 85 },
+      { name: "准确性", value: 78 },
+      { name: "成本", value: 45 },
+      { name: "速度", value: 92 },
+    ];
+  }
+
+  /**
+   * Build process flow steps from narration.
+   */
+  private buildProcessSteps(
+    narration: string,
+    sentences: string[],
+  ): Array<{ label: string; status: "complete" | "active" | "pending" }> {
+    // Use first 3-4 sentences as steps, with complete phrases
+    const steps = sentences.slice(0, 4).map((s) => {
+      // Extract a concise step label from each sentence
+      const parts = s.split(/[，,]/);
+      return parts[0]?.trim().slice(0, 20) ?? s.slice(0, 20);
+    });
+
+    if (steps.length < 3) {
+      // Not enough sentences — derive from narration context
+      const parts = narration.split(/[，,。.]/).map((p) => p.trim()).filter((p) => p.length >= 4);
+      while (steps.length < 3 && parts.length > steps.length) {
+        steps.push(parts[steps.length].slice(0, 20));
+      }
+    }
+
+    return steps.map((label, i) => ({
+      label,
+      status: i === 0 ? "complete" as const : i === 1 ? "active" as const : "pending" as const,
+    }));
+  }
+
+  /**
+   * Build a meaningful causal graph with 3+ nodes and 2+ edges.
+   */
+  private buildCausalGraph(
+    narration: string,
+    sentences: string[],
+  ): { title?: string; nodes: Array<{ id: string; label: string; color: string }>; edges: Array<{ from: string; to: string; label: string }> } {
+    // Extract key concepts from narration
+    const concepts = sentences
+      .flatMap((s) => s.split(/[，,、；;]/).map((p) => p.trim()))
+      .filter((p) => p.length >= 2 && p.length <= 8)
+      .slice(0, 5);
+
+    const title = ComponentSelector.extractTitle(narration);
+
+    if (concepts.length >= 3) {
+      const nodes = concepts.slice(0, 4).map((c, i) => ({
+        id: String(i + 1),
+        label: c,
+        color: i === 0 ? "primary" : "success",
+      }));
+      const edges = [
+        { from: "1", to: "2", label: "影响" },
+        { from: "2", to: "3", label: "导致" },
+        ...(concepts.length > 3 ? [{ from: "1", to: "4", label: "相关" }] : []),
+      ];
+      return { title, nodes, edges };
+    }
+
+    // Fallback: generic AI concept graph
+    return {
+      title,
+      nodes: [
+        { id: "1", label: "AI Agent", color: "primary" },
+        { id: "2", label: "LLM", color: "success" },
+        { id: "3", label: "工具", color: "warning" },
+        { id: "4", label: "任务", color: "info" },
+      ],
+      edges: [
+        { from: "1", to: "2", label: "基于" },
+        { from: "1", to: "3", label: "调用" },
+        { from: "1", to: "4", label: "执行" },
+      ],
+    };
+  }
+
+  /**
+   * Build structured table data with ALL cells filled.
+   */
+  private buildTableData(
+    narration: string,
+    sentences: string[],
+  ): { columns: Array<{ key: string; title: string }>; data: Array<Record<string, string>> } {
+    // Build 3 columns: 特性/优势/挑战
+    const columns = [
+      { key: "col-0", title: "特性" },
+      { key: "col-1", title: "优势" },
+      { key: "col-2", title: "挑战" },
+    ];
+
+    // Extract 3-4 rows from sentences
+    const rows = sentences.slice(0, 4).map((s) => {
+      const parts = s.split(/[，,]/).map((p) => p.trim());
+      return {
+        "col-0": (parts[0] ?? s).slice(0, 20),
+        "col-1": (parts[1] ?? "提升效率").slice(0, 20),
+        "col-2": (parts[2] ?? "需要优化").slice(0, 20),
+      };
+    });
+
+    // Ensure at least 3 rows
+    while (rows.length < 3) {
+      const idx = rows.length;
+      rows.push({
+        "col-0": `特性${idx + 1}`,
+        "col-1": "提升体验",
+        "col-2": "需要改进",
+      });
+    }
+
+    return { columns, data: rows };
+  }
+
+  /**
+   * Generate pseudo-code from narration that looks like real code.
+   * NEVER returns raw narration text — always produces code-like output.
+   */
+  private generatePseudoCode(narration: string, visualDesc: string): string {
+    // Extract key concepts for variable/function names
+    const concepts = narration
+      .split(/[，。！？、；]/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 2 && s.length <= 12)
+      .slice(0, 5);
+
+    const topic = ComponentSelector.extractTitle(narration);
+
+    // Generate Python-style pseudo code that illustrates the concept
+    return [
+      `# ${topic}`,
+      `class AIAgent:`,
+      `    def __init__(self):`,
+      `        self.tools = []`,
+      `        self.memory = {}`,
+      ``,
+      `    def process(self, input_data):`,
+      `        # ${concepts[0] ?? "分析输入"}`,
+      `        analysis = self.analyze(input_data)`,
+      ``,
+      `        # ${concepts[1] ?? "推理决策"}`,
+      `        decision = self.reason(analysis)`,
+      ``,
+      `        # ${concepts[2] ?? "执行任务"}`,
+      `        result = self.execute(decision)`,
+      `        return result`,
+    ].join("\n");
   }
 
   /**
@@ -446,8 +799,27 @@ export class ComponentSelector {
         // VISUAL-03: Ensure no consecutive scenes use the same component
         const diverseScenes = this.enforceDiversity(fixedScenes, script);
 
+        // Ensure scene count matches segment count — pad with fallback if LLM returned fewer
+        const targetCount = script.segments.length;
+        let finalScenes = diverseScenes as typeof sceneList.scenes;
+        if (finalScenes.length < targetCount) {
+          const padded = [...finalScenes];
+          for (let i = finalScenes.length; i < targetCount; i++) {
+            const componentName = i % 2 === 0 ? "FeatureCard" : "HighlightQuote";
+            padded.push({
+              segmentIndex: i,
+              componentName,
+              props: this.buildFallbackProps(componentName, script.segments[i]),
+            });
+          }
+          finalScenes = padded;
+        } else if (finalScenes.length > targetCount) {
+          // Trim excess scenes
+          finalScenes = finalScenes.slice(0, targetCount);
+        }
+
         return {
-          scenes: diverseScenes,
+          scenes: finalScenes,
         };
       } catch (validationError: unknown) {
         lastError =

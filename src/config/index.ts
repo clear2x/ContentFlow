@@ -32,7 +32,7 @@ export interface LLMConfig {
 }
 
 export interface TTSConfig {
-  /** TTS backend: 'kokoro' for local FastAPI, 'ollama' (unsupported), 'edge' (unsupported) */
+  /** TTS backend: 'edge' for Microsoft Edge TTS (best Chinese quality), 'kokoro' for local FastAPI */
   backend: "kokoro" | "ollama" | "edge";
   /** Ollama API base URL (kept for backward compatibility) */
   ollamaBaseUrl: string;
@@ -77,11 +77,11 @@ export const defaultConfig: ProjectConfig = {
     videoDir: "output",
   },
   tts: {
-    backend: "kokoro",
+    backend: "edge",
     ollamaBaseUrl: "http://localhost:11434",
     kokoroBaseUrl: "http://localhost:8000",
-    model: "kokoro",
-    voice: "zf_xiaobei",
+    model: "edge",
+    voice: "zh-CN-XiaoxiaoNeural",
     sampleRate: 48000,
   },
   llm: {
