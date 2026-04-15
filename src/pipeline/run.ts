@@ -27,6 +27,8 @@
  *   --list-profiles      (optional) List all available render profiles and exit
  *   --benchmark          (optional) Run render performance benchmark
  *   --benchmark-output   (optional) Write benchmark report to file (default: stdout)
+ *   --tts-backend        (optional) TTS backend: edge, kokoro, voxcpm (default: edge)
+ *   --tts-voice          (optional) Override default voice ID or voice design description
  *   --help               Show usage information
  */
 
@@ -57,6 +59,8 @@ interface ParsedArgs {
   sourceUrl?: string;
   bgm?: string;
   podcast?: boolean;
+  ttsBackend?: string;
+  ttsVoice?: string;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -98,6 +102,12 @@ function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--podcast":
         args.podcast = true;
+        break;
+      case "--tts-backend":
+        args.ttsBackend = argv[++i];
+        break;
+      case "--tts-voice":
+        args.ttsVoice = argv[++i];
         break;
       case "--list-profiles":
         args.listProfiles = true;
@@ -141,6 +151,8 @@ function printUsage(): void {
       "  --source-url <url>     URL to fetch source document from",
       "  --bgm <path>           Path to background music file (MP3/WAV)",
       "  --podcast              Generate podcast-style dual-host conversation script",
+      "  --tts-backend <name>   TTS backend: edge, kokoro, voxcpm (default: edge)",
+      "  --tts-voice <id>       Override default voice ID or voice design description",
       "  --list-profiles        List all available render profiles",
       "  --benchmark            Run render performance benchmark",
       "  --benchmark-output <path> Write benchmark report to file (default: stdout)",
@@ -360,10 +372,21 @@ async function main(): Promise<void> {
 
   process.stderr.write(`ContentFlow Pipeline: "${config.topic}"\n`);
   process.stderr.write(`Style: ${config.style ?? "apple-tech"}\n`);
+  process.stderr.write(`TTS: ${defaultConfig.tts.backend}\n`);
   if (renderProfile) {
     process.stderr.write(`Profile: ${renderProfile.displayName} (${renderProfile.width}x${renderProfile.height})\n`);
   }
   process.stderr.write("---\n");
+
+  // Apply CLI overrides to TTS config
+  if (args.ttsBackend || args.ttsVoice) {
+    if (args.ttsBackend) {
+      defaultConfig.tts.backend = args.ttsBackend as typeof defaultConfig.tts.backend;
+    }
+    if (args.ttsVoice) {
+      defaultConfig.tts.voice = args.ttsVoice;
+    }
+  }
 
   const pipeline = new VideoPipeline(defaultConfig);
 

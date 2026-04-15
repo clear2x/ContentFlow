@@ -32,18 +32,24 @@ export interface LLMConfig {
 }
 
 export interface TTSConfig {
-  /** TTS backend: 'edge' for Microsoft Edge TTS (best Chinese quality), 'kokoro' for local FastAPI */
-  backend: "kokoro" | "ollama" | "edge";
+  /** TTS backend: 'edge' for Microsoft Edge TTS, 'kokoro' for local FastAPI, 'voxcpm' for VoxCPM2 local CLI */
+  backend: "kokoro" | "ollama" | "edge" | "voxcpm";
   /** Ollama API base URL (kept for backward compatibility) */
   ollamaBaseUrl: string;
   /** Kokoro FastAPI server base URL */
   kokoroBaseUrl: string;
   /** TTS model name */
   model: string;
-  /** Default voice ID */
+  /** Default voice ID (Edge TTS voice name or voice design description for VoxCPM) */
   voice: string;
   /** Audio sample rate for output WAV files */
   sampleRate: number;
+  /** VoxCPM2 device: 'auto' | 'cpu' | 'mps' | 'cuda' */
+  voxcpmDevice?: string;
+  /** VoxCPM2 diffusion inference steps (4-30, higher = better quality, slower) */
+  voxcpmInferenceSteps?: number;
+  /** VoxCPM2 classifier-free guidance scale (1.0-3.0) */
+  voxcpmCfgValue?: number;
 }
 
 export interface ProjectConfig {
@@ -83,6 +89,9 @@ export const defaultConfig: ProjectConfig = {
     model: "edge",
     voice: "zh-CN-XiaoyiNeural",
     sampleRate: 48000,
+    voxcpmDevice: "auto",
+    voxcpmInferenceSteps: 10,
+    voxcpmCfgValue: 2.0,
   },
   llm: {
     baseUrl: "http://127.0.0.1:11434",

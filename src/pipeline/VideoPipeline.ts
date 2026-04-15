@@ -52,7 +52,21 @@ const SPEAKER_VOICE_MAP_PRO: Record<string, string> = {
   host_female: "zh-CN-XiaoxiaoNeural", // 晓晓 — 自然女声
 };
 
-function getSpeakerVoiceMap(style?: string): Record<string, string> {
+// VoxCPM2 Voice Design descriptions (text-based voice control)
+const SPEAKER_VOICE_MAP_VOXCPM: Record<string, string> = {
+  host_male: "gentle young male voice, warm and clear",
+  host_female: "sweet young female voice, cheerful and energetic",
+};
+
+const SPEAKER_VOICE_MAP_VOXCPM_PRO: Record<string, string> = {
+  host_male: "professional male narrator, calm and authoritative",
+  host_female: "professional female narrator, clear and confident",
+};
+
+function getSpeakerVoiceMap(style?: string, backend?: string): Record<string, string> {
+  if (backend === "voxcpm") {
+    return style === 'anime-cozy' ? SPEAKER_VOICE_MAP_VOXCPM : SPEAKER_VOICE_MAP_VOXCPM_PRO;
+  }
   return style === 'anime-cozy' ? SPEAKER_VOICE_MAP : SPEAKER_VOICE_MAP_PRO;
 }
 
@@ -293,15 +307,17 @@ export class VideoPipeline {
             continue;
           }
 
-          const voiceMap = getSpeakerVoiceMap(this.currentStyle);
+          const voiceMap = getSpeakerVoiceMap(this.currentStyle, this.config.tts.backend);
           const voice = segment.speaker
             ? voiceMap[segment.speaker]
             : undefined;
           // Strip speaker prefix so TTS doesn't read "男：" / "女：" literally
           const cleanNarration = stripSpeakerPrefix(segment.narration);
+          // For VoxCPM2, pass voice as control description; for others, pass as voice ID
+          const isVoxCPM = this.config.tts.backend === "voxcpm";
           const result: TtsResult = await this.ttsService.synthesize(cleanNarration, {
             outputPath: wavPath,
-            ...(voice ? { voice } : {}),
+            ...(voice ? (isVoxCPM ? { control: voice } : { voice }) : {}),
           });
           audioTimings.push({
             segmentIndex: i,

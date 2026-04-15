@@ -26,6 +26,8 @@ export interface TtsOptions {
   speed?: number;
   /** Output file path for the WAV file (auto-generated if omitted) */
   outputPath?: string;
+  /** Voice design description for VoxCPM2 (e.g. "warm female voice") */
+  control?: string;
 }
 
 /**
@@ -153,6 +155,10 @@ export class TtsService {
       return this.synthesizeEdge(text, options);
     }
 
+    if (this.config.backend === "voxcpm") {
+      return this.synthesizeVoxCPM(text, options);
+    }
+
     const outputPath =
       options?.outputPath ?? `projects/${Date.now()}_voiceover.wav`;
 
@@ -256,11 +262,84 @@ export class TtsService {
   }
 
   /**
+   * Synthesize using VoxCPM2 local CLI (Voice Design mode).
+   * Uses text description to design voice characteristics.
+   * Supports 30 languages with 48kHz output. Runs on Apple Silicon (CPU/MPS).
+   */
+  private async synthesizeVoxCPM(
+    text: string,
+    options?: TtsOptions,
+  ): Promise<TtsResult> {
+    const outputPath =
+      options?.outputPath ?? `projects/${Date.now()}_voiceover.wav`;
+
+    validateOutputPath(outputPath);
+
+    const parentDir = path.dirname(outputPath);
+    fs.mkdirSync(parentDir, { recursive: true });
+
+    const args = [
+      "design",
+      "--text", text,
+      "--output", outputPath,
+      "--device", this.config.voxcpmDevice ?? "auto",
+    ];
+
+    // Voice design control description
+    const control = options?.control ?? options?.voice;
+    if (control) {
+      args.push("--control", control);
+    }
+
+    // Inference parameters
+    const steps = this.config.voxcpmInferenceSteps ?? 10;
+    if (steps !== 10) {
+      args.push("--inference-timesteps", String(steps));
+    }
+
+    const cfgValue = this.config.voxcpmCfgValue ?? 2.0;
+    if (cfgValue !== 2.0) {
+      args.push("--cfg-value", String(cfgValue));
+    }
+
+    try {
+      await execFileAsync("voxcpm", args, { timeout: 120_000 });
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Unknown error";
+      if (message.includes("ENOENT") || message.includes("not found")) {
+        throw new Error(
+          "VoxCPM2 CLI not found. Install with: pip install voxcpm",
+        );
+      }
+      throw new Error(`VoxCPM2 synthesis failed: ${message}`);
+    }
+
+    // Parse WAV duration
+    const buffer = fs.readFileSync(outputPath);
+    const durationSeconds = parseWavDuration(
+      buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
+      this.config.sampleRate,
+    );
+
+    return { audioPath: outputPath, durationSeconds };
+  }
+
+  /**
    * Check if the configured TTS backend is healthy and reachable.
    *
    * @returns Promise resolving to true if the server responds with OK
    */
   async healthCheck(): Promise<boolean> {
+    if (this.config.backend === "voxcpm") {
+      try {
+        await execFileAsync("voxcpm", ["--version"], { timeout: 10_000 });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     if (this.config.backend !== "kokoro") {
       return false;
     }

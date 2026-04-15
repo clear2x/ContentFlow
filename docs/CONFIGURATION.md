@@ -27,9 +27,12 @@ interface ProjectConfig {
 | | `crf` | `18` | 质量系数（越小越好） |
 | | `audioBitrate` | `"320k"` | 音频比特率 |
 | **管道** | `outputDir` | `"projects"` | 产物目录 |
-| **TTS** | `backend` | `"kokoro"` | TTS 后端 |
-| | `voice` | `"zf_xiaobei"` | 默认声线 |
+| **TTS** | `backend` | `"edge"` | TTS 后端（`edge` / `kokoro` / `voxcpm`） |
+| | `voice` | `"zh-CN-XiaoyiNeural"` | 默认声线（Edge voice ID 或 VoxCPM voice design 描述） |
 | | `sampleRate` | `48000` | 采样率 |
+| | `voxcpmDevice` | `"auto"` | VoxCPM2 设备（`auto` / `cpu` / `mps` / `cuda`） |
+| | `voxcpmInferenceSteps` | `10` | VoxCPM2 推理步数（4-30，越高越好越慢） |
+| | `voxcpmCfgValue` | `2.0` | VoxCPM2 引导系数（1.0-3.0） |
 | **LLM** | `baseUrl` | `"http://127.0.0.1:11434"` | Ollama API 地址 |
 | | `model` | `"qwen3:30b"` | 脚本生成模型 |
 | | `temperature` | `0.3` | 生成温度 |
@@ -55,6 +58,8 @@ interface ProjectConfig {
 | `--source` | ❌ | — | 输入文档路径 |
 | `--output` | ❌ | `projects/{id}` | 输出目录 |
 | `--segments` | ❌ | LLM 决定 | 目标段落数 |
+| `--tts-backend` | ❌ | `edge` | TTS 后端（`edge` / `kokoro` / `voxcpm`） |
+| `--tts-voice` | ❌ | 配置默认值 | 覆盖默认声线或 voice design 描述 |
 | `--force` | ❌ | `false` | 强制重跑所有阶段 |
 | `--benchmark` | ❌ | `false` | 性能基准测试 |
 
@@ -69,8 +74,69 @@ interface ProjectConfig {
 
 ## 外部服务
 
-| 服务 | 默认地址 | 用途 |
-|------|---------|------|
-| **Ollama** | `http://127.0.0.1:11434` | LLM 推理（脚本生成、组件选择） |
-| **Kokoro TTS** | `http://localhost:8000` | 语音合成 |
-| **FFmpeg** | 系统 PATH | 音频处理、格式转换 |
+| 服务 | 默认地址 | 用途 | 必需？ |
+|------|---------|------|--------|
+| **Ollama** | `http://127.0.0.1:11434` | LLM 推理（脚本生成、组件选择） | ✅ AI 管道必需 |
+| **Edge TTS** | 系统 PATH | 在线 TTS 语音合成（`pip install edge-tts`） | ✅ 默认 TTS 后端 |
+| **Kokoro TTS** | `http://localhost:8000` | 本地 TTS 语音合成（需启动 FastAPI 服务） | ❌ 可选后端 |
+| **VoxCPM2** | 系统 PATH | 本地 TTS + Voice Design + 语音克隆（`pip install voxcpm`） | ❌ 可选后端 |
+| **FFmpeg** | 系统 PATH | 音频处理、格式转换 | ✅ 必需 |
+
+### 服务安装指南
+
+#### 1. Ollama（LLM，必需）
+
+```bash
+# 安装 Ollama
+# macOS: https://ollama.com/download
+# 或 brew install ollama
+
+# 拉取脚本生成模型
+ollama pull qwen3:8b    # 8B 轻量版，8G 显存
+ollama pull qwen3:30b   # 30B 高质量版，需 24G+ 显存
+
+# 启动服务（默认端口 11434）
+ollama serve
+```
+
+#### 2. TTS 后端（三选一）
+
+**Edge TTS（默认，在线）**
+```bash
+pip install edge-tts
+# 无需额外配置，开箱即用
+```
+
+**Kokoro TTS（本地 FastAPI）**
+```bash
+pip install kokoro-fastapi
+python -m kokoro_fastapi  # 启动服务（默认端口 8000）
+# 使用时指定：--tts-backend kokoro
+```
+
+**VoxCPM2（本地 CLI，推荐 Apple Silicon）**
+```bash
+pip install voxcpm
+# 首次运行自动下载模型权重（~4GB）
+# Apple Silicon 自动使用 MPS 加速
+# 使用时指定：--tts-backend voxcpm
+```
+
+VoxCPM2 支持 Voice Design（文字描述生成音色）：
+```bash
+npx tsx src/pipeline/run.ts \
+  --topic "React 入门" \
+  --style anime-cozy \
+  --tts-backend voxcpm \
+  --tts-voice "warm young female voice, cheerful and energetic"
+```
+
+#### 3. FFmpeg（必需）
+
+```bash
+# macOS
+brew install ffmpeg
+
+# Ubuntu/Debian
+sudo apt install ffmpeg
+```

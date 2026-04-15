@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "segments": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "narration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "visualDescription": {
+            "type": "string",
+            "minLength": 1
+          },
+          "durationHint": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "segmentType": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "code",
+              "data",
+              "metric",
+              "list",
+              "comparison",
+              "flow",
+              "summary"
+            ]
+          },
+          "speaker": {
+            "type": "string",
+            "enum": [
+              "host_male",
+              "host_female"
+            ]
+          },
+          "visualData": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "metric"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "suffix": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "code"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "table"
+                  },
+                  "headers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "headers",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "heading"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "narration",
+          "visualDescription",
+          "durationHint",
+          "segmentType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "speakers": {
+      "type": "object",
+      "properties": {
+        "male": {
+          "type": "string"
+        },
+        "female": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "male",
+        "female"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title",
+    "topic",
+    "segments"
+  ],
+  "additionalProperties": false
+}

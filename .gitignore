@@ -19,6 +19,10 @@ build/
 # Whisper models
 .whisper/
 
+# Claude Code / GSD local files
+.claude/
+.planning/
+
 # IDE
 .idea/
 .vscode/

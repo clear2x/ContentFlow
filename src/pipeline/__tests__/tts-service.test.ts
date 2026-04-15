@@ -7,17 +7,34 @@ const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
 // Mock fs to prevent real file writes — vi.hoisted ensures availability in hoisted vi.mock
-const { mockMkdirSync, mockWriteFileSync } = vi.hoisted(() => ({
+const { mockMkdirSync, mockWriteFileSync, mockReadFileSync, mockUnlinkSync } = vi.hoisted(() => ({
   mockMkdirSync: vi.fn(),
   mockWriteFileSync: vi.fn(),
+  mockReadFileSync: vi.fn(),
+  mockUnlinkSync: vi.fn(),
 }));
 vi.mock("node:fs", () => ({
   default: {
     mkdirSync: mockMkdirSync,
     writeFileSync: mockWriteFileSync,
+    readFileSync: mockReadFileSync,
+    unlinkSync: mockUnlinkSync,
   },
   mkdirSync: mockMkdirSync,
   writeFileSync: mockWriteFileSync,
+  readFileSync: mockReadFileSync,
+  unlinkSync: mockUnlinkSync,
+}));
+
+// Mock node:child_process for VoxCPM2 CLI tests
+const { mockExecFileAsync } = vi.hoisted(() => ({
+  mockExecFileAsync: vi.fn(),
+}));
+vi.mock("node:child_process", () => ({
+  execFile: vi.fn(),
+}));
+vi.mock("node:util", () => ({
+  promisify: () => mockExecFileAsync,
 }));
 
 describe("TtsService", () => {
@@ -242,6 +259,142 @@ describe("TtsService", () => {
 
       // Assert
       expect(result).toBe(false);
+    });
+  });
+
+  describe("VoxCPM2 backend", () => {
+    let voxcpmService: TtsService;
+    let voxcpmConfig: TTSConfig;
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      voxcpmConfig = {
+        backend: "voxcpm",
+        ollamaBaseUrl: "http://localhost:11434",
+        kokoroBaseUrl: "http://localhost:8000",
+        model: "voxcpm",
+        voice: "default",
+        sampleRate: 48000,
+        voxcpmDevice: "auto",
+        voxcpmInferenceSteps: 10,
+        voxcpmCfgValue: 2.0,
+      };
+      voxcpmService = new TtsService(voxcpmConfig);
+
+      // Mock readFileSync to return a valid WAV buffer for duration parsing
+      const wavBuffer = Buffer.from(createFakeWavBuffer(48000, 1, 1.5));
+      mockReadFileSync.mockReturnValue(wavBuffer);
+    });
+
+    it("calls voxcpm CLI with design subcommand", async () => {
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+
+      const result = await voxcpmService.synthesize("你好世界", {
+        outputPath: "projects/test_voxcpm.wav",
+      });
+
+      expect(mockExecFileAsync).toHaveBeenCalledWith(
+        "voxcpm",
+        expect.arrayContaining(["design", "--text", "你好世界", "--output", "projects/test_voxcpm.wav", "--device", "auto"]),
+        expect.objectContaining({ timeout: 120_000 }),
+      );
+      expect(result.audioPath).toBe("projects/test_voxcpm.wav");
+      expect(result.durationSeconds).toBe(1.5);
+    });
+
+    it("passes control description via --control flag", async () => {
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+
+      await voxcpmService.synthesize("你好世界", {
+        outputPath: "projects/test_voxcpm.wav",
+        control: "warm female voice",
+      });
+
+      expect(mockExecFileAsync).toHaveBeenCalledWith(
+        "voxcpm",
+        expect.arrayContaining(["--control", "warm female voice"]),
+        expect.anything(),
+      );
+    });
+
+    it("falls back to options.voice when control is not provided", async () => {
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+
+      await voxcpmService.synthesize("你好世界", {
+        outputPath: "projects/test_voxcpm.wav",
+        voice: "cheerful male voice",
+      });
+
+      expect(mockExecFileAsync).toHaveBeenCalledWith(
+        "voxcpm",
+        expect.arrayContaining(["--control", "cheerful male voice"]),
+        expect.anything(),
+      );
+    });
+
+    it("throws friendly error when voxcpm CLI is not installed", async () => {
+      const error = new Error("ENOENT: voxcpm not found") as Error & { code: string };
+      error.code = "ENOENT";
+      mockExecFileAsync.mockRejectedValueOnce(error);
+
+      await expect(
+        voxcpmService.synthesize("test", { outputPath: "projects/test.wav" }),
+      ).rejects.toThrow("VoxCPM2 CLI not found");
+    });
+
+    it("throws error with details on CLI failure", async () => {
+      mockExecFileAsync.mockRejectedValueOnce(new Error("Model loading failed"));
+
+      await expect(
+        voxcpmService.synthesize("test", { outputPath: "projects/test.wav" }),
+      ).rejects.toThrow("VoxCPM2 synthesis failed");
+    });
+
+    it("creates parent directory before synthesis", async () => {
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+
+      await voxcpmService.synthesize("test", {
+        outputPath: "projects/audio/test.wav",
+      });
+
+      expect(mockMkdirSync).toHaveBeenCalledWith("projects/audio", expect.anything());
+    });
+
+    it("rejects path traversal in output path", async () => {
+      await expect(
+        voxcpmService.synthesize("test", { outputPath: "../../etc/test.wav" }),
+      ).rejects.toThrow("Path traversal detected");
+    });
+  });
+
+  describe("VoxCPM2 healthCheck", () => {
+    it("returns true when voxcpm CLI is available", async () => {
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "voxcpm 0.1.0\n", stderr: "" });
+      const service = new TtsService({
+        backend: "voxcpm",
+        ollamaBaseUrl: "",
+        kokoroBaseUrl: "",
+        model: "voxcpm",
+        voice: "default",
+        sampleRate: 48000,
+      });
+
+      expect(await service.healthCheck()).toBe(true);
+      expect(mockExecFileAsync).toHaveBeenCalledWith("voxcpm", ["--version"], expect.anything());
+    });
+
+    it("returns false when voxcpm CLI is not available", async () => {
+      mockExecFileAsync.mockRejectedValueOnce(new Error("not found"));
+      const service = new TtsService({
+        backend: "voxcpm",
+        ollamaBaseUrl: "",
+        kokoroBaseUrl: "",
+        model: "voxcpm",
+        voice: "default",
+        sampleRate: 48000,
+      });
+
+      expect(await service.healthCheck()).toBe(false);
     });
   });
 });

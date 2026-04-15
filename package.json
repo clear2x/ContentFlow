@@ -8,6 +8,9 @@
   },
   "license": "MIT",
   "private": false,
+  "bin": {
+    "contentflow": "src/cli/index.ts"
+  },
   "dependencies": {
     "@remotion/bundler": "4.0.448",
     "@remotion/captions": "4.0.448",
@@ -55,7 +58,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "setup": "bash scripts/setup.sh"
   },
   "sideEffects": [
     "*.css"

@@ -638,3 +638,8 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 > Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
 > This section is managed by `generate-claude-profile` -- do not edit manually.
 <!-- GSD:profile-end -->
+
+# ContentFlow Video Skills
+
+ContentFlow 视频生成技能已安装。技能文件位于: /Users/clear2x/ai_ws/ContentFlow/.claude/skills
+读取 /Users/clear2x/ai_ws/ContentFlow/.claude/skills/README.md 获取所有可用技能和命令。

@@ -11,9 +11,9 @@ Give it a topic, and it generates script → voiceover → visual components →
 [![React 19](https://img.shields.io/badge/React-19.2.3-61DAFB?style=flat-square&logo=react)](https://react.dev)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Vitest](https://img.shields.io/badge/Tests-184%20%E2%9C%85-6DA13F?style=flat-square&logo=vitest)](https://vitest.dev)
+[![Vitest](https://img.shields.io/badge/Tests-235%20%E2%9C%85-6DA13F?style=flat-square&logo=vitest)](https://vitest.dev)
 
-[中文文档](README.md) · [Quick Start](#-quick-start) · [Components](#-components-28) · [AI Pipeline](#-ai-video-pipeline) · [Contributing](CONTRIBUTING.md)
+[中文文档](README.md) · [Quick Start](#-quick-start) · [Components](#-components-28) · [AI Agent Skills](#-ai-agent-skills) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -24,36 +24,84 @@ Give it a topic, and it generates script → voiceover → visual components →
 | Feature | Description |
 |---------|-------------|
 | 🎨 **28+ Video Components** | HeroTitle, CodeTerminal, FeatureGrid, BarChart, PieChart, ProcessFlow, and more |
-| 🤖 **7-Stage AI Pipeline** | Topic → Script → TTS → Transcription → Component Selection → Timeline → Render |
+| 🤖 **8-Stage AI Pipeline** | Topic → Script → TTS → Transcription → Mixing → Components → Timeline → Render |
 | 🎭 **4 Style Presets** | Apple Tech, Fast Code, Data Viz, Anime Cozy |
 | 🖼️ **50+ SVG Icons** | Based on Heroicons + Lucide, free for commercial use |
-| 🎙️ **Local TTS Voiceover** | Kokoro TTS, Edge TTS, bilingual Chinese/English voices |
+| 🎙️ **Local TTS Voiceover** | Edge TTS, Kokoro TTS, VoxCPM2 (Voice Design), bilingual voices |
 | 📝 **Word-Level Subtitles** | Whisper.cpp transcription → per-word timestamps → karaoke subtitles |
 | 🎬 **Professional Transitions** | Fade, Slide, LightSweep, ZoomBlur, CurtainReveal |
 | 📊 **Data Visualization** | Recharts-based BarChart, LineChart, PieChart + CausalGraph, KnowledgeWeb |
 | 🏗️ **Three.js 3D Scenes** | Full 3D support via @remotion/three |
 | 🎞️ **Frame-Accurate Animation** | All animations via `useCurrentFrame()` + `spring()`, no CSS animation flicker |
-| 📄 **Document Input** | PDF, DOCX, plain text as script source |
-| 🔌 **Fully Local** | Runs on M4 Pro locally, no cloud dependencies |
+| 🤖 **Universal AI Agent Skills** | Packaged as skills for Claude Code, Codex, OpenClaw, and any AI agent |
 
 ---
 
 ## 🚀 Quick Start
 
-### Prerequisites
-
-- **Node.js** >= 18 (v22 LTS recommended)
-- **npm** >= 10
-- **FFmpeg** (audio processing)
-- **Ollama** (for AI pipeline, optional)
-
-### Install
+### Interactive Setup
 
 ```bash
 git clone https://github.com/clear2x/ContentFlow.git
 cd ContentFlow
-npm install
+bash scripts/setup.sh
 ```
+
+The setup script guides you through:
+
+1. **Choose your AI Agent** — Claude Code / Codex / Other
+2. **Choose install scope** — Global (`~/.claude/skills/`) or project (`.claude/skills/`)
+3. **Auto-install** — Node.js deps, Python TTS backends, voice models, FFmpeg check
+
+After setup, your agent automatically gains video generation skills.
+
+### Three Ways to Use
+
+**Scenario 1: Topic only**
+```
+Generate a tech tutorial video about "Rust vs Go performance comparison"
+```
+Agent researches topic → generates script → runs ContentFlow pipeline → returns video.
+
+**Scenario 2: URL provided**
+```
+Generate a video based on https://example.com/article
+```
+Agent reads webpage → supplements with research → generates script → produces video.
+
+**Scenario 3: File provided**
+```
+Generate a video based on ./report.pdf
+```
+Agent reads file (.pdf/.docx/.txt/.md) → generates script → produces video.
+
+### Manual CLI
+
+You can also use CLI directly:
+
+```bash
+# Full pipeline
+npx tsx src/cli/index.ts generate --topic "Rust vs Go" --style apple-tech
+
+# From file
+npx tsx src/cli/index.ts generate --topic "AI Report" --source ./report.pdf
+
+# Individual skills
+npx tsx src/cli/index.ts tts --text "Hello world" --output hello.wav
+npx tsx src/cli/index.ts scenes --script script.json --output scenes.json
+npx tsx src/cli/index.ts render --project ./projects/my-project
+
+# View all skills
+npx tsx src/cli/index.ts help
+```
+
+### TTS Backends
+
+| Backend | Install | Features |
+|---------|---------|----------|
+| Edge TTS (default) | `pip install edge-tts` | Online, works out of the box, Microsoft Neural voices |
+| Kokoro TTS | `pip install kokoro-fastapi` | Local FastAPI server |
+| VoxCPM2 | `pip install voxcpm` | Local CLI, Voice Design, recommended for Apple Silicon |
 
 ### Preview Components
 
@@ -63,30 +111,30 @@ npm run dev
 
 Opens Remotion Studio at `http://localhost:3000` to browse all component demos.
 
-### Generate a Video
+---
 
-```bash
-# 1. Install Ollama and pull a model
-ollama pull qwen3:8b
+## 🤖 AI Agent Skills
 
-# 2. Generate!
-npx tsx src/pipeline/run.ts \
-  --topic "Getting Started with Docker" \
-  --style apple-tech
+ContentFlow is packaged as universal skills that any AI agent can use.
+
+### How It Works
+
+```
+Agent (Claude/Codex/OpenClaw/any)
+  │
+  ├── Reads skills/*.md → knows available skills and commands
+  ├── Uses own LLM to research topic → does this itself
+  ├── Generates script.json → follows schemas/script-schema.json
+  │
+  └── Calls ContentFlow CLI → handles what agents can't do
+        ├── tts          Text → Speech
+        ├── transcribe   Audio → Word timestamps
+        ├── scenes       Script → Visual components
+        ├── timeline     Components → Frame allocation
+        └── render       Frame allocation → MP4 video
 ```
 
-Output: `projects/{date}-{topic}/video.mp4`
-
-### From a Document
-
-```bash
-npx tsx src/pipeline/run.ts \
-  --topic "AI Agent Research" \
-  --source "./report.docx" \
-  --style anime-cozy
-```
-
-Supports `.pdf`, `.docx`, `.txt` formats.
+All skill descriptions are in the `skills/` directory. Agents read them to understand how to use each skill.
 
 ---
 
@@ -146,10 +194,10 @@ Supports `.pdf`, `.docx`, `.txt` formats.
 
 ## 🛠️ AI Video Pipeline
 
-A **7-stage sequential pipeline** with Zod-validated JSON artifacts at each stage:
+An **8-stage sequential pipeline** with Zod-validated JSON artifacts at each stage:
 
 ```
-ScriptGenerator → TtsService → WhisperTranscriber → AudioMixer → ComponentSelector → TimelineBuilder → VideoPipeline
+ScriptGenerator → TtsService → WhisperTranscriber → AudioMixer → ComponentSelector → TimelineBuilder → StyleResolution → VideoPipeline
 ```
 
 ### Pipeline Artifacts
@@ -189,7 +237,7 @@ The pipeline auto-detects existing artifacts and skips completed stages. Use `--
 npm run dev          # 🖥️ Start Remotion Studio
 npm run build        # 📦 Bundle for production
 npm run lint         # 🔍 ESLint + TypeScript check
-npm run test         # 🧪 Run all tests (184)
+npm run test         # 🧪 Run all tests (235)
 npm run test:watch   # 👀 Watch mode
 npm run upgrade      # ⬆️ Upgrade Remotion packages
 ```
@@ -212,12 +260,13 @@ npm run test                  # Run all tests
 npx vitest run --coverage     # Generate coverage report
 ```
 
-184 tests covering pipeline stages, component schemas, style registry, render profiles. See [Testing Docs](docs/TESTING.md).
+235 tests covering pipeline stages, component schemas, style registry, render profiles.
 
 ---
 
 ## 🛣️ Roadmap
 
+- [x] 🔊 VoxCPM2 TTS backend (Voice Design + voice cloning)
 - [ ] 📱 Short video support (9:16 portrait, Douyin/Xiaohongshu)
 - [ ] 🌐 Web UI visual editor
 - [ ] 🔊 More TTS voices (Qwen3-TTS local)
@@ -246,7 +295,7 @@ Contributions welcome! See [Contributing Guide](CONTRIBUTING.md).
 - [Lucide](https://lucide.dev) — SVG icons (ISC)
 - [Ollama](https://ollama.com) — Local LLM runtime
 - [Whisper.cpp](https://github.com/ggerganov/whisper.cpp) — Speech transcription
-- [Kokoro TTS](https://huggingface.co/hexgrad/Kokoro-82M) — Lightweight TTS
+- [VoxCPM2](https://github.com/OpenBMB/VoxCPM) — Local TTS with Voice Design
 
 ---
 

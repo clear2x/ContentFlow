@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "skills": {
+    "remotion-video-toolkit": {
+      "name": "Remotion Video Toolkit",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=remotion-video-toolkit",
+      "source": "skillhub",
+      "version": "1.4.0"
+    },
+    "remotion": {
+      "name": "Remotion",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=remotion",
+      "source": "skillhub",
+      "version": "1.0.1"
+    },
+    "edge-tts": {
+      "name": "Edge TTS",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=edge-tts",
+      "source": "skillhub",
+      "version": "2.0.0"
+    },
+    "ai-video-script": {
+      "name": "AI Video Script Generator",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=ai-video-script",
+      "source": "skillhub",
+      "version": "1.0.0"
+    },
+    "video-cog": {
+      "name": "Video Cog",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=video-cog",
+      "source": "skillhub",
+      "version": "1.0.4"
+    },
+    "code2animation": {
+      "name": "code2animation",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=code2animation",
+      "source": "skillhub",
+      "version": "1.0.1"
+    },
+    "summarize": {
+      "name": "Summarize",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=summarize",
+      "source": "skillhub",
+      "version": "1.0.0"
+    }
+  }
+}
