@@ -25,8 +25,7 @@ function printHelp(): void {
     "  --profile <name>       Render profile (e.g. 1080p-portrait)",
     "  --source <path>        Source document for script generation",
     "  --bgm <path>           Background music file",
-    "  --podcast              Podcast-style dual-host script",
-    "  --tts-backend <name>   TTS backend: edge / kokoro / voxcpm",
+    "  --tts-backend <name>   TTS backend: voxcpm / edge / kokoro",
     "  --tts-voice <id>       Override default voice",
     "  --force                Force re-run all stages",
     "",
@@ -97,7 +96,6 @@ export async function runGenerate(argv: string[]): Promise<void> {
     segmentCount: args.segments ? parseInt(args.segments as string, 10) : undefined,
     renderProfile,
     bgmPath: typeof args.bgm === "string" ? args.bgm : undefined,
-    podcastMode: !!args.podcast,
     sourceContent,
   };
 

@@ -38,7 +38,7 @@ export async function runMix(argv: string[]): Promise<void> {
   const path = await import("node:path");
 
   // Load timing.json to get audio timings
-  const timingPath = path.join(projectDir, "audio", "timing.json");
+  const timingPath = path.join(projectDir, "03-tts", "timing.json");
   if (!fs.existsSync(timingPath)) {
     throw new Error(`timing.json not found: ${timingPath}. Run 'tts' command first.`);
   }

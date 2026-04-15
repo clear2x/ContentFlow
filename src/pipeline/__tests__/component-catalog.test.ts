@@ -25,6 +25,11 @@ const VALID_CONTENT_TYPES: ContentType[] = [
   'product',
   'chart',
   'effect',
+  'callout',
+  'progress',
+  'architecture',
+  'engagement',
+  'badge',
 ];
 
 // All expected content component names (excluding Transition components and Icons)
@@ -57,6 +62,10 @@ const EXPECTED_COMPONENTS = [
   'MotionBlurWrapper',
   'LightLeakOverlay',
   'LottieAnimation',
+  'ParagraphText',
+  'BadgeRow',
+  'CalloutBox',
+  'DividerSlide',
 ];
 
 describe('componentCatalog', () => {

@@ -199,9 +199,23 @@ describe("ScriptGenerator", () => {
   });
 
   describe("system prompt content", () => {
-    it("contains 300-600 seconds target for non-podcast mode", () => {
+    it("contains podcast dual-host format in system prompt", () => {
       const prompt = generator.buildSystemPrompt({});
-      expect(prompt).toContain("300-600");
+      expect(prompt).toContain("Podcast-style dual-host");
+      expect(prompt).toContain("host_male");
+      expect(prompt).toContain("host_female");
+    });
+
+    it("contains 600-1200 seconds target for podcast mode", () => {
+      const prompt = generator.buildSystemPrompt({});
+      expect(prompt).toContain("600-1200");
+    });
+
+    it("contains depth requirements (8000 chars, 30-45 segments)", () => {
+      const prompt = generator.buildSystemPrompt({});
+      expect(prompt).toContain("30-45 segments");
+      expect(prompt).toContain("8000");
+      expect(prompt).toContain("120 Chinese characters");
     });
 
     it("contains visualData instruction", () => {

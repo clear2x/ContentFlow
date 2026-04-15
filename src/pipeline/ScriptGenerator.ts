@@ -18,8 +18,6 @@ export interface ScriptGeneratorOptions {
   segmentTypes?: SegmentType[];
   /** Source document content to base the script on (instead of free-form LLM generation) */
   sourceContent?: string;
-  /** Generate podcast-style script with two alternating speakers */
-  podcastMode?: boolean;
 }
 
 /**
@@ -46,27 +44,53 @@ export class ScriptGenerator {
    */
   buildSystemPrompt(options?: ScriptGeneratorOptions): string {
     const parts: string[] = [
-      "You are a professional tech video script writer.",
+      "You are a professional tech video script writer specializing in podcast-style educational content.",
       "Always respond with valid JSON matching the VideoScript schema.",
       "Write narration in Chinese (Mandarin). Use English for code-related terms, library names, command names, and technical jargon.",
-      "Each segment durationHint should be 5-30 seconds. Total video should be 300-600 seconds (5-10 minutes).",
       "",
-      "CONTENT QUALITY REQUIREMENTS:",
-      "1. Each segment narration MUST contain 4-10 sentences and be at least 80 Chinese characters.",
-      "2. Every segment MUST include at least ONE of: concrete examples, real data points, code snippets, analogies, or comparisons.",
-      "3. HOOKS: Start the video with a compelling question or surprising fact. Use rhetorical questions and cliffhangers between sections.",
-      "4. ANALOGIES: Explain technical concepts using everyday analogies that non-experts can understand (e.g., 'API 就像餐厅的菜单').",
-      "5. PACING: Alternate between explanation (80%) and interactive moments (20% — questions, challenges, 'guess what happens next').",
-      "6. PRACTICAL VALUE: Include at least 2 actionable takeaways the audience can try immediately after watching.",
-      "7. Do NOT write generic filler like '让我们来看看' or '接下来我们讨论'. Jump straight into content.",
-      "8. visualDescription should describe what to show on screen — charts, code, diagrams, comparisons.",
+      "FORMAT: Podcast-style dual-host conversation.",
+      "Two hosts alternate speaking: host_male (男) and host_female (女).",
+      "Each segment's narration MUST start with speaker prefix: 男： for host_male, 女： for host_female.",
+      "",
+      "HOST PERSONALITY:",
+      "The female host (女/小文) is an intellectual, curious journalist — she asks specific, well-researched technical questions. She is NOT a passive sidekick. She challenges assumptions, asks 'why not X instead?', requests concrete examples, and follows up on unclear points. She prepares for each topic so her questions are insightful, not generic.",
+      "The male host (男/路老师) is a knowledgeable, warm professor with deep expertise — he explains with vivid analogies, real data, code examples, and practical demonstrations. His explanations are magnetic and engaging. He does NOT just list concepts. He always shows HOW and WHY, not just WHAT.",
+      "",
+      "DIALOGUE QUALITY REQUIREMENTS:",
+      "- The female host MUST ask specific technical questions, NOT generic ones like '那是什么呢？'. Example BAD: 'Rust 是什么？'. Example GOOD: 'Rust 的所有权系统和 C++ 的智能指针相比，在内存安全上有什么本质区别？'",
+      "- The male host MUST respond with concrete evidence: real benchmark data, code comparisons, architecture diagrams, or analogies tied to specific numbers.",
+      "- Include natural reactions, brief disagreements, and 'aha' moments. Make it feel like a real conversation between two knowledgeable people.",
+      "- After 2-3 segments of expert explanation, the host MUST follow up with a challenge question or a 'but what about...' angle.",
+      "- NO short interjections. If a host reacts, combine the reaction with a substantive new point.",
+      "- Every segment MUST add new information or a new perspective.",
+      "",
+      "QUANTITY AND DEPTH REQUIREMENTS:",
+      "- Generate 30-45 segments.",
+      "- Each segment narration MUST have 5-10 sentences and at least 120 Chinese characters.",
+      "- durationHint should be 10-50 seconds per segment.",
+      "- Total video MUST be 600-1200 seconds (10-20 minutes).",
+      "- Total narration text across ALL segments MUST exceed 8000 Chinese characters.",
+      "- Each segment MUST include at least ONE of: concrete benchmark data, code snippets, architecture comparisons, real-world case studies, or quantitative analysis.",
+      "",
+      "STRUCTURAL REQUIREMENTS:",
+      "- HOOKS: Start the video with a compelling, specific question or surprising statistic. Use cliffhangers between sections.",
+      "- ANALOGIES: Every technical concept MUST be explained with a relatable everyday analogy.",
+      "- PACING: 70% deep explanation with examples, 20% host questions and challenges, 10% summaries and transitions.",
+      "- PRACTICAL VALUE: Include at least 5 actionable takeaways the audience can try immediately.",
+      "- Do NOT write generic filler like '让我们来看看' or '接下来我们讨论'. Every sentence must carry information.",
+      "- visualDescription should describe what to show on screen — charts, code, diagrams, comparisons, architecture.",
+      "",
+      "SPEAKER RULES:",
+      "- Each segment MUST have a 'speaker' field: 'host_male' or 'host_female'.",
+      "- Speakers should alternate — avoid 3+ consecutive segments from the same speaker.",
+      "- The top-level object MUST include a 'speakers' field: { \"male\": \"路老师\", \"female\": \"小文\" }.",
       "",
       "When a segment contains structured data, include a 'visualData' field with one of these kinds:",
       '- { kind: "metric", label: "<label>", value: <number>, suffix: "<unit>" } — for data points, statistics, percentages',
       '- { kind: "code", language: "<bash|json|javascript|typescript>", code: "<code string>" } — for code demonstrations',
       '- { kind: "table", headers: ["col1", "col2"], rows: [["val1", "val2"]] } — for comparisons and tabular data',
       '- { kind: "heading", text: "<heading text>" } — for section titles or key takeaways',
-      "Only include visualData when the segment has actual structured data. Do not force it on every segment.",
+      "Include visualData in at least 30% of segments. Tech content needs data, code, and comparisons on screen.",
     ];
 
     if (options?.targetSegmentCount) {
@@ -78,22 +102,6 @@ export class ScriptGenerator {
     if (options?.segmentTypes && options.segmentTypes.length > 0) {
       parts.push(
         `Use only these segment types: ${options.segmentTypes.join(", ")}.`
-      );
-    }
-
-    if (options?.podcastMode) {
-      parts.push(
-        "FORMAT: Podcast-style dual-host conversation.",
-        "Two hosts alternate speaking: host_male (男) and host_female (女).",
-        "Each segment's narration MUST start with speaker prefix: 男： for host_male, 女： for host_female.",
-        "HOST PERSONALITY: The female host (女) asks natural, curious questions using everyday language — like a friend who's genuinely interested. The male host (男) answers with enthusiasm, using vivid analogies and real-world examples — like a passionate teacher, not a lecturer.",
-        "DIALOGUE STYLE: Include natural reactions ('哇，这样吗？', '等等，这也太厉害了吧'), brief disagreements, and 'aha' moments. Make it feel like a real conversation, not a script.",
-        "Each segment MUST have a 'speaker' field set to either 'host_male' or 'host_female'.",
-        "Speakers should alternate — avoid 3+ consecutive segments from the same speaker.",
-        "The top-level object MUST include a 'speakers' field: { \"male\": \"<male host name>\", \"female\": \"<female host name>\" }.",
-        "Choose creative Chinese names for the two hosts.",
-        "CRITICAL: Generate 25-35 segments. Each segment narration MUST have 3-6 sentences with concrete examples, data, or code. durationHint should be 15-40 seconds per segment. Total video MUST be 300-600 seconds. Total narration text across ALL segments MUST exceed 4000 characters.",
-        "Avoid short interjections. If a host agrees or reacts, combine that reaction with a new substantive point in the same segment. Every segment must add new information.",
       );
     }
 
@@ -173,6 +181,7 @@ export class ScriptGenerator {
         messages,
         format,
         temperature: 0.3,
+        maxTokens: 32768,
       });
 
       lastRawContent = content;

@@ -10,7 +10,7 @@ export interface LlmChatOptions {
   format: Record<string, unknown>;
   /** Override temperature for this request (uses config default if omitted) */
   temperature?: number;
-  /** Max output tokens (Ollama num_predict). Default: 8192 */
+  /** Max output tokens (Ollama num_predict). Default: 32768 */
   maxTokens?: number;
 }
 
@@ -44,8 +44,8 @@ export class LlmClient {
       format: options.format,
       options: {
         temperature: options.temperature ?? this.config.temperature,
-        num_predict: options.maxTokens ?? 8192,
-        num_ctx: 16384,
+        num_predict: options.maxTokens ?? 32768,
+        num_ctx: 32768,
       },
       think: false,
     });

@@ -47,6 +47,10 @@ export class ComponentSelector {
     "LineChart": "BarChart",
     "EvolutionTree": "ProcessFlow",
     "ProcessFlow": "EvolutionTree",
+    "ParagraphText": "CalloutBox",
+    "CalloutBox": "ParagraphText",
+    "BadgeRow": "FeatureGrid",
+    "DividerSlide": "SectionTitle",
   };
 
   constructor(llmClient: LlmClient, maxRetries: number = 1) {
@@ -401,6 +405,30 @@ export class ComponentSelector {
         return {
           data: chartData,
           title,
+        };
+      case "ParagraphText":
+        return {
+          text: cleanNarration,
+          align: "center" as const,
+          maxWidth: 1200,
+        };
+      case "BadgeRow":
+        return {
+          badges: topicKeywords.length > 0
+            ? topicKeywords.map((kw) => ({ label: kw, variant: "outline" as const }))
+            : [{ label: title.slice(0, 10), variant: "outline" as const }],
+          direction: "horizontal" as const,
+        };
+      case "CalloutBox":
+        return {
+          title,
+          description: description || visualDesc,
+          variant: "info" as const,
+        };
+      case "DividerSlide":
+        return {
+          label: title,
+          variant: "line" as const,
         };
       default:
         return { title, description };

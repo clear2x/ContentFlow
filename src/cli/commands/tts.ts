@@ -20,7 +20,7 @@ function printHelp(): void {
     "  --text <string>        Text to synthesize (required)",
     "  --output <path>        Output WAV file path",
     "  --voice <id>           Voice ID or voice design description",
-    "  --backend <name>       TTS backend: edge / kokoro / voxcpm (default: edge)",
+    "  --backend <name>       TTS backend: voxcpm / edge / kokoro (default: voxcpm)",
     "  --control <desc>       Voice design control (VoxCPM2 only)",
     "  --speed <number>       Speech speed multiplier (default: 1.0)",
     "",

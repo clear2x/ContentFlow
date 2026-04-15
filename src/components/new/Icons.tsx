@@ -66,7 +66,7 @@ export const Wrench: React.FC<IconProps> = ({ size = 24, color = 'currentColor',
 );
 
 // 图表/数据
-export const BarChart: React.FC<IconProps> = ({ size = 24, color = 'currentColor', strokeWidth = 2 }) => (
+export const BarChartIcon: React.FC<IconProps> = ({ size = 24, color = 'currentColor', strokeWidth = 2 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
     <line x1="12" y1="20" x2="12" y2="10"></line>
     <line x1="18" y1="20" x2="18" y2="4"></line>

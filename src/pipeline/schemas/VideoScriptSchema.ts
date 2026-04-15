@@ -74,8 +74,8 @@ export const SegmentSchema = z.object({
   narration: z.string().min(1),
   /** Description of what to show on screen during this segment */
   visualDescription: z.string().min(1),
-  /** Suggested duration in seconds (1-30 range) */
-  durationHint: z.number().min(1).max(30),
+  /** Suggested duration in seconds (1-60 range) */
+  durationHint: z.number().min(1).max(60),
   /** Type of visual scene for this segment */
   segmentType: SegmentTypeSchema,
   /** Speaker identity for podcast-style scripts */

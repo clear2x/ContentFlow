@@ -38,7 +38,7 @@ export async function runRender(argv: string[]): Promise<void> {
     throw new Error(`Project directory not found: ${projectDir}`);
   }
 
-  const outputPath = optionalString(args, "output", path.join(projectDir, "video.mp4"));
+  const outputPath = optionalString(args, "output", path.join(projectDir, "08-render", "video.mp4"));
 
   // Use Remotion CLI for rendering
   const { execFile } = await import("node:child_process");

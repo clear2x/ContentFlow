@@ -10,7 +10,7 @@
 
 完整 AI 管道还需要：
 - [Ollama](https://ollama.com/) 已安装并拉取模型（如 `ollama pull qwen3:8b`）
-- TTS 后端（三选一）：Edge TTS（默认）、Kokoro TTS、VoxCPM2
+- TTS 后端（三选一）：VoxCPM2（默认）、Edge TTS、Kokoro TTS
 
 ## 安装
 
@@ -57,37 +57,35 @@ ollama pull qwen3:8b
 ### 2. 安装 TTS 后端（三选一）
 
 ```bash
-# 选项 A: Edge TTS（默认，在线，开箱即用）
+# 选项 A: VoxCPM2（默认，本地 CLI，支持 Voice Design，推荐 Apple Silicon）
+pip install voxcpm
+
+# 选项 B: Edge TTS（在线，开箱即用）
 pip install edge-tts
 
-# 选项 B: Kokoro TTS（本地 FastAPI 服务）
+# 选项 C: Kokoro TTS（本地 FastAPI 服务）
 pip install kokoro-fastapi && python -m kokoro_fastapi
-
-# 选项 C: VoxCPM2（本地 CLI，支持 Voice Design，推荐 Apple Silicon）
-pip install voxcpm
 ```
 
 ### 3. 生成视频
 
 ```bash
-# 使用默认 Edge TTS
+# 使用默认 VoxCPM2
 npx tsx src/pipeline/run.ts \
   --topic "Ollama 本地部署指南" \
   --style apple-tech
-
-# 使用 VoxCPM2 后端 + 动漫风格
-npx tsx src/pipeline/run.ts \
-  --topic "AI Agent 调研" \
-  --source "./report.pdf" \
-  --style anime-cozy \
-  --tts-backend voxcpm
 
 # 自定义 Voice Design 声线描述
 npx tsx src/pipeline/run.ts \
   --topic "React 入门教程" \
   --style anime-cozy \
-  --tts-backend voxcpm \
   --tts-voice "warm young female voice, cheerful and energetic"
+
+# 使用 Edge TTS 后端
+npx tsx src/pipeline/run.ts \
+  --topic "AI Agent 调研" \
+  --source "./report.pdf" \
+  --tts-backend edge
 ```
 
 ## 常见问题

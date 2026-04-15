@@ -27,7 +27,7 @@
  *   --list-profiles      (optional) List all available render profiles and exit
  *   --benchmark          (optional) Run render performance benchmark
  *   --benchmark-output   (optional) Write benchmark report to file (default: stdout)
- *   --tts-backend        (optional) TTS backend: edge, kokoro, voxcpm (default: edge)
+ *   --tts-backend        (optional) TTS backend: voxcpm, edge, kokoro (default: voxcpm)
  *   --tts-voice          (optional) Override default voice ID or voice design description
  *   --help               Show usage information
  */
@@ -58,7 +58,6 @@ interface ParsedArgs {
   source?: string;
   sourceUrl?: string;
   bgm?: string;
-  podcast?: boolean;
   ttsBackend?: string;
   ttsVoice?: string;
 }
@@ -99,9 +98,6 @@ function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--bgm":
         args.bgm = argv[++i];
-        break;
-      case "--podcast":
-        args.podcast = true;
         break;
       case "--tts-backend":
         args.ttsBackend = argv[++i];
@@ -150,8 +146,7 @@ function printUsage(): void {
       "  --source <path>        Path to source document for script generation",
       "  --source-url <url>     URL to fetch source document from",
       "  --bgm <path>           Path to background music file (MP3/WAV)",
-      "  --podcast              Generate podcast-style dual-host conversation script",
-      "  --tts-backend <name>   TTS backend: edge, kokoro, voxcpm (default: edge)",
+      "  --tts-backend <name>   TTS backend: voxcpm, edge, kokoro (default: voxcpm)",
       "  --tts-voice <id>       Override default voice ID or voice design description",
       "  --list-profiles        List all available render profiles",
       "  --benchmark            Run render performance benchmark",
@@ -309,7 +304,6 @@ async function main(): Promise<void> {
     segmentCount: args.segments,
     renderProfile,
     bgmPath: args.bgm,
-    podcastMode: args.podcast,
   };
 
   // Load source content from file or URL
@@ -325,9 +319,9 @@ async function main(): Promise<void> {
     if (ext === ".pdf") {
       const pdfParse = (await import("pdf-parse")).default;
       const dataBuffer = fs.readFileSync(srcPath);
-      const pdfData = await pdfParse(dataBuffer);
+      const pdfData = await (pdfParse as unknown as (buf: Buffer) => Promise<{text: string; numpages: number}>)(dataBuffer);
       config.sourceContent = pdfData.text;
-      process.stderr.write(`PDF loaded from: ${srcPath} (${pdfData.numpages} pages, ${config.sourceContent.length} chars)\n`);
+      process.stderr.write(`PDF loaded from: ${srcPath} (${pdfData.numpages} pages, ${pdfData.text.length} chars)\n`);
     } else if (ext === ".docx" || ext === ".doc") {
       const mammoth = (await import("mammoth")).default;
       const dataBuffer = fs.readFileSync(srcPath);
